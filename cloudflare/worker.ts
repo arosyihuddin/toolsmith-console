@@ -1,5 +1,5 @@
 import { RUNTIME_REQUEST_TIMEOUT_MS } from "../server/runtime-timeout.js";
-import { projectsRouteAllowed } from "../server/projects-routes.js";
+import { projectsRouteAllowed, pairingBody } from "../server/projects-routes.js";
 import { afterGoogle, finishGoogle, googleConfig, GOOGLE_STATE_TTL_MS, readStateCookie, sameString, startGoogle, stateCookie, usernameFor, type GoogleMode } from "../server/google-oauth.js";
 import { isRemoteDesktopView, remoteDesktopRouteAllowed, remoteRedirectAllowed, remoteViewBase, REMOTE_REQUEST_HEADERS, REMOTE_RESPONSE_HEADERS } from "../server/remote-desktop.js";
 interface D1StatementLike {
@@ -373,8 +373,18 @@ async function proxy(
       // Keep redirects blocked so runtime URLs cannot redirect the proxy elsewhere.
       redirect: "manual",
     };
-    if (req.method !== "GET" && req.method !== "HEAD")
-      init.body = await req.arrayBuffer();
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      if (/^\/api\/projects\/[^/]+\/brain\/(preview|join)$/.test(path)) {
+        const body = await pairingBody(req, path, async hubId => {
+          const hub = await instance(env, hubId, ownerId);
+          return hub ? validateBase(hub.base_url).href : undefined;
+        });
+        if (!body) return fail("INVALID_HUB", "Pilih hub terdaftar dengan alamat yang valid.", 400);
+        init.body = body;
+      } else {
+        init.body = await req.arrayBuffer();
+      }
+    }
     if (path !== "/api/events" && path !== "/api/tunnels/events") init.signal = AbortSignal.timeout(RUNTIME_REQUEST_TIMEOUT_MS);
     const upstream = await fetch(target, init);
     const viewRedirect = remoteView && remoteRedirectAllowed(upstream.headers.get("location"), viewBase);

@@ -1,88 +1,129 @@
-/**
- * Project Brain (Toolsmith MCP 0.10+): decisions and knowledge per project,
- * and syncing a project between runtimes (one hub, any number of replicas).
- *   GET  /api/projects/<id>/brain/<status|memory|history|conflicts|peers|pending|archives|review>
- *   POST /api/projects/<id>/brain/<memory|preview|hub|join|invite|retry|recover|disconnect|revoke|resolve>
- */
-import { request } from './http';
+import { request, postJson } from "./http";
+import type { Project } from "$lib/types";
 
-export type BrainKind = 'summary' | 'handoff' | 'todo' | 'decision' | 'knowledge';
-export type MemoryKind = 'decision' | 'knowledge';
-
-export interface BrainMemory { id: string; kind: MemoryKind; content: string; revision: string; author: string; updated: string }
-
-export type BrainValue =
-  | { kind: 'summary'; text: string }
-  | { kind: 'todo'; title: string; status: 'pending' | 'in_progress' | 'completed'; position: number }
-  | { kind: 'handoff'; summary: string; done: string[]; next: string[]; files: string[]; pinned: boolean }
-  | { kind: MemoryKind; text: string };
-
-export interface BrainEvent {
-  revision: string; origin: string; author: string; at: string; parents: string[];
-  kind: BrainKind; id: string; value: BrainValue | null;
+export const labels = {
+  summary: "Ringkasan",
+  handoff: "Serah terima",
+  todo: "Todo",
+  decision: "Keputusan",
+  knowledge: "Pengetahuan",
+};
+export type Kind = keyof typeof labels;
+export const kinds = Object.keys(labels) as Kind[];
+export const states: Record<string, string> = {
+  ready: "Siap",
+  pending: "Menyinkronkan",
+  offline: "Hub offline",
+  revoked: "Akses dicabut",
+  incompatible: "Versi tidak cocok",
+  restore_required: "Perlu pemulihan",
+  rejected: "Sinkronisasi ditolak",
+  disconnecting: "Menunggu konfirmasi pemutusan",
+};
+export interface Status {
+  protocol: number;
+  mode: "local" | "hub" | "replica";
+  brain?: string;
+  replica?: string;
+  categories?: Kind[];
+  endpoint?: string;
+  state?: string;
+  synced?: string;
+  conflicts: number;
+  pending: number;
+}
+export interface Memory {
+  id: string;
+  revision: string;
+  author: string;
+  updated: string;
+  kind: "decision" | "knowledge";
+  content: string;
+}
+export type Value =
+  | { kind: "summary" | "knowledge" | "decision"; text: string }
+  | { kind: "todo"; title: string; status: string; position: number }
+  | { kind: "handoff"; summary: string; done: string[]; next: string[]; files: string[]; pinned: boolean };
+export interface Revision {
+  id: string;
+  kind: Kind;
+  revision: string;
+  origin: string;
+  author: string;
+  at: string;
+  value: Value | null;
+}
+export interface Conflict {
+  item: string;
+  tips: Revision[];
+  base: Revision | null;
+}
+export interface Peer {
+  replica: string;
+  revoked: number;
+}
+export interface Pending {
+  item: string;
+  revision: string;
+}
+interface Snapshot {
+  counts: Partial<Record<Kind, number>>;
+  blocked?: string[];
+  summary?: string;
+}
+export interface Preview {
+  local: Snapshot;
+  hub?: Snapshot;
+}
+export interface Invitation {
+  brain: string;
+  invitation: string;
+  expires: number;
+}
+export interface Pairing {
+  categories: Kind[];
+  hubId?: string;
+  brain?: string;
+  invitation?: string;
 }
 
-export type BrainStatus =
-  | { protocol: 1; mode: 'local'; pending: number; conflicts: number }
-  | {
-      protocol: 1; mode: 'hub' | 'replica'; project: string; brain: string; replica: string;
-      categories: BrainKind[]; endpoint: string | null; cursor: number;
-      state: 'ready' | 'pending' | 'offline' | 'disconnecting' | string; synced: string | null;
-      pending: number; conflicts: number;
-    };
-
-export interface BrainInventory { counts: Partial<Record<BrainKind, number>>; blocked: string[]; summary?: string }
-export interface BrainHubPreview { brain: string; replica: string; categories: BrainKind[]; summary?: string; counts: Record<string, number> }
-export interface BrainConflict { item: string; base: BrainEvent | null; tips: BrainEvent[] }
-export interface BrainInvitation { brain: string; invitation: string; expires: number }
-export interface BrainPairing { endpoint: string; brain: string; invitation: string; categories: BrainKind[] }
-
-const enc = encodeURIComponent;
-const path = (project: string, action: string) => `/api/projects/${enc(project)}/brain/${action}`;
-const get = <T>(project: string, action: string, params: Record<string, string> = {}) => {
-  const query = new URLSearchParams(params).toString();
-  return request<T>(path(project, action) + (query ? '?' + query : ''));
-};
-const post = <T>(project: string, action: string, body: object = {}) =>
-  request<T>(path(project, action), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-
-export const brainApi = {
-  status: (project: string) => get<BrainStatus>(project, 'status'),
-  memory: async (project: string, query = '') => (await get<{ items: BrainMemory[] }>(project, 'memory', query ? { q: query } : {})).items,
-  /** Add (no id), edit (id + revision) or delete (id + revision, text null). */
-  saveMemory: (project: string, input: { kind: MemoryKind; id?: string; revision?: string; text: string | null }) =>
-    post<{ id: string; revision: string }>(project, 'memory', input),
-  history: async (project: string, kind: BrainKind, id: string) => (await get<{ events: BrainEvent[] }>(project, 'history', { kind, id })).events,
-  conflicts: async (project: string) => (await get<{ items: BrainConflict[] }>(project, 'conflicts')).items,
-  peers: async (project: string) => (await get<{ items: { replica: string; revoked: number }[] }>(project, 'peers')).items,
-  pending: async (project: string) => (await get<{ items: { item: string; revision: string }[] }>(project, 'pending')).items,
-  /** What would be shared; with a pairing it also asks the hub. */
-  preview: (project: string, input: { categories: BrainKind[] } & Partial<BrainPairing>) =>
-    post<{ local: BrainInventory; hub?: BrainHubPreview }>(project, 'preview', input),
-  makeHub: (project: string, categories: BrainKind[]) => post<BrainStatus & { snapshot: BrainInventory }>(project, 'hub', { confirm: true, categories }),
-  join: (project: string, pairing: BrainPairing) => post<BrainStatus>(project, 'join', { ...pairing, confirm: true }),
-  invite: (project: string) => post<BrainInvitation>(project, 'invite'),
-  retry: (project: string) => post<BrainStatus>(project, 'retry'),
-  recover: (project: string) => post<BrainStatus>(project, 'recover', { confirm: true }),
-  disconnect: (project: string, keepPending = false) => post<BrainStatus>(project, 'disconnect', { keepPending }),
-  revoke: (project: string, replica: string) => post<{ revoked: boolean }>(project, 'revoke', { replica }),
-  resolve: (project: string, input: { kind: BrainKind; id: string; parents: string[]; value: BrainValue | null }) =>
-    post<{ revision: string }>(project, 'resolve', input),
-};
-
-/** True when the runtime has no Brain API yet (Toolsmith MCP older than 0.10). */
-export const brainUnsupported = (error: unknown) => (error as { status?: number } | null)?.status === 404;
-
-export const brainKindLabel: Record<BrainKind, string> = {
-  summary: 'Ringkasan', handoff: 'Serah terima', todo: 'Todo', decision: 'Keputusan', knowledge: 'Pengetahuan',
-};
-
-/** One-line text for any stored value (lists, conflicts, history). */
-export function brainValueText(value: BrainValue | null): string {
-  if (!value) return '(dihapus)';
-  switch (value.kind) {
-    case 'summary': case 'decision': case 'knowledge': return value.text;
-    case 'todo': return `${value.title} · ${value.status}`;
-    case 'handoff': return value.summary;
-  }
+function runtime(id: string) {
+  return "/control/v1/instances/" + encodeURIComponent(id) + "/runtime/api/projects";
 }
+export const listProjects = (instance: string) => request<{ projects: Project[] }>(runtime(instance));
+
+// Bind each request to the instance shown when the panel was opened.
+export function brainApi(instance: string, project: string) {
+  const url = runtime(instance) + "/" + encodeURIComponent(project) + "/brain/";
+  const items = async <T>(path: string) => (await request<{ items: T[] }>(url + path)).items;
+  return {
+    status: () => request<Status>(url + "status"),
+    review: () => request<{ notes: string[]; activity: { path: string }[] }>(url + "review"),
+    memories: (q: string) => items<Memory>("memory?q=" + encodeURIComponent(q)),
+    history: (kind: Kind, id: string, archive?: string) =>
+      request<{ events: Revision[] }>(
+        url + "history?" + new URLSearchParams({ kind, id, ...(archive ? { archive } : {}) }),
+      ),
+    archives: () => items<{ brain: string; total: number }>("archives"),
+    memory: (entry: { id?: string; revision?: string; kind: Memory["kind"]; text: string | null }) =>
+      postJson(url + "memory", entry),
+    peers: () => items<Peer>("peers"),
+    pending: () => items<Pending>("pending"),
+    conflicts: () => items<Conflict>("conflicts"),
+    preview: (input: Pairing) => postJson<Preview>(url + "preview", input),
+    pair: (input: Pairing) => postJson<Status>(url + (input.hubId ? "join" : "hub"), { ...input, confirm: true }),
+    invite: () => postJson<Invitation>(url + "invite", {}),
+    retry: () => postJson(url + "retry", {}),
+    recover: () => postJson(url + "recover", { confirm: true }),
+    disconnect: () => postJson(url + "disconnect", { keepPending: true }),
+    revoke: (replica: string) => postJson(url + "revoke", { replica }),
+    resolve: (conflict: Conflict, value: Value | null) =>
+      postJson(url + "resolve", {
+        id: conflict.tips[0].id,
+        kind: conflict.tips[0].kind,
+        parents: conflict.tips.map((t) => t.revision),
+        value,
+      }),
+  };
+}
+export type BrainApi = ReturnType<typeof brainApi>;

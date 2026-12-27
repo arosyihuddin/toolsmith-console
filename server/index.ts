@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { RUNTIME_REQUEST_TIMEOUT_MS } from "./runtime-timeout.js";
-import { projectsRouteAllowed } from "./projects-routes.js";
+import { projectsRouteAllowed, pairingBody } from "./projects-routes.js";
 import { afterGoogle, finishGoogle, googleConfig, GOOGLE_STATE_TTL_MS, readStateCookie, sameString, startGoogle, stateCookie, usernameFor, type GoogleEnv, type GoogleMode } from "./google-oauth.js";
 import { isRemoteDesktopView, remoteDesktopRouteAllowed, remoteRedirectAllowed, remoteViewBase, REMOTE_REQUEST_HEADERS, REMOTE_RESPONSE_HEADERS } from "./remote-desktop.js";
 
@@ -284,7 +284,15 @@ async function proxyRuntime(req: Request, instanceId: string, ownerId: string, p
       headers.set("x-toolsmith-base", viewBase);
     }
     const init: RequestInit = { method: req.method, headers, redirect: remoteView ? "manual" : "error" };
-    if (req.method !== "GET" && req.method !== "HEAD") init.body = await req.arrayBuffer();
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      if (/^\/api\/projects\/[^/]+\/brain\/(preview|join)$/.test(path)) {
+        const body = await pairingBody(req, path, async hubId => (getRow(hubId, ownerId) as Row | null)?.base_url);
+        if (!body) return fail("INVALID_HUB", "Pilih hub terdaftar dengan alamat yang valid.", 400);
+        init.body = body;
+      } else {
+        init.body = await req.arrayBuffer();
+      }
+    }
     if (path !== "/api/events" && path !== "/api/tunnels/events") init.signal = AbortSignal.timeout(RUNTIME_REQUEST_TIMEOUT_MS);
     const upstream = await fetch(target, init);
     if (remoteView && upstream.status >= 300 && upstream.status < 400 && !remoteRedirectAllowed(upstream.headers.get("location"), viewBase))

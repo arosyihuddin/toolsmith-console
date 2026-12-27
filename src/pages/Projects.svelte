@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import {
-    Activity, ArrowLeft, Bot, CheckCircle2, Circle, CircleDot, ClipboardList, FileText, FolderGit2, History,
-    Lightbulb, Network, Pin, PinOff, Plus, RefreshCw, Save, Sparkles, Terminal, Trash2,
+    Activity, ArrowLeft, Bot, Brain, CheckCircle2, Circle, CircleDot, ClipboardList, FileText, FolderGit2, History,
+    Pin, PinOff, Plus, RefreshCw, Save, Sparkles, Terminal, Trash2,
   } from "@lucide/svelte";
   import {
     Badge, Button, ConfirmDialog, EmptyState, IconButton, Input, ListSkeleton, Modal, Panel, SearchInput, SegmentedControl,
@@ -12,11 +12,12 @@
   import { toast } from "$lib/stores/toast.svelte";
   import type { Project, ProjectDetail, ProjectSkill, ProjectTodoStatus } from "$lib/types";
   import AgentAvatar from "../features/projects/AgentAvatar.svelte";
-  import BrainMemory from "../features/projects/BrainMemory.svelte";
-  import BrainSync from "../features/projects/BrainSync.svelte";
   import { timeAgo } from "../features/projects/agents";
 
-  type Tab = "summary" | "handoffs" | "todos" | "memory" | "sync" | "skills" | "activity";
+  import BrainPanel from "../features/projects/BrainPanel.svelte";
+  import { instanceRegistry } from "$lib/stores/instances.svelte";
+
+  type Tab = "brain" | "summary" | "handoffs" | "todos" | "skills" | "activity";
   const SELECTED_KEY = "toolsmith-console-project";
 
   let projects = $state<Project[]>([]);
@@ -72,33 +73,42 @@
   const summaryDirty = $derived(Boolean(detail && summaryDraft !== detail.project.summary));
   const openTodos = $derived(detail ? detail.todos.filter((t) => t.status !== "completed").length : 0);
 
+  let listVersion = 0;
+  let detailVersion = 0;
+
   async function loadList() {
+    const version = ++listVersion;
     error = "";
     try {
-      projects = await projectsApi.list();
+      const next = await projectsApi.list();
+      if (version !== listVersion) return;
+      projects = next;
       if (selectedId && !projects.some((p) => p.id === selectedId)) select(null);
     } catch (reason) {
-      error = errorMessage(reason, "Gagal memuat proyek");
+      if (version === listVersion) error = errorMessage(reason, "Gagal memuat proyek");
     } finally {
-      loading = false;
+      if (version === listVersion) loading = false;
     }
   }
 
   async function loadDetail(id: string, keepDraft = false) {
+    const version = ++detailVersion;
     detailLoading = !detail || detail.project.id !== id;
     try {
       const next = await projectsApi.get(id);
-      if (selectedId !== id) return;
+      if (version !== detailVersion || selectedId !== id) return;
       if (!keepDraft || !detail || detail.project.id !== id || !summaryDirty) summaryDraft = next.project.summary;
       detail = next;
     } catch (reason) {
-      toast.error("Gagal memuat proyek", errorMessage(reason, ""));
+      if (version === detailVersion) toast.error("Gagal memuat proyek", errorMessage(reason, ""));
     } finally {
-      detailLoading = false;
+      if (version === detailVersion) detailLoading = false;
     }
   }
 
   function select(id: string | null) {
+    detailVersion++;
+    detailLoading = false;
     selectedId = id;
     detail = null;
     projectSkills = null;
@@ -115,7 +125,7 @@
       void loadList();
       if (selectedId) void loadDetail(selectedId, true);
     }, 10_000);
-    const onInstanceChange = () => { loading = true; projects = []; select(null); void loadList(); };
+    const onInstanceChange = () => { loading = true; projects = []; search = ""; deleteTarget = null; deleteNoteId = null; agentsMdConfirm = false; addOpen = false; noteDraft = ""; todoDraft = ""; select(null); void loadList(); };
     window.addEventListener("toolsmith-console:instance-change", onInstanceChange);
     return () => { clearInterval(timer); window.removeEventListener("toolsmith-console:instance-change", onInstanceChange); };
   });
@@ -256,10 +266,9 @@
   };
   const tabs = $derived([
     { value: "summary" as Tab, label: "Ringkasan", icon: FileText },
+    { value: "brain" as Tab, label: "Brain", icon: Brain },
     { value: "handoffs" as Tab, label: `Serah terima${detail ? " (" + detail.notes.length + ")" : ""}`, icon: History },
     { value: "todos" as Tab, label: `Todo${detail ? " (" + openTodos + ")" : ""}`, icon: ClipboardList },
-    { value: "memory" as Tab, label: "Memori", icon: Lightbulb },
-    { value: "sync" as Tab, label: "Sinkronisasi", icon: Network },
     { value: "skills" as Tab, label: "Skill", icon: Sparkles },
     { value: "activity" as Tab, label: "Aktivitas", icon: Activity },
   ]);
@@ -332,7 +341,13 @@
         </div>
         <div class="min-h-0 flex-1">
 
-        {#if tab === "summary"}
+        {#if tab === "brain" && instanceRegistry.active}
+          {#key instanceRegistry.active.id + project.id}
+            <BrainPanel {project} instance={instanceRegistry.active} changed={() => {
+              if (selectedId === project.id) void loadDetail(project.id, true);
+            }} />
+          {/key}
+        {:else if tab === "summary"}
           <div class="flex h-full flex-col gap-3 p-3 sm:p-4">
             <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-subtle">
               <span>Disimpan di Toolsmith; agent membacanya lewat <code class="font-mono">project_context</code>.</span>
@@ -426,10 +441,6 @@
             {/if}
             </div>
           </div>
-        {:else if tab === "memory"}
-          <BrainMemory projectId={project.id} />
-        {:else if tab === "sync"}
-          <BrainSync projectId={project.id} onchange={() => loadDetail(project.id, true)} />
         {:else if tab === "skills"}
           <div class="h-full space-y-3 overflow-auto p-3 sm:p-4">
             <p class="text-xs text-fg-subtle">Skill aktif muncul di <code class="font-mono">project_context</code> dan <code class="font-mono">skill_list</code> untuk proyek ini. "Ikuti bawaan" memakai pengaturan di halaman Skill.</p>
