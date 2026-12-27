@@ -175,6 +175,45 @@ export const logsApi = {
   },
 };
 
+export interface McpConnection {
+  id: string;
+  transport: 'http' | 'stdio' | string;
+  clientName: string | null;
+  clientVersion: string | null;
+  protocolVersion: string | null;
+  userAgent: string | null;
+  origin: string | null;
+  remoteAddress: string | null;
+  auth: 'local' | 'oauth' | 'token' | string;
+  oauthClientId: string | null;
+  oauthClientName: string | null;
+  connectedAt: string;
+  lastActivityAt: string | null;
+  disconnectedAt: string | null;
+  closeReason: string | null;
+  toolCalls: number;
+  active: boolean;
+}
+
+export interface McpConnectionPage {
+  connections: McpConnection[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pages: number;
+  /** Clients connected right now. */
+  active: number;
+}
+
+export const connectionsApi = {
+  page: (input: { page: number; pageSize: number; active?: boolean; query?: string }) => {
+    const params = new URLSearchParams({ page: String(input.page), pageSize: String(input.pageSize) });
+    if (input.active) params.set('active', '1');
+    if (input.query) params.set('query', input.query);
+    return request<McpConnectionPage>('/api/mcp/connections?' + params);
+  },
+};
+
 export type TerminalScope = 'general' | 'project';
 
 export const terminalsApi = {

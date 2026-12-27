@@ -1,11 +1,30 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ChevronLeft, ChevronRight, RefreshCw, ScrollText } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, Plug, RefreshCw, ScrollText, type LucideIcon } from '@lucide/svelte';
   import { errorMessage, logsApi } from '$lib/api';
   import { onServerEvents } from '$lib/api/events';
-  import { EmptyState, IconButton, OptionDropdown, Panel, SearchInput, Skeleton } from '$lib/components/ui';
+  import { EmptyState, IconButton, OptionDropdown, Panel, SearchInput, SegmentedControl, Skeleton } from '$lib/components/ui';
   import type { ToolCallLog } from '$lib/types';
-  import { LogRow } from '$features/logs';
+  import { ConnectionHistory, LogRow } from '$features/logs';
+
+  // Tool calls and MCP client connections share this page.
+  type View = 'calls' | 'connections';
+  const viewOptions: { value: View; label: string; icon: LucideIcon }[] = [
+    { value: 'calls', label: 'Tool calls', icon: ScrollText },
+    { value: 'connections', label: 'Connections', icon: Plug },
+  ];
+  const initialView = (): View => {
+    try { return new URLSearchParams(location.search).get('view') === 'connections' ? 'connections' : 'calls'; } catch { return 'calls'; }
+  };
+  let view = $state<View>(initialView());
+  function setView(next: View) {
+    view = next;
+    try {
+      const url = new URL(location.href);
+      if (next === 'calls') url.searchParams.delete('view'); else url.searchParams.set('view', next);
+      history.replaceState(history.state, '', url);
+    } catch { /* address bar sync is optional */ }
+  }
 
   type StatusFilter = 'all' | 'waiting_approval' | 'running' | 'success' | 'error';
   const statusOptions: { value: StatusFilter; label: string }[] = [
@@ -46,7 +65,7 @@
 
   $effect(() => {
     void [page, pageSize, status, query];
-    void load();
+    if (view === 'calls') void load();
   });
 
   async function load() {
@@ -148,8 +167,16 @@
   }
 </script>
 
+{#snippet tabs()}
+  <SegmentedControl label="Log view" options={viewOptions} value={view} onchange={setView} />
+{/snippet}
+
+{#if view === 'connections'}
+  <ConnectionHistory {tabs} />
+{:else}
 <Panel title="Tool call logs" description="Every MCP tool call this server has handled, newest first.">
   {#snippet actions()}
+    {@render tabs()}
     <IconButton label="Refresh" onclick={() => void load()}><RefreshCw size={15} class={loading ? 'animate-spin' : ''} /></IconButton>
   {/snippet}
   <div class="flex flex-col gap-2 border-b border-line p-3 sm:flex-row sm:items-center">
@@ -210,3 +237,4 @@
     </div>
   </footer>
 </Panel>
+{/if}
