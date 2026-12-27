@@ -94,6 +94,7 @@
           <span class="inline-flex items-center gap-1.5"><span class={['h-2 w-2 rounded-full', dashboard.connected ? 'bg-success' : 'bg-fg-faint']}></span>{dashboard.connected ? 'Terhubung' : 'Tidak terhubung'}</span>
           <span aria-hidden="true">·</span><span>{system.os?.pretty_name ?? system.os?.platform ?? 'Host'}</span>
           <span aria-hidden="true">·</span><span>nyala {formatUptime(system.uptime_seconds)}</span>
+          {#if service.version}<span aria-hidden="true">·</span><span title="Versi Toolsmith MCP di server ini">Toolsmith MCP v{service.version}</span>{/if}
         </p>
       </div>
     </header>

@@ -1,5 +1,9 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
+
+// The console's own version, shown in the account menu.
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 const bunPlatformUpgradeFix: Plugin = {
   name: 'toolsmith-console-bun-platform-upgrade-fix',
@@ -21,4 +25,7 @@ const bunPlatformUpgradeFix: Plugin = {
   },
 };
 
-export default defineConfig({ plugins: [sveltekit(), bunPlatformUpgradeFix] });
+export default defineConfig({
+  plugins: [sveltekit(), bunPlatformUpgradeFix],
+  define: { __CONSOLE_VERSION__: JSON.stringify(version) },
+});
