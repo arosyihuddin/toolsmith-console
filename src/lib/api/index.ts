@@ -273,6 +273,11 @@ export const remoteDesktopApi = {
   stop: async () => (await request<{ remoteDesktop: RemoteDesktopStatus }>('/api/remote-desktop/stop', { method: 'POST' })).remoteDesktop,
   /** The proxied TailRemote viewer on the console's own origin. */
   viewUrl: () => runtimeUrl('/api/remote-desktop/view/'),
+  /**
+   * One-time ticket (60 s) that opens the viewer without the API token, for
+   * WebViews that cannot add it to the viewer's own requests. Toolsmith MCP 0.9.3+.
+   */
+  viewTicket: () => request<{ ticket: string; path: string; expiresInSeconds: number }>('/api/remote-desktop/view-ticket', { method: 'POST' }),
 };
 
 const jsonInit = (method: string, data: unknown): RequestInit => ({ method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
