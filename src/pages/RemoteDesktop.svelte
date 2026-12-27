@@ -69,8 +69,8 @@
   <Panel
     title="Remote Desktop"
     description="Layar server ini lewat TailRemote, proyek terpisah berlisensi AGPL-3.0, langsung di Console."
-    tag={status ? (status.running ? "Berjalan" : status.installed ? "Berhenti" : "Belum terpasang") : undefined}
-    tagTone={status?.running ? "success" : status?.installed ? "warning" : "neutral"}
+    tag={status ? (status.installed && status.supported === false ? "Perlu diperbarui" : status.running ? "Berjalan" : status.installed ? "Berhenti" : "Belum terpasang") : undefined}
+    tagTone={status?.installed && status.supported === false ? "warning" : status?.running ? "success" : status?.installed ? "warning" : "neutral"}
   >
     {#snippet actions()}
       <IconButton label="Muat ulang status" onclick={() => { loading = true; void load(); }}><RefreshCw size={15} /></IconButton>
@@ -90,6 +90,10 @@
     {:else if status && !status.installed}
       <EmptyState icon={MonitorSmartphone} title="TailRemote belum terpasang" description="Pasang TailRemote di server ini, lalu muat ulang halaman ini.">
         <Button size="sm" variant="secondary" href="https://github.com/LewisOrton/tailremote#install" target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> Cara memasang</Button>
+      </EmptyState>
+    {:else if status && status.supported === false}
+      <EmptyState icon={MonitorSmartphone} title="Versi TailRemote terlalu lama" description={`Server ini memakai TailRemote ${status.version || "versi tidak dikenal"}. Toolsmith butuh TailRemote ${status.minVersion ?? "2.5.1"} atau lebih baru. Perbarui TailRemote di server ini, lalu muat ulang halaman ini.`}>
+        <Button size="sm" variant="secondary" href="https://github.com/LewisOrton/tailremote#install" target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> Cara memperbarui</Button>
       </EmptyState>
     {:else if status && !status.running}
       <EmptyState icon={Power} title="TailRemote tidak berjalan" description="Jalankan host TailRemote untuk melihat layar server ini.">

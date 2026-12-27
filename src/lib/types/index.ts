@@ -198,6 +198,8 @@ export interface SystemTelemetry {
 }
 
 export interface ServiceTelemetry {
+  /** Toolsmith MCP version (older servers omit it). */
+  version?: string;
   transport?: string;
   httpPort?: number | string;
 }
@@ -285,6 +287,9 @@ export interface RemoteDesktopDisplay { name: string; detail: string; primary: b
 export interface RemoteDesktopStatus {
   installed: boolean;
   version: string;
+  /** Oldest TailRemote the server supports, and whether this one is at least that (older servers omit both). */
+  minVersion?: string;
+  supported?: boolean;
   running: boolean;
   url: string;
   direct: { enabled: boolean; port: number | null };

@@ -57,7 +57,7 @@ Do not run remote D1 migrations or Worker deployments during local development v
 
 ## Third-party programs
 
-The Remote Desktop page shows the viewer of [TailRemote](https://github.com/LewisOrton/tailremote) (AGPL-3.0), a separate program installed on the user's machine. The console reaches it through Toolsmith MCP, which proxies the viewer unchanged; TailRemote is not bundled.
+The Remote Desktop page shows the viewer of [TailRemote](https://github.com/LewisOrton/tailremote) (AGPL-3.0, version 2.5.1 or newer), a separate program installed on the user's machine. The console reaches it through Toolsmith MCP, which proxies the viewer unchanged; TailRemote is not bundled.
 
 ## License
 
