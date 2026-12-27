@@ -54,6 +54,7 @@
     {/if}
     <div class={['flex min-w-0 items-center gap-2.5', collapsed && 'md:hidden']}>
       <Logo size={24} full />
+      <span class="shrink-0 rounded bg-surface-active px-1.5 py-0.5 font-mono text-[10px] leading-none text-fg-subtle" title={"Toolsmith Console v" + __CONSOLE_VERSION__}>v{__CONSOLE_VERSION__}</span>
     </div>
   </div>
 

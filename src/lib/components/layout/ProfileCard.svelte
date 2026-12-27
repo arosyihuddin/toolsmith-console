@@ -69,7 +69,6 @@
     <MenuItem onclick={() => { close(); settingsOpen = true; }}><Settings size={15} /> Settings</MenuItem>
     <MenuSeparator />
     <MenuItem tone="danger" onclick={() => { close(); window.dispatchEvent(new CustomEvent('toolsmith-console:logout')); }}><LogOut size={15} /> Logout</MenuItem>
-    <div class="mt-1 border-t border-line px-3 pb-1 pt-2 text-xs text-fg-faint" role="presentation">Toolsmith Console v{__CONSOLE_VERSION__}</div>
   {/snippet}
 </Menu>
 
