@@ -12,6 +12,9 @@ const rules: [RegExp, string[]][] = [
   [new RegExp(`^/api/projects/${ID}/todos/${ID}$`), ["PATCH", "DELETE"]],
   [new RegExp(`^/api/projects/${ID}/skills$`), ["GET"]],
   [new RegExp(`^/api/projects/${ID}/skills/${NAME}$`), ["PUT"]],
+  // Project Brain: memory and sync between runtimes (Toolsmith MCP 0.10+)
+  [new RegExp(`^/api/projects/${ID}/brain/(status|memory|history|conflicts|peers|pending|archives|review)$`), ["GET"]],
+  [new RegExp(`^/api/projects/${ID}/brain/(memory|preview|hub|join|invite|retry|recover|disconnect|revoke|resolve)$`), ["POST"]],
   // Skill hub
   [/^\/api\/skills$/, ["GET", "POST"]],
   [/^\/api\/skills\/discover$/, ["GET"]],
@@ -19,6 +22,8 @@ const rules: [RegExp, string[]][] = [
   [/^\/api\/skills\/upload$/, ["POST"]],
   [new RegExp(`^/api/skills/${NAME}$`), ["GET", "PATCH", "DELETE"]],
   [new RegExp(`^/api/skills/${NAME}/file$`), ["GET"]],
+  // MCP client connection history.
+  [/^\/api\/mcp\/connections$/, ["GET"]],
 ];
 
 export function projectsRouteAllowed(path: string, method: string): boolean {

@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import {
     Activity, ArrowLeft, Bot, CheckCircle2, Circle, CircleDot, ClipboardList, FileText, FolderGit2, History,
-    Pin, PinOff, Plus, RefreshCw, Save, Sparkles, Terminal, Trash2,
+    Lightbulb, Network, Pin, PinOff, Plus, RefreshCw, Save, Sparkles, Terminal, Trash2,
   } from "@lucide/svelte";
   import {
     Badge, Button, ConfirmDialog, EmptyState, IconButton, Input, ListSkeleton, Modal, Panel, SearchInput, SegmentedControl,
@@ -12,9 +12,11 @@
   import { toast } from "$lib/stores/toast.svelte";
   import type { Project, ProjectDetail, ProjectSkill, ProjectTodoStatus } from "$lib/types";
   import AgentAvatar from "../features/projects/AgentAvatar.svelte";
+  import BrainMemory from "../features/projects/BrainMemory.svelte";
+  import BrainSync from "../features/projects/BrainSync.svelte";
   import { timeAgo } from "../features/projects/agents";
 
-  type Tab = "summary" | "handoffs" | "todos" | "skills" | "activity";
+  type Tab = "summary" | "handoffs" | "todos" | "memory" | "sync" | "skills" | "activity";
   const SELECTED_KEY = "toolsmith-console-project";
 
   let projects = $state<Project[]>([]);
@@ -256,6 +258,8 @@
     { value: "summary" as Tab, label: "Ringkasan", icon: FileText },
     { value: "handoffs" as Tab, label: `Serah terima${detail ? " (" + detail.notes.length + ")" : ""}`, icon: History },
     { value: "todos" as Tab, label: `Todo${detail ? " (" + openTodos + ")" : ""}`, icon: ClipboardList },
+    { value: "memory" as Tab, label: "Memori", icon: Lightbulb },
+    { value: "sync" as Tab, label: "Sinkronisasi", icon: Network },
     { value: "skills" as Tab, label: "Skill", icon: Sparkles },
     { value: "activity" as Tab, label: "Aktivitas", icon: Activity },
   ]);
@@ -422,6 +426,10 @@
             {/if}
             </div>
           </div>
+        {:else if tab === "memory"}
+          <BrainMemory projectId={project.id} />
+        {:else if tab === "sync"}
+          <BrainSync projectId={project.id} onchange={() => loadDetail(project.id, true)} />
         {:else if tab === "skills"}
           <div class="h-full space-y-3 overflow-auto p-3 sm:p-4">
             <p class="text-xs text-fg-subtle">Skill aktif muncul di <code class="font-mono">project_context</code> dan <code class="font-mono">skill_list</code> untuk proyek ini. "Ikuti bawaan" memakai pengaturan di halaman Skill.</p>
