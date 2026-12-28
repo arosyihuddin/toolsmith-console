@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from "svelte";
   import { watchTopic } from "$lib/api/events";
-  import { Cpu, ExternalLink, Globe, Maximize2, Monitor, MonitorPlay, MonitorSmartphone, Play, Power, RefreshCw, Square, TriangleAlert, Unplug, Users } from "@lucide/svelte";
+  import { Cpu, ExternalLink, Globe, Maximize2, Monitor, MousePointer2, MonitorPlay, MonitorSmartphone, Play, Power, RefreshCw, Square, TriangleAlert, Unplug, Users } from "@lucide/svelte";
   import { Badge, Button, CodeBlock, EmptyState, IconButton, ListSkeleton, Panel } from "$lib/components/ui";
   import { errorMessage, remoteDesktopApi } from "$lib/api";
   import { toast } from "$lib/stores/toast.svelte";
@@ -36,6 +36,7 @@
     stopWatching();
     const started = Date.now();
     video = "connecting";
+    try { cursorSupported = typeof (frame?.contentWindow as CursorWindow | null | undefined)?.__tsmSetShowCursor === "function"; } catch { cursorSupported = false; }
     watcher = setInterval(() => {
       let card: HTMLElement | null = null;
       try {
@@ -54,6 +55,29 @@
         video = "connecting";
       }
     }, 1000);
+  }
+
+  // "Computer cursor": keep the server's real cursor visible during the session
+  // (TailRemote hides it and draws its own in the viewer). The runtime proxy's
+  // cursorScript reads the same localStorage key when the viewer loads, and
+  // window.__tsmSetShowCursor changes it for the running session.
+  const CURSOR_KEY = "toolsmith.remoteShowCursor";
+  let showCursor = $state(readCursorPref());
+  let cursorSupported = $state(false);
+
+  function readCursorPref() {
+    try { return localStorage.getItem(CURSOR_KEY) === "1"; } catch { return false; }
+  }
+
+  type CursorWindow = Window & { __tsmSetShowCursor?: (on: boolean) => Promise<boolean> };
+
+  async function toggleCursor() {
+    const next = !showCursor;
+    showCursor = next;
+    try { localStorage.setItem(CURSOR_KEY, next ? "1" : "0"); } catch { /* storage unavailable */ }
+    const win = frame?.contentWindow as CursorWindow | null | undefined;
+    const ok = await win?.__tsmSetShowCursor?.(next);
+    if (ok === false) toast.info(t("Berlaku setelah sambungan berikutnya"));
   }
 
   const ready = $derived(Boolean(status?.installed && status.running && status.direct.enabled));
@@ -223,6 +247,9 @@
         <div class="ml-auto flex items-center gap-2">
           {#if connected}
             <div class="flex items-center rounded-lg border border-line bg-surface p-0.5">
+              {#if cursorSupported}
+                <IconButton size="sm" active={showCursor} label={showCursor ? t('Kursor komputer: tampil') : t('Kursor komputer: disembunyikan')} onclick={toggleCursor}><MousePointer2 size={14} /></IconButton>
+              {/if}
               <IconButton size="sm" label={t('Layar penuh')} onclick={fullscreen}><Maximize2 size={14} /></IconButton>
               <IconButton size="sm" label={t('Sambungkan ulang')} onclick={reconnect}><RefreshCw size={14} /></IconButton>
               <IconButton size="sm" label={t('Putuskan')} onclick={disconnect} class="hover:!text-danger"><Unplug size={14} /></IconButton>
