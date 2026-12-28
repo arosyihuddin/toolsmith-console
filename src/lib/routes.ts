@@ -18,13 +18,16 @@ import {
   Star,
   Terminal as TerminalIcon,
   Wrench,
+  CalendarClock,
+  HardDrive,
+  ShieldHalf,
   type LucideIcon,
 } from '@lucide/svelte';
 
 export type RouteId =
   | 'overview' | 'tools' | 'upstream' | 'approvals' | 'credentials' | 'remote-desktop' | 'projects' | 'skills'
   | 'terminal' | 'logs' | 'tunnels' | 'processes'
-  | 'server-services' | 'server-logs' | 'server-resources' | 'server-ports'
+  | 'server-services' | 'server-logs' | 'server-resources' | 'server-ports' | 'server-schedule' | 'server-disk' | 'server-security'
   | 'workspace-favorites' | 'workspace-files' | 'workspace-editor';
 
 export interface RouteDef {
@@ -52,6 +55,9 @@ export const routes: Record<RouteId, RouteDef> = {
   'server-logs': { id: 'server-logs', path: '/server/logs', title: 'Log server', icon: LogsIcon },
   'server-resources': { id: 'server-resources', path: '/server/resources', title: 'Resources', icon: Gauge },
   'server-ports': { id: 'server-ports', path: '/server/ports', title: 'Port', icon: Cable },
+  'server-schedule': { id: 'server-schedule', path: '/server/schedule', title: 'Jadwal', icon: CalendarClock },
+  'server-disk': { id: 'server-disk', path: '/server/disk', title: 'Disk', icon: HardDrive },
+  'server-security': { id: 'server-security', path: '/server/security', title: 'Keamanan', icon: ShieldHalf },
   'workspace-favorites': { id: 'workspace-favorites', path: '/workspace/favorites', title: 'Favorites', icon: Star },
   'workspace-files': { id: 'workspace-files', path: '/workspace/files', title: 'Files', icon: Folder },
   'workspace-editor': { id: 'workspace-editor', path: '/workspace/editor', title: 'Editor', icon: Code2 },
@@ -60,7 +66,7 @@ export const routes: Record<RouteId, RouteDef> = {
 export const mainNav: RouteId[] = ['overview', 'projects', 'skills', 'tools', 'upstream', 'approvals', 'credentials', 'remote-desktop', 'terminal', 'processes', 'logs', 'tunnels'];
 export const workspaceNav: RouteId[] = ['workspace-favorites', 'workspace-files', 'workspace-editor'];
 /** Server pages; in Full mode they form their own sidebar group. */
-export const serverPages: RouteId[] = ['server-services', 'server-logs', 'server-resources', 'server-ports'];
+export const serverPages: RouteId[] = ['server-services', 'server-logs', 'server-resources', 'server-disk', 'server-ports', 'server-schedule', 'server-security'];
 /** Server Mode navigation: managing the machine, no agent features. */
 export const serverNav: RouteId[] = [...serverPages, 'terminal', 'processes', 'tunnels'];
 export const isServerRoute = (id: RouteId) => id.startsWith('server-');

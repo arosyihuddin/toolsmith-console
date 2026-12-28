@@ -37,6 +37,9 @@
   import ServerLogs from './pages/ServerLogs.svelte';
   import ServerResources from './pages/ServerResources.svelte';
   import ServerPorts from './pages/ServerPorts.svelte';
+  import ServerSchedule from './pages/ServerSchedule.svelte';
+  import ServerDisk from './pages/ServerDisk.svelte';
+  import ServerSecurity from './pages/ServerSecurity.svelte';
   import GlobalApprovalNotifications from './features/approvals/GlobalApprovalNotifications.svelte';
   import ToastViewport from '$lib/components/ui/ToastViewport.svelte';
   import WorkspaceOverlays from './features/workspace/WorkspaceOverlays.svelte';
@@ -260,6 +263,12 @@
     <ServerResources />
   {:else if router.current === 'server-ports'}
     <ServerPorts />
+  {:else if router.current === 'server-schedule'}
+    <ServerSchedule />
+  {:else if router.current === 'server-disk'}
+    <ServerDisk />
+  {:else if router.current === 'server-security'}
+    <ServerSecurity />
   {:else if router.current === 'workspace-files'}
     <FilesView />
   {:else if router.current === 'workspace-favorites'}

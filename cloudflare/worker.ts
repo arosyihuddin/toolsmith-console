@@ -299,7 +299,7 @@ const exact: Record<string, string[]> = {
 function allowed(path: string, method: string) {
   if (exact[path]?.includes(method)) return true;
   // Server Mode (read-only monitoring), plus its list of custom log files.
-  if (new RegExp("^/api/server/(overview|service|logs|logs/stream|ports|nginx/summary)$").test(path)) return method === "GET";
+  if (new RegExp("^/api/server/(overview|service|logs|logs/stream|ports|nginx/summary|schedule|disk|disk/folders|security/firewall|security/certificates)$").test(path)) return method === "GET";
   if (path === "/api/server/log-files") return method === "GET" || method === "PUT";
   // Server Mode actions: a fixed list checked again by the runtime, off until enabled per instance.
   if (path === "/api/server/actions/settings") return method === "GET" || method === "PUT";

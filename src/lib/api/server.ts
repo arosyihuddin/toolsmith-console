@@ -78,6 +78,30 @@ export interface ServerActionRecord {
 }
 export interface ServerActionSettings { enabled: boolean; protected: string[]; sudoConfigured?: boolean }
 export interface DockerPrunePreview { danglingImages: number; danglingImageBytes: number; buildCacheEntries: number; buildCacheBytes: number }
+export interface TimerJob {
+  kind: 'timer'; id: string; scope: 'system' | 'user'; unit: string; description?: string; activates?: string;
+  schedule: string[]; nextAt?: string; lastAt?: string; result?: string; enabled?: boolean; active: boolean;
+}
+export interface CronJob { kind: 'cron'; id: string; source: string; user?: string; schedule: string; command: string; nextAt?: string }
+export interface ScheduleResult { timers: TimerJob[]; cron: CronJob[]; cronFolders: { path: string; period: string; scripts: string[] }[]; warnings: string[] }
+export interface Filesystem { device: string; type: string; totalBytes: number; usedBytes: number; availableBytes: number; mounts: string[]; inodesTotal?: number; inodesUsed?: number }
+export interface DockerDisk {
+  images: { count: number; bytes: number; reclaimableBytes: number };
+  containers: { count: number; bytes: number };
+  volumes: { count: number; bytes: number; unusedCount: number };
+  buildCache: { count: number; bytes: number; reclaimableBytes: number };
+}
+export interface FolderUsageResult { path: string; totalBytes?: number; folders: { path: string; bytes: number }[]; skipped: number }
+export interface UfwRule { to: string; action: string; from: string; comment?: string; v6: boolean }
+export interface FirewallStatus {
+  tool?: 'ufw' | 'firewalld' | 'nftables' | 'iptables'; installed: string[]; serviceActive?: boolean;
+  read: boolean; needsSudo: boolean; active?: boolean; defaults?: string; rules?: UfwRule[]; raw?: string; error?: string;
+}
+export interface CertificateInfo {
+  path: string; source: 'nginx' | 'letsencrypt'; sites: string[]; subject?: string; names: string[]; issuer?: string;
+  validFrom?: string; validTo?: string; daysLeft?: number; error?: string;
+}
+
 const jsonBody = (method: string, body: unknown) => ({ method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 export const serverApi = {
@@ -101,6 +125,11 @@ export const serverApi = {
   availableActions: (id: string) => request<{ id: string; name: string; blockedReason?: string; actions: ServerActionInfo[] }>('/api/server/actions/available?' + qs({ id })),
   /** Resolves with the record also when the action itself failed; check `record.ok`. Throws only when it was refused. */
   runAction: (id: string, action: ServerAction, confirm?: string) => request<{ record: ServerActionRecord; output?: string }>('/api/server/actions/run', jsonBody('POST', { id, action, ...(confirm ? { confirm } : {}) })),
+  schedule: () => request<ScheduleResult>('/api/server/schedule'),
+  disk: () => request<{ filesystems: Filesystem[]; docker: DockerDisk | null }>('/api/server/disk'),
+  largestFolders: (path: string) => request<FolderUsageResult>('/api/server/disk/folders?' + qs({ path })),
+  firewall: (withRules = false) => request<FirewallStatus>('/api/server/security/firewall' + (withRules ? '?rules=1' : '')),
+  certificates: () => request<{ certificates: CertificateInfo[]; letsencryptReadable: boolean }>('/api/server/security/certificates'),
   dockerPrunePreview: () => request<DockerPrunePreview>('/api/server/actions/docker-prune'),
   dockerPrune: () => request<{ record: ServerActionRecord }>('/api/server/actions/docker-prune', { method: 'POST' }),
 };

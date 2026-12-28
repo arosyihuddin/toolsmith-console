@@ -1,7 +1,7 @@
 import { Box, Cog, Globe, Layers, type LucideIcon } from '@lucide/svelte';
 import type { BadgeTone } from '$lib/components/ui';
 import type { LogLevel, ServerService, ServiceSource, ServiceStatus } from '$lib/api';
-import { shortDuration } from '$lib/i18n/index.svelte';
+import { shortDuration, t } from '$lib/i18n/index.svelte';
 
 export const sourceMeta: Record<ServiceSource, { label: string; icon: LucideIcon }> = {
   docker: { label: 'Docker', icon: Box },
@@ -65,3 +65,12 @@ class LogSelection {
   take(): string[] { const ids = this.pending; this.pending = []; return ids; }
 }
 export const logSelection = new LogSelection();
+
+/** "dalam 2j 5m" for a time ahead, "3j lalu" for one behind; empty when unknown. */
+export function relativeTime(iso: string | undefined, now = Date.now()): string {
+  if (!iso) return '';
+  const seconds = (new Date(iso).getTime() - now) / 1000;
+  if (!Number.isFinite(seconds)) return '';
+  if (Math.abs(seconds) < 60) return seconds >= 0 ? t('sebentar lagi') : t('baru saja');
+  return seconds >= 0 ? t('dalam {v0}', { v0: shortDuration(seconds) }) : t('{v0} lalu', { v0: shortDuration(-seconds) });
+}
