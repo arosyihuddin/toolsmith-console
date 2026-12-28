@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n/index.svelte';
   import { Button, Modal, SearchInput } from "$lib/components/ui";
   import { Plus, History } from "@lucide/svelte";
-  import { labels, type BrainApi, type Memory, type Revision } from "$lib/api/brain";
+  import { labels, memoryParts, memoryStatusLabels, snippetParts, type BrainApi, type Memory, type MemoryStatus, type Revision } from "$lib/api/brain";
   import { errorMessage } from "$lib/api";
   import { timeAgo } from "./agents";
   let { api, version, changed }: { api: BrainApi; version: number; changed: () => void } = $props();
@@ -13,6 +13,8 @@
   let current = $state<Memory>();
   let kind = $state<Memory["kind"]>("decision");
   let text = $state("");
+  let title = $state("");
+  let status = $state<MemoryStatus>("active");
   let history = $state<Revision[]>([]);
   let archives = $state<{ brain: string; total: number }[]>([]);
   let error = $state("");
@@ -58,7 +60,10 @@
   async function open(item?: Memory, mode: "new" | "edit" | "history" = "new") {
     current = item;
     kind = item?.kind ?? "decision";
-    text = item?.content ?? "";
+    const parts = item ? memoryParts(item) : undefined;
+    text = parts?.body ?? "";
+    title = parts?.title ?? "";
+    status = parts?.status ?? "active";
     error = "";
     editor = mode;
     if (item && mode === "history") {
@@ -78,6 +83,7 @@
       await api.memory({
         kind,
         text: editor === "delete" ? null : text.trim(),
+        ...(editor === "delete" ? {} : { title: title.trim() || undefined, status }),
         id: current?.id,
         revision: current?.revision,
       });
@@ -107,10 +113,19 @@
 {:else}
   <ul class="divide-y divide-line">
     {#each items as item (item.id)}
+      {@const parts = memoryParts(item)}
       <li class="flex items-start gap-2 py-3">
-        <button class="min-w-0 flex-1 text-left hover:underline" onclick={() => open(item, "edit")}>
-          <span class="text-xs text-fg-subtle">{labels[item.kind]} · {item.author} · {timeAgo(item.updated)}</span>
-          <span class="mt-1 line-clamp-3 whitespace-pre-wrap">{item.content}</span>
+        <button class="group min-w-0 flex-1 text-left" class:opacity-60={parts.status !== "active"} onclick={() => open(item, "edit")}>
+          <span class="flex flex-wrap items-baseline gap-x-2">
+            <span class="font-medium text-fg group-hover:underline">{parts.title}</span>
+            {#if parts.status !== "active"}<span class="rounded border border-line px-1.5 text-xs text-fg-subtle">{t(memoryStatusLabels[parts.status])}</span>{/if}
+          </span>
+          <span class="mt-0.5 block text-xs text-fg-subtle">{t(labels[item.kind])} · {item.author} · {timeAgo(item.updated)}</span>
+          {#if item.snippet}
+            <span class="mt-1 block line-clamp-2 text-fg-muted">{#each snippetParts(item.snippet) as piece}{#if piece.mark}<mark class="rounded-sm bg-accent/20 text-fg">{piece.text}</mark>{:else}{piece.text}{/if}{/each}</span>
+          {:else if parts.body !== parts.title}
+            <span class="mt-1 block line-clamp-2 whitespace-pre-wrap text-fg-muted">{parts.body}</span>
+          {/if}
         </button>
         <Button size="sm" variant="ghost" aria-label={t('Riwayat memori')} onclick={() => open(item, "history")}>
           <History size={15} />
@@ -156,7 +171,7 @@
         {:else}<p>{t('Tidak ada revisi.')}</p>{/each}
       {:else if editor === "delete"}
         <p>{t('Penghapusan akan diteruskan ke replika yang berbagi kategori ini.')}</p>
-        <p class="line-clamp-3">{current?.content}</p>
+        <p class="line-clamp-3">{current ? memoryParts(current).title : ""}</p>
       {:else}
         <label class="block">
           {t('Kategori')}<select class={field} disabled={!!current} bind:value={kind}>
@@ -164,7 +179,18 @@
           </select>
         </label>
         <label class="block">
-          {t('Isi memori')}<textarea class={field} rows="7" bind:value={text} maxlength="8000"></textarea>
+          {t('Judul')}<input class={field} bind:value={title} maxlength="200" placeholder={t('Satu baris, mis. "Sinkronisasi Brain berbasis event"')} />
+        </label>
+        {#if current}
+          <label class="block">
+            {t('Status')}<select class={field} bind:value={status}>
+              {#each Object.entries(memoryStatusLabels) as [value, label]}<option {value}>{t(label)}</option>{/each}
+            </select>
+            <span class="mt-1 block text-xs text-fg-subtle">{t('Entri usang atau digantikan tidak tampil di daftar isi yang dibaca agent.')}</span>
+          </label>
+        {/if}
+        <label class="block">
+          {t('Isi memori')}<textarea class={field} rows="7" bind:value={text} maxlength="7600"></textarea>
         </label>
       {/if}
       {#if error}<p role="alert" class="text-danger">{t(error)}</p>{/if}

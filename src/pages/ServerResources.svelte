@@ -45,8 +45,6 @@
       <ResourceCharts {system} />
     </section>
 
-    <ProcessTable />
-
     <div class="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
       {#each [{ title: 'Memori terbesar', rows: byMemory, value: (s: ServerService) => formatBytes(s.memoryBytes), bar: (s: ServerService) => (totalMemory ? ((s.memoryBytes ?? 0) / totalMemory) * 100 : 0) }, { title: 'CPU terbesar', rows: byCpu, value: (s: ServerService) => (s.cpuPercent ?? 0).toFixed(1) + '%', bar: (s: ServerService) => Math.min(100, (s.cpuPercent ?? 0) / Math.max(1, system.cpu?.logical_cores ?? 1)) }] as block (block.title)}
         <Panel title={t(block.title)} description={t('Per service Docker, PM2 dan systemd.')}>
@@ -78,5 +76,7 @@
       </div>
       <RuntimePanel {system} />
     </section>
+
+    <ProcessTable />
   </div>
 {/if}

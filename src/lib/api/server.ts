@@ -76,7 +76,14 @@ export interface ServerActionInfo {
 export interface ServerActionRecord {
   id: string; at: string; actor: string; serviceId: string; serviceName: string; action: ServerAction; ok: boolean; message: string; durationMs: number;
 }
-export interface ServerActionSettings { enabled: boolean; protected: string[]; sudoConfigured?: boolean }
+export interface BuiltInRule { name: string; match: 'exact' | 'contains' | 'prefix' }
+export interface ServerActionSettings {
+  enabled: boolean;
+  protected: string[];
+  sudoConfigured?: boolean;
+  /** Lists built into the runtime; absent on older runtimes. */
+  builtIn?: { protected: BuiltInRule[]; blocked: BuiltInRule[] };
+}
 export interface DockerPrunePreview { danglingImages: number; danglingImageBytes: number; buildCacheEntries: number; buildCacheBytes: number }
 export interface TimerJob {
   kind: 'timer'; id: string; scope: 'system' | 'user'; unit: string; description?: string; activates?: string;

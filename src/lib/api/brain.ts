@@ -39,6 +39,34 @@ export interface Memory {
   updated: string;
   kind: "decision" | "knowledge";
   content: string;
+  /** From runtimes with titled memory; older ones send only content. */
+  title?: string;
+  status?: MemoryStatus;
+  /** Search result excerpt, matches wrapped in «…». */
+  snippet?: string;
+}
+export type MemoryStatus = "active" | "stale" | "superseded";
+export const memoryStatusLabels: Record<MemoryStatus, string> = { active: "Aktif", stale: "Usang", superseded: "Digantikan" };
+
+/** Splits the "# Title / Status:" header (written by the runtime) from a memory's text. */
+export function memoryParts(item: Memory): { title: string; status: MemoryStatus; body: string } {
+  const lines = item.content.replace(/\r\n/g, "\n").split("\n");
+  let index = 0;
+  let title = "";
+  if (/^# \S/.test(lines[0] ?? "")) {
+    title = lines[0]!.slice(2).trim();
+    index = 1;
+  }
+  if (/^status:\s*(active|stale|superseded)\b/i.test(lines[index] ?? "")) index += 1;
+  const body = lines.slice(index).join("\n").trim();
+  return { title: item.title || title || body.split("\n")[0]!.slice(0, 100), status: item.status ?? "active", body };
+}
+
+/** «match» markers in a snippet as text/mark pieces, for rendering without HTML. */
+export function snippetParts(snippet: string): { text: string; mark: boolean }[] {
+  return snippet.split(/(«[^»]*»)/).filter(Boolean).map((part) =>
+    part.startsWith("«") && part.endsWith("»") ? { text: part.slice(1, -1), mark: true } : { text: part, mark: false },
+  );
 }
 export type Value =
   | { kind: "summary" | "knowledge" | "decision"; text: string }
@@ -108,7 +136,7 @@ export function brainApi(instance: string, project: string) {
         url + "history?" + new URLSearchParams({ kind, id, ...(archive ? { archive } : {}) }),
       ),
     archives: () => items<{ brain: string; total: number }>("archives"),
-    memory: (entry: { id?: string; revision?: string; kind: Memory["kind"]; text: string | null }) =>
+    memory: (entry: { id?: string; revision?: string; kind: Memory["kind"]; title?: string; status?: MemoryStatus; text: string | null }) =>
       postJson(url + "memory", entry),
     peers: () => items<Peer>("peers"),
     pending: () => items<Pending>("pending"),
