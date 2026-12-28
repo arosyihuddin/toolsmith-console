@@ -1391,4 +1391,7 @@ export const DICTIONARY: [id: string, en: string][] = [
   ["Lihat {v0} service", "Show {v0} services"],
   ["Semua service yang namanya mengandung \"{v0}\"", "Every service whose name contains \"{v0}\""],
   ["Semua unit yang diawali \"{v0}\"", "Every unit starting with \"{v0}\""],
+  ["{v0} dari {v1} tool aktif", "{v0} of {v1} tools on"],
+  ["Matikan semua tool ", "Turn off all tools in "],
+  ["Aktifkan semua tool ", "Turn on all tools in "],
 ];

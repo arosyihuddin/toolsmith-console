@@ -71,6 +71,31 @@ class ToolsStore {
     }
   }
 
+  /** Turn every tool in `names` on or off, e.g. a whole category. */
+  async setBulkExposed(names: string[], exposed: boolean): Promise<boolean> {
+    if (!names.length || names.some((name) => this.updating.has(name))) return false;
+    this.updating = new Set([...this.updating, ...names]);
+    this.error = '';
+    try {
+      try {
+        this.items = await toolsApi.setBulkExposed(names, exposed);
+      } catch (error) {
+        // Runtimes before bulk exposure answer 400: change the tools one by one.
+        if ((error as { status?: number }).status !== 400) throw error;
+        for (const name of names) {
+          const updated = await toolsApi.setExposed(name, exposed);
+          this.items = this.items.map((item) => (item.name === name ? updated : item));
+        }
+      }
+      return true;
+    } catch (error) {
+      this.error = errorMessage(error, 'Unable to update tool exposure');
+      return false;
+    } finally {
+      const next = new Set(this.updating); names.forEach((name) => next.delete(name)); this.updating = next;
+    }
+  }
+
   async toggleExposure(tool: Tool) {
     if (this.updating.has(tool.name)) return;
     this.updating = new Set(this.updating).add(tool.name);

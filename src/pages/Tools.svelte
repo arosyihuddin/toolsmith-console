@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from "svelte";
   import { ChevronDown, Folder, Wrench } from "@lucide/svelte";
-  import { ConfirmDialog, EmptyState, Modal, OptionDropdown, Panel, SearchInput, ListSkeleton } from '$lib/components/ui';
+  import { ConfirmDialog, EmptyState, Modal, OptionDropdown, Panel, SearchInput, ListSkeleton, Switch } from '$lib/components/ui';
   import MarkdownContent from "$lib/components/MarkdownContent.svelte";
   import { tools } from "$lib/stores/tools.svelte";
   import type {
@@ -274,6 +274,7 @@
           {@const items = categoryTools(category.id)}
           {@const everyTool = allInCategory(category.id)}
           {@const choice = categoryChoice(everyTool)}
+          {@const exposedCount = everyTool.filter((tool) => tool.exposed).length}
           {#if items.length}
             <section
               class="w-full overflow-hidden rounded-lg border border-line/70 bg-surface-raised transition-colors"
@@ -311,7 +312,8 @@
                       >
                       <span
                         class="inline-flex min-w-6 items-center justify-center rounded-full bg-surface-active/70 px-2 py-0.5 text-xs tabular-nums text-fg-muted"
-                        >{items.length}</span
+                        title={t("{v0} dari {v1} tool aktif", { v0: exposedCount, v1: everyTool.length })}
+                        >{exposedCount === everyTool.length ? items.length : exposedCount + "/" + everyTool.length}</span
                       >
                     </span>
                     <span class="mt-0.5 block truncate text-xs text-fg-subtle"
@@ -331,6 +333,16 @@
                     if (value !== "mixed") bulkTarget = { label: category.label, names: everyTool.map((tool) => tool.name), choice: value };
                   }}
                 />
+                <!-- Same column as each tool's switch: all on, all off, or some (mixed). Mixed turns all on. -->
+                <div class="flex w-9 shrink-0 justify-center">
+                  <Switch
+                    checked={exposedCount === everyTool.length}
+                    mixed={exposedCount > 0 && exposedCount < everyTool.length}
+                    disabled={everyTool.some((tool) => tools.updating.has(tool.name))}
+                    label={exposedCount === everyTool.length ? t("Matikan semua tool ") + category.label : t("Aktifkan semua tool ") + category.label}
+                    onchange={() => void tools.setBulkExposed(everyTool.map((tool) => tool.name), exposedCount < everyTool.length)}
+                  />
+                </div>
                 <button
                   type="button"
                   class="rounded-md p-1 text-fg-faint transition-colors hover:bg-surface-hover hover:text-fg"
