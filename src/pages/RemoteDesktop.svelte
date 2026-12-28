@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from "svelte";
   import { watchTopic } from "$lib/api/events";
-  import { ExternalLink, Maximize2, MonitorSmartphone, Play, Power, RefreshCw, Square, Unplug, Wifi } from "@lucide/svelte";
+  import { Cpu, ExternalLink, Globe, Maximize2, Monitor, MonitorPlay, MonitorSmartphone, Play, Power, RefreshCw, Square, TriangleAlert, Unplug, Users } from "@lucide/svelte";
   import { Badge, Button, CodeBlock, EmptyState, IconButton, ListSkeleton, Panel } from "$lib/components/ui";
   import { errorMessage, remoteDesktopApi } from "$lib/api";
   import { toast } from "$lib/stores/toast.svelte";
@@ -18,14 +18,53 @@
   let frameKey = $state(0);
   let frame = $state<HTMLIFrameElement>();
 
+  // What the viewer inside the frame shows: TailRemote keeps its "Connecting…"
+  // card up until video arrives. The viewer is served on this origin by the
+  // runtime proxy, so the console can read it. If the card stays up, the video
+  // (WebRTC, sent straight from the server) is not reaching this device.
+  type VideoState = "idle" | "connecting" | "streaming" | "stalled";
+  let video = $state<VideoState>("idle");
+  const STALL_MS = 12_000;
+  let watcher: ReturnType<typeof setInterval> | undefined;
+
+  function stopWatching() {
+    if (watcher) clearInterval(watcher);
+    watcher = undefined;
+  }
+
+  function watchFrame() {
+    stopWatching();
+    const started = Date.now();
+    video = "connecting";
+    watcher = setInterval(() => {
+      let card: HTMLElement | null = null;
+      try {
+        card = frame?.contentDocument?.getElementById("connection") ?? null;
+      } catch {
+        stopWatching();
+        return;
+      }
+      const waiting = Boolean(card && !card.hidden && card.offsetParent !== null);
+      if (!waiting && frame?.contentDocument?.getElementById("stage")) {
+        video = "streaming";
+      } else if (waiting && Date.now() - started > STALL_MS) {
+        video = "stalled";
+      } else if (waiting && video === "streaming") {
+        // Lost after streaming (network change): wait for TailRemote to retry.
+        video = "connecting";
+      }
+    }, 1000);
+  }
+
   const ready = $derived(Boolean(status?.installed && status.running && status.direct.enabled));
+  const displays = $derived(status?.displays ?? []);
   const viewUrl = $derived(remoteDesktopApi.viewUrl());
 
   async function load() {
     error = "";
     try {
       status = await remoteDesktopApi.status();
-      if (!status.running || !status.direct.enabled) connected = false;
+      if (!status.running || !status.direct.enabled) disconnect();
     } catch (reason) {
       error = errorMessage(reason, "Gagal memuat status Remote Desktop");
     } finally {
@@ -37,7 +76,7 @@
     status = next;
     error = "";
     loading = false;
-    if (!next.running || !next.direct.enabled) connected = false;
+    if (!next.running || !next.direct.enabled) disconnect();
   }
 
   onMount(() => {
@@ -48,10 +87,11 @@
       fallback: async () => ({ remoteDesktop: await remoteDesktopApi.status() }),
       every: 15_000,
     });
-    const onInstanceChange = () => { loading = true; status = null; connected = false; void load(); };
+    const onInstanceChange = () => { loading = true; status = null; disconnect(); void load(); };
     window.addEventListener("toolsmith-console:instance-change", onInstanceChange);
     return () => {
       stop();
+      stopWatching();
       window.removeEventListener("toolsmith-console:instance-change", onInstanceChange);
     };
   });
@@ -60,7 +100,7 @@
     busy = action;
     try {
       status = action === "start" ? await remoteDesktopApi.start() : await remoteDesktopApi.stop();
-      if (action === "stop") connected = false;
+      if (action === "stop") disconnect();
       toast.success(action === "start" ? "TailRemote berjalan" : "TailRemote dihentikan");
     } catch (reason) {
       toast.error(action === "start" ? "Gagal menjalankan TailRemote" : "Gagal menghentikan TailRemote", errorMessage(reason, ""));
@@ -72,7 +112,21 @@
   function reconnect() {
     frameKey += 1;
     connected = true;
+    video = "connecting";
   }
+
+  function disconnect() {
+    connected = false;
+    video = "idle";
+    stopWatching();
+  }
+
+  const videoBadge = $derived(
+    !connected ? { tone: "neutral" as const, label: "Belum terhubung" }
+    : video === "streaming" ? { tone: "success" as const, label: "Terhubung" }
+    : video === "stalled" ? { tone: "warning" as const, label: "Video belum tersambung" }
+    : { tone: "info" as const, label: "Menghubungkan…" },
+  );
 
   function fullscreen() {
     frame?.requestFullscreen?.().catch(() => {});
@@ -119,51 +173,97 @@
         <CodeBlock code="tailremote direct on" />
       </div>
     {:else if status}
-      <div class="grid gap-x-6 gap-y-2 border-b border-line px-4 py-3 text-xs text-fg-subtle sm:grid-cols-2 lg:grid-cols-4">
-        <div><div class="text-fg-faint">{t('Monitor')}</div><div class="text-fg">{status.displays.map((d) => d.name + (d.detail ? " (" + d.detail + ")" : "")).join(", ") || "—"}</div></div>
-        <div><div class="text-fg-faint">{t('Sesi')}</div><div class="text-fg">{status.sessions || "—"}</div></div>
-        <div><div class="text-fg-faint">{t('Encoder')}</div><div class="text-fg">{status.encoder || "—"}</div></div>
-        <div>
-          <div class="text-fg-faint">{t('Tailscale')}</div>
-          {#if status.url}<a class="text-accent hover:underline" href={status.url} target="_blank" rel="noopener noreferrer">{status.url.replace(/^https:\/\//, "")}</a>{:else}<span class="text-fg">—</span>{/if}
+      <div class="grid gap-3 p-4 sm:px-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div class="min-w-0 space-y-2">
+          <div class="text-xs font-medium uppercase tracking-wide text-fg-faint">{t('Layar')}</div>
+          <ul class="space-y-1.5">
+            {#each displays as d (d.name)}
+              {@const virtual = /virtual/i.test(d.detail)}
+              <li class="flex min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-hover text-fg-subtle"><Monitor size={16} /></span>
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-sm font-medium text-fg">{d.name}</div>
+                  <div class="truncate text-xs text-fg-subtle">{d.detail.replace(/,\s*(primary|virtual)\b/gi, "")}</div>
+                </div>
+                {#if d.primary}<Badge tone="accent">{t('utama')}</Badge>{/if}
+                {#if virtual}<Badge tone="info">{t('virtual')}</Badge>{/if}
+              </li>
+            {:else}
+              <li class="text-sm text-fg-subtle">—</li>
+            {/each}
+          </ul>
         </div>
+        <dl class="grid grid-cols-2 gap-2 self-start">
+          <div class="rounded-lg border border-line bg-surface px-3 py-2">
+            <dt class="flex items-center gap-1.5 text-xs text-fg-faint"><Users size={12} /> {t('Sesi')}</dt>
+            <dd class="mt-0.5 truncate text-sm text-fg">{status.sessions.trim().toLowerCase() === "none" ? t("Tidak ada") : status.sessions || "—"}</dd>
+          </div>
+          <div class="rounded-lg border border-line bg-surface px-3 py-2">
+            <dt class="flex items-center gap-1.5 text-xs text-fg-faint"><Cpu size={12} /> {t('Encoder')}</dt>
+            <dd class="mt-0.5 truncate text-sm text-fg">{status.encoder || "—"}</dd>
+          </div>
+          <div class="col-span-2 rounded-lg border border-line bg-surface px-3 py-2">
+            <dt class="flex items-center gap-1.5 text-xs text-fg-faint"><Globe size={12} /> {t('Alamat tailnet')}</dt>
+            <dd class="mt-0.5 truncate text-sm">
+              {#if status.url && /^https:/.test(status.url)}<a class="text-accent hover:underline" href={status.url} target="_blank" rel="noopener noreferrer">{status.url.replace(/^https:\/\//, "")}</a>{:else}<span class="text-fg-subtle">{t('Tidak ada')}</span>{/if}
+            </dd>
+          </div>
+        </dl>
       </div>
     {/if}
   </Panel>
 
   {#if ready}
     <section class="flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface-raised">
-      <div class="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <Badge tone={connected ? "success" : "neutral"}>{connected ? t("Terhubung") : t("Belum terhubung")}</Badge>
-        <span class="hidden text-xs text-fg-subtle sm:inline">{t('Video dikirim langsung dari server ke perangkat ini, jadi perangkat ini perlu berada di tailnet atau jaringan yang sama.')}</span>
-        <div class="ml-auto flex items-center gap-1">
+      <div class="flex min-h-12 flex-wrap items-center gap-2 border-b border-line px-3 py-2 sm:px-4">
+        <Badge tone={videoBadge.tone}>{t(videoBadge.label)}</Badge>
+        {#if !connected || video !== "streaming"}
+          <span class="hidden min-w-0 truncate text-xs text-fg-subtle md:inline">{t('Video dikirim langsung dari server ke perangkat ini, jadi perangkat ini perlu berada di tailnet atau jaringan yang sama.')}</span>
+        {/if}
+        <div class="ml-auto flex items-center gap-2">
           {#if connected}
-            <IconButton label={t('Layar penuh')} onclick={fullscreen}><Maximize2 size={15} /></IconButton>
-            <IconButton label={t('Sambungkan ulang')} onclick={reconnect}><RefreshCw size={15} /></IconButton>
-            <IconButton label={t('Putuskan')} onclick={() => (connected = false)}><Unplug size={15} /></IconButton>
+            <div class="flex items-center rounded-lg border border-line bg-surface p-0.5">
+              <IconButton size="sm" label={t('Layar penuh')} onclick={fullscreen}><Maximize2 size={14} /></IconButton>
+              <IconButton size="sm" label={t('Sambungkan ulang')} onclick={reconnect}><RefreshCw size={14} /></IconButton>
+              <IconButton size="sm" label={t('Putuskan')} onclick={disconnect} class="hover:!text-danger"><Unplug size={14} /></IconButton>
+            </div>
+            <Button size="sm" variant="secondary" href={viewUrl} target="_blank" rel="noopener"><ExternalLink size={13} /> {t('Tab baru')}</Button>
           {/if}
-          <Button size="sm" variant="ghost" href={viewUrl} target="_blank" rel="noopener"><ExternalLink size={13} /> {t('Tab baru')}</Button>
         </div>
       </div>
       {#if connected}
+        {#if video === "stalled"}
+          <div class="flex flex-wrap items-center gap-3 border-b border-warning/30 bg-warning/10 px-4 py-2.5 text-sm" role="status">
+            <TriangleAlert size={16} class="shrink-0 text-warning" />
+            <p class="min-w-0 flex-1 text-warning">{t('Video belum tersambung. Perangkat ini kemungkinan tidak satu jaringan dengan server dan tidak memakai Tailscale, atau firewall server memblokir UDP dari jaringan ini.')}</p>
+            <Button size="sm" variant="secondary" onclick={reconnect}><RefreshCw size={13} /> {t('Coba lagi')}</Button>
+          </div>
+        {/if}
         {#key frameKey}
           <iframe
             bind:this={frame}
             src={viewUrl}
             title={t('TailRemote viewer')}
-            class="h-[calc(100vh-260px)] min-h-[420px] w-full flex-1 bg-black"
+            class="h-[calc(100vh-280px)] min-h-[420px] w-full flex-1 bg-black"
             allow="autoplay; fullscreen; clipboard-read; clipboard-write; keyboard-map"
             allowfullscreen
+            onload={watchFrame}
           ></iframe>
         {/key}
       {:else}
-        <div class="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-16 text-center">
-          <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface-hover text-fg-subtle"><Wifi size={22} /></span>
-          <p class="max-w-md text-sm text-fg-subtle">{t('Menghubungkan memulai sesi streaming layar server di TailRemote.')}</p>
-          <Button variant="primary" onclick={reconnect}><MonitorSmartphone size={15} /> {t('Hubungkan')}</Button>
+        <div class="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+          <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/15 text-accent"><MonitorPlay size={26} /></span>
+          <div class="space-y-1">
+            <p class="text-md font-semibold text-fg">{t('Siap menampilkan layar server')}</p>
+            <p class="max-w-md text-sm text-fg-subtle">{t('Menghubungkan memulai sesi streaming layar server di TailRemote.')}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <Button variant="primary" onclick={reconnect}><MonitorSmartphone size={15} /> {t('Hubungkan')}</Button>
+            <Button variant="secondary" href={viewUrl} target="_blank" rel="noopener"><ExternalLink size={14} /> {t('Buka di tab baru')}</Button>
+          </div>
         </div>
       {/if}
-      <p class="border-t border-line px-3 py-1.5 text-[11px] text-fg-faint">
+      <p class="border-t border-line px-3 py-1.5 text-[11px] text-fg-faint sm:px-4">
         {t('Viewer: TailRemote {v0} ·', { v0: status?.version })}
         <a class="hover:text-fg hover:underline" href="https://github.com/LewisOrton/tailremote" target="_blank" rel="noopener noreferrer">{t('source (AGPL-3.0)')}</a>
         {t('· ditampilkan lewat proxy Toolsmith tanpa mengubah instalasi TailRemote.')}

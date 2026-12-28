@@ -167,7 +167,7 @@
         <dt class="text-fg-subtle">{t('PID')}</dt><dd class="font-mono tabular-nums text-fg">{target.pid}</dd>
         <dt class="text-fg-subtle">{t('User')}</dt><dd class="text-fg">{target.user}</dd>
         <dt class="text-fg-subtle">{t('Memori')}</dt><dd class="tabular-nums text-fg">{formatBytes(target.memoryBytes)}</dd>
-        {#if target.startedAt}<dt class="text-fg-subtle">{t('Berjalan')}</dt><dd class="text-fg" title={formatDateTime(target.startedAt)}>{formatUptime(target.startedAt)}</dd>{/if}
+        {#if target.startedAt}<dt class="text-fg-subtle">{t('Berjalan selama')}</dt><dd class="text-fg" title={formatDateTime(target.startedAt)}>{formatUptime(target.startedAt)}</dd>{/if}
         {#if target.unit || target.container}<dt class="text-fg-subtle">{t('Service')}</dt><dd class="truncate text-fg">{target.container ? t('Container {v0}', { v0: target.container }) : target.unit}</dd>{/if}
         <dt class="text-fg-subtle">{t('Perintah')}</dt><dd class="max-h-24 overflow-auto break-all font-mono text-xs text-fg-muted">{target.command}</dd>
       </dl>
