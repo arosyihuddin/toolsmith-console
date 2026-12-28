@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from "svelte";
   import { watchTopic } from "$lib/api/events";
-  import { Cpu, ExternalLink, Globe, Maximize2, Monitor, MousePointer2, MonitorPlay, MonitorSmartphone, Play, Power, RefreshCw, Square, TriangleAlert, Unplug, Users } from "@lucide/svelte";
+  import { Cpu, ExternalLink, Globe, Maximize2, Monitor, MonitorPlay, MonitorSmartphone, Play, Power, RefreshCw, Square, TriangleAlert, Unplug, Users } from "@lucide/svelte";
   import { Badge, Button, CodeBlock, EmptyState, IconButton, ListSkeleton, Panel } from "$lib/components/ui";
   import { errorMessage, remoteDesktopApi } from "$lib/api";
   import { toast } from "$lib/stores/toast.svelte";
@@ -36,7 +36,7 @@
     stopWatching();
     const started = Date.now();
     video = "connecting";
-    try { cursorSupported = typeof (frame?.contentWindow as CursorWindow | null | undefined)?.__tsmSetShowCursor === "function"; } catch { cursorSupported = false; }
+    addCursorButton();
     watcher = setInterval(() => {
       let card: HTMLElement | null = null;
       try {
@@ -59,25 +59,53 @@
 
   // "Computer cursor": keep the server's real cursor visible during the session
   // (TailRemote hides it and draws its own in the viewer). The runtime proxy's
-  // cursorScript reads the same localStorage key when the viewer loads, and
-  // window.__tsmSetShowCursor changes it for the running session.
-  const CURSOR_KEY = "toolsmith.remoteShowCursor";
-  let showCursor = $state(readCursorPref());
-  let cursorSupported = $state(false);
+  // cursorScript reads localStorage "toolsmith.remoteShowCursor" when the viewer
+  // loads and offers window.__tsmSetShowCursor for the running session. The
+  // button goes into TailRemote's own toolbar, like in the mobile app; the
+  // viewer is on this origin through the proxy, so the console can add it.
+  type CursorWindow = Window & { __tsmSetShowCursor?: (on: boolean) => Promise<boolean>; __tsmShowCursorOn?: () => boolean };
+  const CURSOR_ICON = '<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.5l9 4.2-3.9 1.2-1.2 3.9z"/><path d="M8.7 8.7l3.8 3.8"/></svg>';
 
-  function readCursorPref() {
-    try { return localStorage.getItem(CURSOR_KEY) === "1"; } catch { return false; }
-  }
-
-  type CursorWindow = Window & { __tsmSetShowCursor?: (on: boolean) => Promise<boolean> };
-
-  async function toggleCursor() {
-    const next = !showCursor;
-    showCursor = next;
-    try { localStorage.setItem(CURSOR_KEY, next ? "1" : "0"); } catch { /* storage unavailable */ }
-    const win = frame?.contentWindow as CursorWindow | null | undefined;
-    const ok = await win?.__tsmSetShowCursor?.(next);
-    if (ok === false) toast.info(t("Berlaku setelah sambungan berikutnya"));
+  function addCursorButton(tries = 0) {
+    let doc: Document | null | undefined;
+    let win: CursorWindow | null | undefined;
+    try {
+      doc = frame?.contentDocument;
+      win = frame?.contentWindow as CursorWindow | null | undefined;
+    } catch {
+      return;
+    }
+    if (!doc || !win || typeof win.__tsmSetShowCursor !== "function") return;
+    const toolbar = doc.getElementById("toolbar");
+    if (!toolbar) {
+      if (tries < 40) setTimeout(() => addCursorButton(tries + 1), 250);
+      return;
+    }
+    if (doc.getElementById("tsmCursor")) return;
+    const style = doc.createElement("style");
+    style.textContent = "#toolbar #tsmCursor{width:30px;padding:0;justify-content:center}#toolbar #tsmCursor[aria-pressed=true]{background:#3b82f647;color:#93c5fd}";
+    doc.head.appendChild(style);
+    const button = doc.createElement("button");
+    button.id = "tsmCursor";
+    button.type = "button";
+    button.className = "iconOnly";
+    button.innerHTML = CURSOR_ICON;
+    const paint = () => {
+      const on = Boolean(win?.__tsmShowCursorOn?.());
+      const label = on ? t("Kursor komputer: tampil") : t("Kursor komputer: disembunyikan");
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+      button.setAttribute("aria-label", label);
+      button.title = label;
+    };
+    button.addEventListener("click", async () => {
+      const next = !win?.__tsmShowCursorOn?.();
+      const ok = await win?.__tsmSetShowCursor?.(next);
+      paint();
+      toast.info(next ? t("Kursor komputer: tampil") : t("Kursor komputer: disembunyikan"), ok === false ? t("Berlaku setelah sambungan berikutnya") : undefined);
+    });
+    paint();
+    const full = doc.getElementById("full");
+    toolbar.insertBefore(button, full && full.parentNode === toolbar ? full : null);
   }
 
   const ready = $derived(Boolean(status?.installed && status.running && status.direct.enabled));
@@ -247,9 +275,6 @@
         <div class="ml-auto flex items-center gap-2">
           {#if connected}
             <div class="flex items-center rounded-lg border border-line bg-surface p-0.5">
-              {#if cursorSupported}
-                <IconButton size="sm" active={showCursor} label={showCursor ? t('Kursor komputer: tampil') : t('Kursor komputer: disembunyikan')} onclick={toggleCursor}><MousePointer2 size={14} /></IconButton>
-              {/if}
               <IconButton size="sm" label={t('Layar penuh')} onclick={fullscreen}><Maximize2 size={14} /></IconButton>
               <IconButton size="sm" label={t('Sambungkan ulang')} onclick={reconnect}><RefreshCw size={14} /></IconButton>
               <IconButton size="sm" label={t('Putuskan')} onclick={disconnect} class="hover:!text-danger"><Unplug size={14} /></IconButton>
