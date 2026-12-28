@@ -10,15 +10,13 @@
   let { system }: Props = $props();
 
   const runtimes = $derived(Object.entries(system.runtime ?? {}));
-  const interfaces = $derived(system.network?.interfaces ?? []);
-  const activeInterfaces = $derived(
-    interfaces.filter((network) => network.up).length,
-  );
+  // Older runtimes send only interface names and counts; those show no addresses.
+  const addresses = $derived(system.network?.addresses ?? []);
 </script>
 
 <Panel
   title={t('Runtime & Network')}
-  description={t('Detected runtimes and network interfaces.')}
+  description={t('Runtime yang terdeteksi dan alamat IP server.')}
   tag={t('LIVE')}
   tagTone="success"
 >
@@ -49,40 +47,17 @@
     </section>
     <section class="min-w-0">
       <div class="mb-2 flex items-center justify-between gap-2">
-        <h3
-          class="text-xs font-semibold uppercase tracking-wider text-fg-faint"
-        >
-          {t('Network interfaces')}
-        </h3>
-        <span class="text-xs text-fg-faint"
-          >{t('{v0} / {v1} up', { v0: activeInterfaces, v1: interfaces.length })}</span
-        >
+        <h3 class="text-sm font-medium text-fg">{t('Alamat IP')}</h3>
+        <span class="text-xs tabular-nums text-fg-faint">{addresses.length}</span>
       </div>
-      <ul class="max-h-[343px] space-y-2 overflow-y-auto pr-1">
-        {#each interfaces as network (network.name)}
-          <li class="rounded-md border border-line bg-surface px-2.5 py-2">
-            <div
-              class="flex min-w-0 items-center justify-between gap-2 text-sm"
-            >
-              <span class="truncate font-medium text-fg-muted"
-                >{network.name}</span
-              >
-              <Badge tone={network.up ? "success" : "neutral"}
-                >{network.up ? "up" : "down"}</Badge
-              >
-            </div>
-            <div class="mt-1 text-xs text-fg-faint">
-              {t('{v0} addresses · {v1}', { v0: network.address_count, v1: (
-                network.families ?? []
-              ).join(", ") || "—" })}
-            </div>
+      <ul class="max-h-[343px] divide-y divide-line overflow-y-auto rounded-md border border-line">
+        {#each addresses as item (item.interface + item.address)}
+          <li class="flex min-w-0 items-center justify-between gap-3 px-2.5 py-2" title={item.cidr ?? item.address}>
+            <span class="truncate font-mono text-sm text-fg">{item.address}</span>
+            <span class="shrink-0 text-xs text-fg-faint">{item.family}, {item.scope === 'public' ? t('publik') : t('privat')}</span>
           </li>
         {:else}
-          <li
-            class="rounded-md border border-dashed border-line px-3 py-5 text-center text-sm text-fg-subtle"
-          >
-            {t('No network interfaces detected.')}
-          </li>
+          <li class="px-3 py-5 text-center text-sm text-fg-subtle">{t('Tidak ada alamat IP.')}</li>
         {/each}
       </ul>
     </section>

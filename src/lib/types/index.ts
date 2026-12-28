@@ -194,6 +194,7 @@ export interface SystemTelemetry {
   runtime?: Record<string, string | null>;
   network?: {
     interfaces?: { name: string; up: boolean; address_count: number; families?: string[] }[];
+    addresses?: { address: string; family: string; cidr?: string; interface: string; scope: 'private' | 'public' | 'loopback' | 'link-local' }[];
   };
 }
 
