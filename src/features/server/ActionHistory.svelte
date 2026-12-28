@@ -10,7 +10,7 @@
 
   let history = $state<ServerActionRecord[] | null>(null);
   let error = $state('');
-  const LABEL: Record<string, string> = { start: 'Start', stop: 'Stop', restart: 'Restart', reload: 'Reload', 'compose-restart': 'Restart project Compose', 'nginx-test': 'Tes config', 'nginx-reload': 'Reload nginx', 'docker-prune': 'Bersihkan' };
+  const LABEL: Record<string, string> = { start: 'Start', stop: 'Stop', restart: 'Restart', reload: 'Reload', 'compose-restart': 'Restart project Compose', 'nginx-test': 'Tes config', 'nginx-reload': 'Reload nginx', 'docker-prune': 'Bersihkan', terminate: 'Hentikan proses', kill: 'Paksa berhenti' };
 
   $effect(() => {
     if (!open) return;

@@ -9,6 +9,7 @@
   import RuntimePanel from '$features/overview/RuntimePanel.svelte';
   import StoragePanel from '$features/overview/StoragePanel.svelte';
   import SystemPanel from '$features/overview/SystemPanel.svelte';
+  import ProcessTable from '$features/server/ProcessTable.svelte';
   import { formatBytes, sourceMeta, statusMeta } from '$features/server/shared.svelte';
 
   const system = $derived(dashboard.host.system ?? {});
@@ -43,6 +44,8 @@
       </div>
       <ResourceCharts {system} />
     </section>
+
+    <ProcessTable />
 
     <div class="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
       {#each [{ title: 'Memori terbesar', rows: byMemory, value: (s: ServerService) => formatBytes(s.memoryBytes), bar: (s: ServerService) => (totalMemory ? ((s.memoryBytes ?? 0) / totalMemory) * 100 : 0) }, { title: 'CPU terbesar', rows: byCpu, value: (s: ServerService) => (s.cpuPercent ?? 0).toFixed(1) + '%', bar: (s: ServerService) => Math.min(100, (s.cpuPercent ?? 0) / Math.max(1, system.cpu?.logical_cores ?? 1)) }] as block (block.title)}

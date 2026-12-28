@@ -299,12 +299,13 @@ const exact: Record<string, string[]> = {
 function allowed(path: string, method: string) {
   if (exact[path]?.includes(method)) return true;
   // Server Mode (read-only monitoring), plus its list of custom log files.
-  if (new RegExp("^/api/server/(overview|service|logs|logs/stream|ports|nginx/summary|schedule|disk|disk/folders|security/firewall|security/certificates)$").test(path)) return method === "GET";
+  if (new RegExp("^/api/server/(overview|service|logs|logs/stream|ports|nginx/summary|schedule|disk|disk/folders|security/firewall|security/certificates|processes)$").test(path)) return method === "GET";
   if (path === "/api/server/log-files") return method === "GET" || method === "PUT";
   // Server Mode actions: a fixed list checked again by the runtime, off until enabled per instance.
   if (path === "/api/server/actions/settings") return method === "GET" || method === "PUT";
   if (path === "/api/server/actions/history" || path === "/api/server/actions/available") return method === "GET";
   if (path === "/api/server/actions/run") return method === "POST";
+  if (path === "/api/server/processes/stop") return method === "POST";
   if (path === "/api/server/actions/docker-prune") return method === "GET" || method === "POST";
   if (remoteDesktopRouteAllowed(path, method)) return true;
   if (projectsRouteAllowed(path, method)) return true;
@@ -370,7 +371,7 @@ async function proxy(
     if (row.credential)
       headers.set("authorization", "Bearer " + row.credential);
     // Server actions are written to the runtime's history with who asked for them.
-    if (path.startsWith("/api/server/actions/") && req.method !== "GET") {
+    if ((path.startsWith("/api/server/actions/") || path === "/api/server/processes/stop") && req.method !== "GET") {
       const actor = await env.DB.prepare("SELECT username, display_name FROM auth_users WHERE id = ?").bind(ownerId).first<{ username: string; display_name: string | null }>();
       if (actor) headers.set("x-toolsmith-actor-name", encodeURIComponent(actor.display_name || actor.username));
     }

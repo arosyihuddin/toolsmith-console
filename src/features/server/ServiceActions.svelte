@@ -17,7 +17,7 @@
   let output = $state<{ ok: boolean; text: string } | null>(null);
   let loadedFor = '';
 
-  const ICONS = { start: Play, stop: Square, restart: RotateCw, reload: RefreshCcw, 'compose-restart': RotateCw, 'nginx-test': FlaskConical, 'nginx-reload': RefreshCcw, 'docker-prune': Square } as const;
+  const ICONS = { start: Play, stop: Square, restart: RotateCw, reload: RefreshCcw, 'compose-restart': RotateCw, 'nginx-test': FlaskConical, 'nginx-reload': RefreshCcw, 'docker-prune': Square, terminate: Square, kill: Square } as const;
   // Every action is off until the instance allows it: one line says so instead of a row of dead buttons.
   const notAllowed = $derived(!!actions?.length && actions.every((item) => item.disabledReason?.startsWith('Aksi server belum diizinkan')));
 
