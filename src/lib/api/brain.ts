@@ -91,6 +91,9 @@ function runtime(id: string) {
   return "/control/v1/instances/" + encodeURIComponent(id) + "/runtime/api/projects";
 }
 export const listProjects = (instance: string) => request<{ projects: Project[] }>(runtime(instance));
+/** Add a project on another instance, by a folder on that machine. */
+export const createProjectOn = async (instance: string, root: string) =>
+  (await postJson<{ project: Project }>(runtime(instance), { root })).project;
 
 // Bind each request to the instance shown when the panel was opened.
 export function brainApi(instance: string, project: string) {

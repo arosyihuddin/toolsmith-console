@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount, untrack } from "svelte";
-  import { Database, RefreshCw, Link2, Server } from "@lucide/svelte";
+  import { Database, RefreshCw, Link2 } from "@lucide/svelte";
   import { Button, Badge, IconButton, Modal } from "$lib/components/ui";
   import {
     brainApi,
@@ -16,10 +16,11 @@
     type Kind,
   } from "$lib/api/brain";
   import { errorMessage } from "$lib/api";
+  import { onServerConnection, onServerEvent } from "$lib/api/events";
   import { instanceRegistry } from "$lib/stores/instances.svelte";
   import type { Instance } from "$lib/api/instances";
   import type { Project } from "$lib/types";
-  import BrainPair from "./BrainPair.svelte";
+  import BrainConnect from "./BrainConnect.svelte";
   import BrainMemory from "./BrainMemory.svelte";
   import BrainConflicts from "./BrainConflicts.svelte";
 
@@ -34,7 +35,7 @@
   let review = $state<{ notes: string[]; activity: { path: string }[] }>();
   let version = $state(0);
   let busy = $state(false);
-  let action = $state<"hub" | "join" | "recover" | "disconnect" | "revoke">();
+  let action = $state<"connect" | "recover" | "disconnect" | "revoke">();
   let target = $state("");
   let actionError = $state("");
   let connections = $state<Record<string, string>>({});
@@ -110,12 +111,33 @@
 
   onMount(() => {
     void refresh();
-    const timer = setInterval(() => {
-      if (!busy && !document.hidden && !legacy && !action) void refresh();
-    }, 8000);
+    // The runtime announces every Brain change and sync state change on its
+    // event stream; refresh then, instead of asking every few seconds.
+    let queued = false;
+    const onChange = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data) as { project?: string };
+        if (data.project && data.project !== project.id) return;
+      } catch { /* refresh anyway */ }
+      if (queued) return;
+      queued = true;
+      // Changes come in bursts (a sync applies a page of them): one refresh each burst.
+      setTimeout(() => {
+        queued = false;
+        if (!disposed && !busy && !legacy && !action) void refresh();
+      }, 250);
+    };
+    const unsubscribe = onServerEvent("brain.updated", onChange);
+    let wasConnected = false;
+    const unsubscribeConnection = onServerConnection((connected) => {
+      // Back after a dropped connection: events may have been missed.
+      if (connected && wasConnected && !disposed) void refresh();
+      if (connected) wasConnected = true;
+    });
     return () => {
       disposed = true;
-      clearInterval(timer);
+      unsubscribe();
+      unsubscribeConnection();
     };
   });
 
@@ -176,16 +198,15 @@
         </div>
         {#if status.mode === "local"}
           <p class="text-fg-muted">
-            {t('Memori proyek tersimpan di instance ini. Buat hub untuk berbagi dengan server lain.')}
+            {t('Memori proyek tersimpan di instance ini. Hubungkan ke instance lain untuk berbagi dengan proyek di sana.')}
           </p>
           <div class="flex flex-wrap gap-2">
-            <Button size="sm" onclick={() => ask("hub")}><Server size={14} />{t('Jadikan hub')}</Button>
-            <Button size="sm" disabled={!otherInstances} onclick={() => ask("join")}>
-              <Link2 size={14} />{t('Hubungkan ke hub')}
+            <Button size="sm" disabled={!otherInstances} onclick={() => ask("connect")}>
+              <Link2 size={14} />{t('Hubungkan ke instance lain')}
             </Button>
           </div>
           {#if !otherInstances}<p class="text-xs text-fg-subtle">
-              {t('Daftarkan instance kedua untuk terhubung ke hub.')}
+              {t('Daftarkan instance kedua di console untuk menghubungkan proyek.')}
             </p>{/if}
         {:else}
           {#if status.endpoint}<p>{t('Hub · {v0}', { v0: connections.hub ?? hub?.name ?? status.endpoint })}</p>{/if}
@@ -220,9 +241,7 @@
                       {t('Cabut akses')}
                     </Button>{/if}
                 </div>
-              {:else}{#if status.mode === "hub"}<p>
-                    {t('Di instance lain, buka Brain pada proyek tujuan lalu pilih Hubungkan ke hub.')}
-                  </p>{/if}{/each}
+              {:else}{#if status.mode === "hub"}<p>{t('Belum ada instance lain yang terhubung.')}</p>{/if}{/each}
               {#each pending as entry}
                 <p>
                   {t('{v0} · {v1} · revisi {v2}', { v0: labels[entry.item.split(":")[0] as Kind], v1: entry.item.split(":")[1], v2: entry.revision.slice(
@@ -234,6 +253,9 @@
             </div>
           </details>
           <div class="flex flex-wrap gap-2">
+            {#if status.mode === "hub" && otherInstances}<Button size="sm" disabled={busy} onclick={() => ask("connect")}>
+                <Link2 size={14} />{t('Hubungkan ke instance lain')}
+              </Button>{/if}
             {#if status.state === "restore_required"}<Button size="sm" onclick={() => ask("recover")}>
                 {t('Pulihkan sinkronisasi')}
               </Button>
@@ -270,16 +292,9 @@
     {:else if !failure}<p>{t('Memuat Brain…')}</p>{/if}
   {/if}
 </div>
-{#if action === "hub" || action === "join"}
-  <BrainPair
-    {api}
-    {instance}
-    {project}
-    joining={action === "join"}
-    close={() => (action = undefined)}
-    paired={updated}
-  />
-{:else if action}
+{#if action === "connect" && status}
+  <BrainConnect {instance} {project} {status} close={() => (action = undefined)} connected={updated} />
+{:else if action && action !== "connect"}
   <Modal
     open
     title={{ disconnect: t("Putuskan tautan?"), revoke: t("Cabut akses replika?"), recover: t("Pulihkan sinkronisasi?") }[
