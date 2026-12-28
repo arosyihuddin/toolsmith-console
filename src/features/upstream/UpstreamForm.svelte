@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { ChevronDown, PlugZap } from '@lucide/svelte';
   import {
     Button,
@@ -196,7 +197,7 @@
       testResult = await upstreamApi.test(buildInput());
       testedSignature = signature;
     } catch (error) {
-      testError = error instanceof Error ? error.message : 'Test connection gagal.';
+      testError = error instanceof Error ? error.message : 'Tes koneksi gagal.';
     } finally {
       testing = false;
     }
@@ -216,87 +217,87 @@
 
 <Modal
   {open}
-  title={editing ? `Ubah server: ${server?.id ?? ''}` : 'Tambah server upstream'}
-  description="Server MCP eksternal yang tool-nya diteruskan lewat Toolsmith"
+  title={editing ? `Ubah server: ${server?.id ?? ''}` : t('Tambah server upstream')}
+  description={t('Server MCP eksternal yang tool-nya diteruskan lewat Toolsmith')}
   onclose={oncancel}
   width="max-w-3xl"
 >
   <div class="space-y-4 p-4 sm:p-5">
     <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-      <span class="font-medium">Nama</span>
-      <Input bind:value={name} disabled={saving} placeholder="Nama server" spellcheck={false} />
+      <span class="font-medium">{t('Nama')}</span>
+      <Input bind:value={name} disabled={saving} placeholder={t('Nama server')} spellcheck={false} />
       <span class="block text-xs leading-5 text-fg-subtle">
         {#if editing}
-          ID: <span class="font-mono">{server?.id ?? ''}</span> — tidak bisa diubah, dipakai sebagai prefix tool.
+          {t('ID:')} <span class="font-mono">{server?.id ?? ''}</span> {t('— tidak bisa diubah, dipakai sebagai prefix tool.')}
         {:else}
-          ID otomatis: <span class="font-mono">{autoId}</span> — dipakai sebagai prefix tool (misal {autoId}__create_node).
+          {t('ID otomatis:')} <span class="font-mono">{autoId}</span> {t('— dipakai sebagai prefix tool (misal {v0}__create_node).', { v0: autoId })}
         {/if}
       </span>
     </label>
 
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="space-y-1.5">
-        <span class="block text-sm font-medium text-fg">Transport</span>
+        <span class="block text-sm font-medium text-fg">{t('Transport')}</span>
         <SegmentedControl
-          label="Transport server"
+          label={t('Transport server')}
           options={transportOptions}
           bind:value={transport}
         />
       </div>
       <Button variant="secondary" size="sm" disabled={saving} onclick={() => (showAdvanced = !showAdvanced)}>
         <ChevronDown size={14} class={['shrink-0 transition-transform', showAdvanced && 'rotate-180']} />
-        {showAdvanced ? 'Sembunyikan pengaturan lanjutan' : 'Pengaturan lanjutan'}
+        {showAdvanced ? t('Sembunyikan pengaturan lanjutan') : t('Pengaturan lanjutan')}
       </Button>
     </div>
 
     {#if transport === 'stdio'}
       <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-        <span class="font-medium">Command</span>
+        <span class="font-medium">{t('Command')}</span>
         <Input
           bind:value={command}
           disabled={saving}
-          placeholder="bun"
+          placeholder={t('bun')}
           spellcheck={false}
         />
-        <span class="block text-xs leading-5 text-fg-subtle">Nama perintah (misal bun) atau path absolut executable, tanpa shell.</span>
+        <span class="block text-xs leading-5 text-fg-subtle">{t('Nama perintah (misal bun) atau path absolut executable, tanpa shell.')}</span>
       </label>
       {#if showAdvanced}
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-          <span class="font-medium">Argumen (satu per baris)</span>
-          <textarea bind:value={argsText} rows={3} placeholder={'cli\nmcp'} spellcheck={false} class={areaClass}></textarea>
+          <span class="font-medium">{t('Argumen (satu per baris)')}</span>
+          <textarea bind:value={argsText} rows={3} placeholder={t('cli\nmcp')} spellcheck={false} class={areaClass}></textarea>
         </label>
         <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-          <span class="font-medium">Environment (KEY=value, satu per baris)</span>
+          <span class="font-medium">{t('Environment (KEY=value, satu per baris)')}</span>
           <textarea
             bind:value={envText}
             rows={3}
-            placeholder="API_KEY="
+            placeholder={t('API_KEY=')}
             spellcheck={false}
             class={areaClass}
           ></textarea>
           {#if editing}
             <span class="block text-xs leading-5 text-fg-subtle">
-              {server?.hasEnvSecrets ? 'Env tersimpan ada — kosongkan untuk mempertahankannya.' : 'Belum ada env tersimpan.'}
+              {server?.hasEnvSecrets ? t('Env tersimpan ada — kosongkan untuk mempertahankannya.') : t('Belum ada env tersimpan.')}
             </span>
           {/if}
         </label>
       </div>
       <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-        <span class="font-medium">Working directory (opsional)</span>
-        <Input bind:value={cwd} disabled={saving} placeholder="/home/era/Documents/Rosik" spellcheck={false} />
+        <span class="font-medium">{t('Working directory (opsional)')}</span>
+        <Input bind:value={cwd} disabled={saving} placeholder={t('/path/ke/folder')} spellcheck={false} />
       </label>
       {/if}
     {:else}
       <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-        <span class="font-medium">URL</span>
-        <Input bind:value={url} disabled={saving} placeholder="https://mcp.contoh.com/mcp" spellcheck={false} />
+        <span class="font-medium">{t('URL')}</span>
+        <Input bind:value={url} disabled={saving} placeholder={t('https://mcp.contoh.com/mcp')} spellcheck={false} />
       </label>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="space-y-1.5">
-          <span class="block text-sm font-medium text-fg">Auth</span>
+          <span class="block text-sm font-medium text-fg">{t('Auth')}</span>
           <OptionDropdown
-            label="Jenis auth"
+            label={t('Jenis auth')}
             value={authType}
             width="w-48"
             class="w-48"
@@ -306,19 +307,19 @@
         </div>
         {#if authType !== 'none'}
           <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-            <span class="font-medium">{authType === 'bearer' ? 'Bearer token' : 'API key'}</span>
+            <span class="font-medium">{authType === 'bearer' ? t('Bearer token') : t('API key')}</span>
             <Input
               type="password"
               bind:value={authSecret}
               disabled={saving || clearSecret}
-              placeholder={editing && server?.hasAuthSecret ? 'Tersimpan — kosongkan untuk memakai yang lama' : 'Token / key baru'}
+              placeholder={editing && server?.hasAuthSecret ? t('Tersimpan — kosongkan untuk memakai yang lama') : t('Token / key baru')}
               autocomplete="off"
               spellcheck={false}
             />
             {#if editing && server?.hasAuthSecret}
               <label class="mt-1 flex cursor-pointer items-center gap-2 text-xs text-fg-subtle">
                 <input type="checkbox" bind:checked={clearSecret} disabled={saving} />
-                Hapus secret tersimpan
+                {t('Hapus secret tersimpan')}
               </label>
             {/if}
           </label>
@@ -326,16 +327,16 @@
       </div>
       {#if showAdvanced}
       <label class="block min-w-0 space-y-1.5 text-sm text-fg">
-        <span class="font-medium">Header tambahan (Key: value, satu per baris)</span>
+        <span class="font-medium">{t('Header tambahan (Key: value, satu per baris)')}</span>
         <textarea
           bind:value={headersText}
           rows={3}
-          placeholder={'X-Custom: nilai'}
+          placeholder={t('X-Custom: nilai')}
           spellcheck={false}
           class={areaClass}
         ></textarea>
         {#if editing}
-          <span class="block text-xs leading-5 text-fg-subtle">Header tersimpan tidak ditampilkan — kosongkan untuk mempertahankannya.</span>
+          <span class="block text-xs leading-5 text-fg-subtle">{t('Header tersimpan tidak ditampilkan — kosongkan untuk mempertahankannya.')}</span>
         {/if}
       </label>
       {/if}
@@ -344,15 +345,15 @@
     {#if showAdvanced}
       <div class="flex flex-wrap items-end gap-4 rounded-lg border border-line p-4">
         <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-fg">
-          <span>Aktif</span>
+          <span>{t('Aktif')}</span>
           <Switch
             checked={enabled}
-            label={enabled ? 'Nonaktifkan server' : 'Aktifkan server'}
+            label={enabled ? t('Nonaktifkan server') : t('Aktifkan server')}
             onchange={(value) => (enabled = value)}
           />
         </label>
         <label class="block w-40 space-y-1.5 text-sm text-fg">
-          <span class="font-medium">Timeout (ms)</span>
+          <span class="font-medium">{t('Timeout (ms)')}</span>
           <input
             type="number"
             min={1000}
@@ -369,26 +370,26 @@
     <section class="rounded-lg border border-line p-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-medium text-fg">Test connection</h3>
+          <h3 class="text-sm font-medium text-fg">{t('Test connection')}</h3>
           <p class="mt-0.5 text-xs leading-5 text-fg-subtle">
-            Menghubungkan ke server dengan konfigurasi di atas tanpa menyimpan.
-            {#if editing}Saat edit, test memakai env/header yang diketik di form, bukan yang tersimpan.{/if}
+            {t('Menghubungkan ke server dengan konfigurasi di atas tanpa menyimpan.')}
+            {#if editing}{t('Saat edit, test memakai env/header yang diketik di form, bukan yang tersimpan.')}{/if}
           </p>
         </div>
         <Button variant="secondary" size="sm" disabled={testing || saving} onclick={() => void runTest()}>
           <PlugZap size={14} />
-          {testing ? 'Mengetes…' : 'Test connection'}
+          {testing ? t('Mengetes…') : t('Test connection')}
         </Button>
       </div>
       {#if testError}
-        <p class="mt-3 text-sm text-danger" role="alert">{testError}</p>
+        <p class="mt-3 text-sm text-danger" role="alert">{t(testError)}</p>
       {/if}
       {#if testResult}
         <div class="mt-3">
           <p class="text-sm text-fg" role="status">
-            Terhubung ke <strong>{testResult.serverInfo.name}</strong>
-            {#if testResult.serverInfo.version} <span class="text-fg-subtle">v{testResult.serverInfo.version}</span>{/if}
-            — {testResult.tools.length} tool ditemukan.
+            {t('Terhubung ke')} <strong>{testResult.serverInfo.name}</strong>
+            {#if testResult.serverInfo.version} <span class="text-fg-subtle">{t('v{v0}', { v0: testResult.serverInfo.version })}</span>{/if}
+            {t('— {v0} tool ditemukan.', { v0: testResult.tools.length })}
           </p>
           {#if testResult.tools.length}
             <ul class="mt-2 max-h-48 space-y-1 overflow-y-auto">
@@ -405,19 +406,19 @@
     </section>
 
     {#if formError}
-      <p class="text-sm text-danger" role="alert">{formError}</p>
+      <p class="text-sm text-danger" role="alert">{t(formError)}</p>
     {/if}
     {#if !tested && !formError}
       <p class="text-sm text-warning" role="status">
-        Server belum dites — simpan tetap bisa, tapi koneksi belum terverifikasi.
+        {t('Server belum dites — simpan tetap bisa, tapi koneksi belum terverifikasi.')}
       </p>
     {/if}
   </div>
 
   {#snippet footer()}
-    <Button variant="secondary" size="sm" disabled={saving} onclick={oncancel}>Batal</Button>
+    <Button variant="secondary" size="sm" disabled={saving} onclick={oncancel}>{t('Batal')}</Button>
     <Button variant="primary" size="sm" disabled={saving} onclick={() => void save()}>
-      {saving ? 'Menyimpan…' : 'Simpan server'}
+      {saving ? t('Menyimpan…') : t('Simpan server')}
     </Button>
   {/snippet}
 </Modal>
