@@ -31,6 +31,16 @@ export function projectsRouteAllowed(path: string, method: string): boolean {
   return rules.some(([pattern, methods]) => pattern.test(path) && methods.includes(method));
 }
 
+/** Loopback, Tailscale and private LAN/ULA addresses, where the runtime also accepts plain HTTP for a hub. */
+function privateHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (host === "localhost" || host === "::1" || /^f[cd][0-9a-f]{2}:/.test(host)) return true;
+  const parts = host.split(".");
+  if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)) return false;
+  const [a, b] = parts.map(Number) as [number, number];
+  return a === 127 || a === 10 || (a === 100 && b >= 64 && b <= 127) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+
 // Only the owner's registry can supply a replication endpoint.
 export async function pairingBody(req: Request, path: string, lookup: (id: string) => Promise<string | undefined>) {
   const data = await req.json().catch(() => null) as Record<string, unknown> | null;
@@ -42,6 +52,6 @@ export async function pairingBody(req: Request, path: string, lookup: (id: strin
   if (!base) return null;
   const url = new URL(base);
   if (url.pathname !== "/" || url.username || url.password || url.search || url.hash) return null;
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && ["127.0.0.1", "[::1]"].includes(url.hostname))) return null;
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && privateHost(url.hostname))) return null;
   return JSON.stringify({ endpoint: url.origin, categories, brain, invitation, confirm });
 }
