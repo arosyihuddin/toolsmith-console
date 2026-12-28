@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { ArrowUp, ChevronRight, Eye, EyeOff, HardDrive, Home } from '@lucide/svelte';
   import { Button, EmptyState, IconButton, Modal, SearchInput, Skeleton } from '$lib/components/ui';
   import { errorMessage, workspaceApi } from '$lib/api';
@@ -127,19 +128,19 @@
 
 <Modal {open} title={heading} width="max-w-2xl" onclose={oncancel} autofocus>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="flex h-[min(60vh,480px)] flex-col" role="group" aria-label="Folder picker keyboard navigation" onkeydown={onListKeydown}>
+  <div class="flex h-[min(60vh,480px)] flex-col" role="group" aria-label={t('Folder picker keyboard navigation')} onkeydown={onListKeydown}>
     <div class="flex items-center gap-2 border-b border-line px-3 py-2">
-      <IconButton label="Up one level" size="sm" disabled={current === '.' || current === '/'} onclick={() => load(dirname(current))}>
+      <IconButton label={t('Up one level')} size="sm" disabled={current === '.' || current === '/'} onclick={() => load(dirname(current))}>
         <ArrowUp size={15} />
       </IconButton>
-      <nav class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm" aria-label="Path">
+      <nav class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm" aria-label={t('Path')}>
         <button type="button" class="flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-fg-muted hover:bg-surface-hover hover:text-fg" onclick={() => load('/') }><HardDrive size={13} /> /</button>
         <button
           type="button"
           class="flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-fg-muted hover:bg-surface-hover hover:text-fg"
           onclick={() => load('.')}
         >
-          <Home size={13} /> Home
+          <Home size={13} /> {t('Home')}
         </button>
         {#each crumbs as crumb (crumb.path)}
           <ChevronRight size={13} class="shrink-0 text-fg-faint" />
@@ -152,27 +153,27 @@
           </button>
         {/each}
       </nav>
-      <IconButton label={showHidden ? 'Hide hidden files' : 'Show hidden files'} size="sm" active={showHidden} onclick={() => (showHidden = !showHidden)}>
+      <IconButton label={showHidden ? t('Hide hidden files') : t('Show hidden files')} size="sm" active={showHidden} onclick={() => (showHidden = !showHidden)}>
         {#if showHidden}<Eye size={15} />{:else}<EyeOff size={15} />{/if}
       </IconButton>
     </div>
 
     <div class="border-b border-line px-3 py-2">
-      <SearchInput bind:value={filter} placeholder="Filter this folder…" label="Filter this folder" />
+      <SearchInput bind:value={filter} placeholder={t('Filter this folder…')} label={t('Filter this folder')} />
     </div>
 
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div bind:this={listContainer} class="min-h-0 flex-1 overflow-auto outline-none" role="listbox" tabindex="0" aria-label="Folder contents">
+    <div bind:this={listContainer} class="min-h-0 flex-1 overflow-auto outline-none" role="listbox" tabindex="0" aria-label={t('Folder contents')}>
       {#if loading && items.length === 0}
         <div class="space-y-1 p-2">
           {#each Array.from({ length: 6 }, (_, index) => index) as row (row)}<Skeleton class="h-9 w-full" />{/each}
         </div>
       {:else if loadError}
-        <EmptyState title="Can't open this folder" description={loadError}>
-          <Button size="sm" onclick={() => load(current)}>Retry</Button>
+        <EmptyState title={t('Can\'t open this folder')} description={loadError}>
+          <Button size="sm" onclick={() => load(current)}>{t('Retry')}</Button>
         </EmptyState>
       {:else if visible.length === 0}
-        <EmptyState title={filter ? 'No matches' : 'This folder is empty'} class="py-10" />
+        <EmptyState title={filter ? t('No matches') : t('This folder is empty')} class="py-10" />
       {:else}
         <ul class="p-1.5">
           {#each visible as item (item.name)}
@@ -203,14 +204,14 @@
       {/if}
     </div>
 
-    {#if error}<p class="border-t border-line px-4 py-2 text-sm text-danger" role="alert">{error}</p>{/if}
+    {#if error}<p class="border-t border-line px-4 py-2 text-sm text-danger" role="alert">{t(error)}</p>{/if}
   </div>
 
   {#snippet footer()}
     <p class="mr-auto min-w-0 flex-1 self-center truncate font-mono text-xs text-fg-faint" title={target ? displayPath(target) : ''}>
-      {target ? displayPath(target) : mode === 'file' ? 'Select a file' : ''}
+      {target ? displayPath(target) : mode === 'file' ? t('Select a file') : ''}
     </p>
-    <Button size="sm" variant="ghost" onclick={oncancel}>Cancel</Button>
+    <Button size="sm" variant="ghost" onclick={oncancel}>{t('Cancel')}</Button>
     <Button size="sm" variant="primary" disabled={!target} onclick={submit}>
       {mode === 'directory' && !selected ? `${action} this folder` : action}
     </Button>

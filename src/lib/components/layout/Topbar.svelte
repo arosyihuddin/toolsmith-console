@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import ProfileCard from './ProfileCard.svelte';
   import NotificationCenter from './NotificationCenter.svelte';
   import { ChevronRight, Menu } from '@lucide/svelte';
@@ -11,16 +12,16 @@
     <button
       type="button"
       class="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg md:hidden"
-      aria-label="Buka navigasi"
+      aria-label={t('Buka navigasi')}
       aria-expanded={ui.mobileNavOpen}
       onclick={() => (ui.mobileNavOpen = true)}
     ><Menu size={18} /></button>
-    <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-1.5 text-md">
+    <nav aria-label={t('Breadcrumb')} class="flex min-w-0 items-center gap-1.5 text-md">
       {#if router.inWorkspace}
-        <span class="text-fg-subtle">Workspace</span>
+        <span class="text-fg-subtle">{t('Workspace')}</span>
         <ChevronRight size={14} class="shrink-0 text-fg-faint" />
       {/if}
-      <h1 class="truncate font-semibold tracking-[-0.01em] text-fg">{router.title}</h1>
+      <h1 class="truncate font-semibold tracking-[-0.01em] text-fg">{t(router.title)}</h1>
     </nav>
   </div>
   <div class="flex shrink-0 items-center gap-2">

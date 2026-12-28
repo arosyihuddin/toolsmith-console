@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import Skeleton from './Skeleton.svelte';
 
   interface Props {
@@ -15,7 +16,7 @@
   ] as const;
 </script>
 
-<div class={['flex min-h-0 flex-1 overflow-hidden bg-surface-raised font-mono', className]} role="status" aria-label={label} aria-busy="true">
+<div class={['flex min-h-0 flex-1 overflow-hidden bg-surface-raised font-mono', className]} role="status" aria-label={t(label)} aria-busy="true">
   <div class="w-12 shrink-0 space-y-2 border-r border-line/70 bg-surface px-2 py-3">
     {#each Array(lines) as _, index (index)}<Skeleton class="ml-auto h-2.5 w-4" />{/each}
   </div>
@@ -27,5 +28,5 @@
       </div>
     {/each}
   </div>
-  <span class="sr-only">{label}…</span>
+  <span class="sr-only">{t(label)}…</span>
 </div>

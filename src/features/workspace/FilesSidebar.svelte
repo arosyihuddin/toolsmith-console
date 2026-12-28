@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { FilePlus, FolderPlus, HardDrive, Home, PinOff, Plus } from '@lucide/svelte';
   import { IconButton, Menu, MenuItem } from '$lib/components/ui';
   import { browser } from './browser.svelte';
@@ -14,14 +15,14 @@
 
 <aside class="hidden min-h-0 overflow-y-auto border-r border-line pr-3 lg:block">
   <div class="mb-2 flex h-7 items-center justify-between pl-2 pr-0">
-    <span class="eyebrow">Places</span>
+    <span class="eyebrow">{t('Places')}</span>
     <Menu width="w-44">
       {#snippet trigger({ toggle, open })}
-        <IconButton size="sm" label="Create new file or folder" active={open} aria-expanded={open} onclick={toggle}><Plus size={13} /></IconButton>
+        <IconButton size="sm" label={t('Create new file or folder')} active={open} aria-expanded={open} onclick={toggle}><Plus size={13} /></IconButton>
       {/snippet}
       {#snippet children({ close })}
-        <MenuItem onclick={() => { close(); onnew('file'); }}><FilePlus size={13} /> New file</MenuItem>
-        <MenuItem onclick={() => { close(); onnew('directory'); }}><FolderPlus size={13} /> New folder</MenuItem>
+        <MenuItem onclick={() => { close(); onnew('file'); }}><FilePlus size={13} /> {t('New file')}</MenuItem>
+        <MenuItem onclick={() => { close(); onnew('directory'); }}><FolderPlus size={13} /> {t('New folder')}</MenuItem>
       {/snippet}
     </Menu>
   </div>
@@ -40,14 +41,14 @@
         ]}
         onclick={() => browser.navigate('.')}
       >
-        <Home size={14} class="shrink-0" /> Home
+        <Home size={14} class="shrink-0" /> {t('Home')}
       </button>
     </li>
   </ul>
 
-  <div class="eyebrow mb-2 mt-4 px-2">Pinned</div>
+  <div class="eyebrow mb-2 mt-4 px-2">{t('Pinned')}</div>
   {#if prefs.pins.length === 0}
-    <p class="px-2 text-sm text-fg-faint">Pin a folder from its ⋮ menu.</p>
+    <p class="px-2 text-sm text-fg-faint">{t('Pin a folder from its ⋮ menu.')}</p>
   {:else}
     <ul class="space-y-0.5">
       {#each prefs.pins as pin (pin.path)}
@@ -78,7 +79,7 @@
 </aside>
 
 <!-- Below `lg` the sidebar is hidden, so Home + pinned folders become a compact strip. -->
-<nav aria-label="Places" class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:hidden">
+<nav aria-label={t('Places')} class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:hidden">
   {#each [{ path: '/', name: '/' }, { path: '.', name: 'Home' }, ...prefs.pins] as place (place.path)}
     <button
       type="button"

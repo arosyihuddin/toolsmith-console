@@ -31,6 +31,7 @@ function initializeDatabase(): Database {
   database.run("CREATE TABLE IF NOT EXISTS auth_recovery_challenges (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)");
   database.run("CREATE TABLE IF NOT EXISTS auth_recovery_attempts (ip_hash TEXT PRIMARY KEY, attempts INTEGER NOT NULL, window_started_at INTEGER NOT NULL, blocked_until INTEGER NOT NULL DEFAULT 0)");
   migrateMultiUser(database);
+  migrateConsoleMode(database);
   return database;
 }
 /**
@@ -39,6 +40,12 @@ function initializeDatabase(): Database {
  * their own tables; every instance has an owner. Instances that existed before
  * belong to the first account, which becomes the owner.
  */
+/** Full or Server console mode, per instance (same change as migrations/0004_console_mode.sql for D1). */
+function migrateConsoleMode(database: Database) {
+  const columns = new Set((database.query("PRAGMA table_info(instances)").all() as { name: string }[]).map((c) => c.name));
+  if (!columns.has("console_mode")) database.run("ALTER TABLE instances ADD COLUMN console_mode TEXT NOT NULL DEFAULT 'full'");
+}
+
 function migrateMultiUser(database: Database) {
   const columns = (table: string) => new Set((database.query(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name));
   const users = columns("auth_users");
@@ -131,11 +138,12 @@ function authSend(data: unknown, cookie: string, status = 200) {
   return Response.json(data, { status, headers: { "cache-control": "no-store", "set-cookie": cookie } });
 }
 
-type Row = { id: string; name: string; base_url: string; status: string; version: string | null; last_seen_at: string | null; created_at: string; updated_at: string };
-const publicInstance = (r: Row) => ({ id: r.id, name: r.name, baseUrl: r.base_url, status: r.status, ...(r.version ? { version: r.version } : {}), ...(r.last_seen_at ? { lastSeenAt: r.last_seen_at } : {}), createdAt: r.created_at, updatedAt: r.updated_at });
+type Row = { id: string; name: string; base_url: string; status: string; version: string | null; last_seen_at: string | null; created_at: string; updated_at: string; console_mode?: string | null };
+const consoleModeOf = (value: unknown): "full" | "server" => (value === "server" ? "server" : "full");
+const publicInstance = (r: Row) => ({ id: r.id, name: r.name, baseUrl: r.base_url, status: r.status, ...(r.version ? { version: r.version } : {}), ...(r.last_seen_at ? { lastSeenAt: r.last_seen_at } : {}), createdAt: r.created_at, updatedAt: r.updated_at, consoleMode: consoleModeOf(r.console_mode) });
 // Every instance query is scoped to its owner: users never see each other's instances.
-const getRow = (id: string, ownerId: string) => db.query("SELECT id,name,base_url,status,version,last_seen_at,created_at,updated_at FROM instances WHERE id = ? AND owner_id = ?").get(id, ownerId);
-const listRows = (ownerId: string) => db.query("SELECT id,name,base_url,status,version,last_seen_at,created_at,updated_at FROM instances WHERE owner_id = ? ORDER BY created_at DESC").all(ownerId);
+const getRow = (id: string, ownerId: string) => db.query("SELECT id,name,base_url,status,version,last_seen_at,created_at,updated_at,console_mode FROM instances WHERE id = ? AND owner_id = ?").get(id, ownerId);
+const listRows = (ownerId: string) => db.query("SELECT id,name,base_url,status,version,last_seen_at,created_at,updated_at,console_mode FROM instances WHERE owner_id = ? ORDER BY created_at DESC").all(ownerId);
 const send = (data: unknown, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 const fail = (code: string, message: string, status = 400) => send({ error: { code, message } }, status);
 const readJson = async (req: Request) => {
@@ -212,6 +220,8 @@ function runtimeRouteAllowed(path: string, method: string): boolean {
     "/api/events": ["GET"],
     "/api/tunnels": ["GET", "POST"],
     "/api/processes": ["GET"],
+    "/api/processes/memory": ["GET"],
+    "/api/processes/leftovers/stop": ["POST"],
     "/api/tunnels/status": ["GET"],
     "/api/tunnels/events": ["GET"],
     "/api/terminals": ["GET", "POST"],
@@ -242,6 +252,14 @@ function runtimeRouteAllowed(path: string, method: string): boolean {
     "/api/workspace/move": ["POST"],
   };
   if (exact[path]?.includes(method)) return true;
+  // Server Mode (read-only monitoring), plus its list of custom log files.
+  if (new RegExp("^/api/server/(overview|service|logs|logs/stream|ports|nginx/summary)$").test(path)) return method === "GET";
+  if (path === "/api/server/log-files") return method === "GET" || method === "PUT";
+  // Server Mode actions: a fixed list checked again by the runtime, off until enabled per instance.
+  if (path === "/api/server/actions/settings") return method === "GET" || method === "PUT";
+  if (path === "/api/server/actions/history" || path === "/api/server/actions/available") return method === "GET";
+  if (path === "/api/server/actions/run") return method === "POST";
+  if (path === "/api/server/actions/docker-prune") return method === "GET" || method === "POST";
   if (new RegExp("^/api/terminals/[^/]+$").test(path)) return method === "DELETE";
   if (new RegExp("^/api/processes/[^/]+$").test(path)) return method === "DELETE";
   if (new RegExp("^/api/tunnels/[^/]+$").test(path)) return method === "GET";
@@ -274,6 +292,11 @@ async function proxyRuntime(req: Request, instanceId: string, ownerId: string, p
       if (value) headers.set(key, value);
     }
     if (row.credential) headers.set("authorization", "Bearer " + row.credential);
+    // Server actions are written to the runtime's history with who asked for them.
+    if (path.startsWith("/api/server/actions/") && req.method !== "GET") {
+      const actor = db.query("SELECT username, display_name FROM auth_users WHERE id = ?").get(ownerId) as { username: string; display_name: string | null } | null;
+      if (actor) headers.set("x-toolsmith-actor-name", encodeURIComponent(actor.display_name || actor.username));
+    }
     const remoteView = isRemoteDesktopView(path);
     const viewBase = remoteView ? remoteViewBase(incoming) : "";
     if (remoteView) {
@@ -293,7 +316,10 @@ async function proxyRuntime(req: Request, instanceId: string, ownerId: string, p
         init.body = await req.arrayBuffer();
       }
     }
-    if (path !== "/api/events" && path !== "/api/tunnels/events") init.signal = AbortSignal.timeout(RUNTIME_REQUEST_TIMEOUT_MS);
+    // A live log stream ends with the browser tab, so the runtime stops its log
+    // followers right away instead of holding one of its few stream slots.
+    if (path === "/api/server/logs/stream") init.signal = req.signal;
+    else if (path !== "/api/events" && path !== "/api/tunnels/events") init.signal = AbortSignal.timeout(RUNTIME_REQUEST_TIMEOUT_MS);
     const upstream = await fetch(target, init);
     if (remoteView && upstream.status >= 300 && upstream.status < 400 && !remoteRedirectAllowed(upstream.headers.get("location"), viewBase))
       return fail("RUNTIME_REDIRECT_BLOCKED", "The runtime endpoint returned a redirect outside the viewer.", 502);
@@ -302,7 +328,7 @@ async function proxyRuntime(req: Request, instanceId: string, ownerId: string, p
       const value = upstream.headers.get(key);
       if (value) responseHeaders.set(key, value);
     }
-    if (path === "/api/events" || path === "/api/tunnels/events") {
+    if (path === "/api/events" || path === "/api/tunnels/events" || path === "/api/server/logs/stream") {
       responseHeaders.set("content-type", "text/event-stream; charset=utf-8");
       responseHeaders.set("cache-control", "no-cache, no-store, must-revalidate");
       responseHeaders.set("connection", "keep-alive");
@@ -617,6 +643,15 @@ export async function handleControlRequest(req: Request, server?: any): Promise<
       const id = randomUUID();
       db.query("INSERT INTO instances (id,name,base_url,credential,status,last_seen_at,created_at,updated_at,owner_id) VALUES (?,?,?,?,'online',?,?,?,?)").run(id, name, baseUrl, credential, checkedAt, checkedAt, checkedAt, ownerId);
       return send({ instance: publicInstance(getRow(id, ownerId) as Row) }, 201);
+    }
+    const modeMatch = url.pathname.match(/^\/control\/v1\/instances\/([^/]+)\/console-mode$/);
+    if (modeMatch && req.method === "PUT") {
+      const id = decodeURIComponent(modeMatch[1]!);
+      const body = await readJson(req);
+      if (body.mode !== "full" && body.mode !== "server") return fail("INVALID_MODE", "Mode must be full or server");
+      const result = db.query("UPDATE instances SET console_mode=? WHERE id=? AND owner_id=?").run(body.mode, id, ownerId);
+      if (!result.changes) return fail("NOT_FOUND", "Instance not found", 404);
+      return send({ instance: publicInstance(getRow(id, ownerId) as Row) });
     }
     const match = url.pathname.match(/^\/control\/v1\/instances\/([^/]+)(?:\/(health-check))?$/);
     if (match) {

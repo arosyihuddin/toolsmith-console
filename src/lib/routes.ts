@@ -1,6 +1,10 @@
 import {
   Activity,
+  Boxes,
+  Cable,
   Code2,
+  Gauge,
+  Logs as LogsIcon,
   Folder,
   FolderGit2,
   KeyRound,
@@ -20,6 +24,7 @@ import {
 export type RouteId =
   | 'overview' | 'tools' | 'upstream' | 'approvals' | 'credentials' | 'remote-desktop' | 'projects' | 'skills'
   | 'terminal' | 'logs' | 'tunnels' | 'processes'
+  | 'server-services' | 'server-logs' | 'server-resources' | 'server-ports'
   | 'workspace-favorites' | 'workspace-files' | 'workspace-editor';
 
 export interface RouteDef {
@@ -43,6 +48,10 @@ export const routes: Record<RouteId, RouteDef> = {
   logs: { id: 'logs', path: '/logs', title: 'Logs', icon: ScrollText },
   tunnels: { id: 'tunnels', path: '/tunnels', title: 'Tunnels', icon: Network },
   processes: { id: 'processes', path: '/processes', title: 'Processes', icon: Activity },
+  'server-services': { id: 'server-services', path: '/server/services', title: 'Services', icon: Boxes },
+  'server-logs': { id: 'server-logs', path: '/server/logs', title: 'Log server', icon: LogsIcon },
+  'server-resources': { id: 'server-resources', path: '/server/resources', title: 'Resources', icon: Gauge },
+  'server-ports': { id: 'server-ports', path: '/server/ports', title: 'Port', icon: Cable },
   'workspace-favorites': { id: 'workspace-favorites', path: '/workspace/favorites', title: 'Favorites', icon: Star },
   'workspace-files': { id: 'workspace-files', path: '/workspace/files', title: 'Files', icon: Folder },
   'workspace-editor': { id: 'workspace-editor', path: '/workspace/editor', title: 'Editor', icon: Code2 },
@@ -50,6 +59,17 @@ export const routes: Record<RouteId, RouteDef> = {
 
 export const mainNav: RouteId[] = ['overview', 'projects', 'skills', 'tools', 'upstream', 'approvals', 'credentials', 'remote-desktop', 'terminal', 'processes', 'logs', 'tunnels'];
 export const workspaceNav: RouteId[] = ['workspace-favorites', 'workspace-files', 'workspace-editor'];
+/** Server pages; in Full mode they form their own sidebar group. */
+export const serverPages: RouteId[] = ['server-services', 'server-logs', 'server-resources', 'server-ports'];
+/** Server Mode navigation: managing the machine, no agent features. */
+export const serverNav: RouteId[] = [...serverPages, 'terminal', 'processes', 'tunnels'];
+export const isServerRoute = (id: RouteId) => id.startsWith('server-');
+
+/** Full mode shows every page; Server mode only the server ones and the workspace. */
+export function routeInMode(id: RouteId, mode: 'full' | 'server'): boolean {
+  if (mode === 'full' || isWorkspaceRoute(id)) return true;
+  return serverNav.includes(id);
+}
 
 const byPath = new Map<string, RouteId>(Object.values(routes).map((route) => [route.path, route.id]));
 byPath.set('/workspace', 'workspace-files');

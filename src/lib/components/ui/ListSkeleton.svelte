@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import Skeleton from './Skeleton.svelte';
 
   interface Props {
@@ -25,7 +26,7 @@
 <div
   class={[variant === 'cards' ? 'space-y-3 p-4' : 'divide-y divide-line', className]}
   role="status"
-  aria-label={label}
+  aria-label={t(label)}
   aria-busy="true"
 >
   {#each Array(rows) as _, index (index)}
@@ -40,5 +41,5 @@
       {/each}
     </div>
   {/each}
-  <span class="sr-only">{label}…</span>
+  <span class="sr-only">{t(label)}…</span>
 </div>

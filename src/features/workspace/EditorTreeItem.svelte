@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { TreeSkeleton } from '$lib/components/ui';
   import { ChevronRight } from '@lucide/svelte';
   import type { WorkspaceItem } from '$lib/types';
@@ -77,11 +78,11 @@
 
 {#if item.type === 'directory' && expanded}
   {#if loading}
-    <TreeSkeleton rows={3} indent={28 + depth * 14} label="Memuat folder" />
+    <TreeSkeleton rows={3} indent={28 + depth * 14} label={t('Memuat folder')} />
   {:else if loadError}
-    <button class="w-full py-1 text-left text-xs text-danger" style={'padding-left: ' + (28 + depth * 14) + 'px'} onclick={() => { children = []; loadError = ''; void activate(); }}>{loadError}</button>
+    <button class="w-full py-1 text-left text-xs text-danger" style={'padding-left: ' + (28 + depth * 14) + 'px'} onclick={() => { children = []; loadError = ''; void activate(); }}>{t(loadError)}</button>
   {:else if visibleChildren.length === 0}
-    <p class="py-1 text-xs text-fg-faint" style={'padding-left: ' + (28 + depth * 14) + 'px'}>Empty folder</p>
+    <p class="py-1 text-xs text-fg-faint" style={'padding-left: ' + (28 + depth * 14) + 'px'}>{t('Empty folder')}</p>
   {:else}
     {#each visibleChildren as child (child.name)}
       <EditorTreeItem item={child} path={joinPath(path, child.name)} depth={depth + 1} {activePath} {onOpen} />

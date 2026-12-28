@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
   import { FitAddon } from '@xterm/addon-fit';
   import { Terminal } from '@xterm/xterm';
@@ -220,7 +221,7 @@
     type="button"
     class={['absolute right-4 top-3 z-10 rounded-md border px-2.5 py-1.5 text-xs shadow-sm transition-colors', selectionMode ? 'border-accent bg-accent/10 text-fg' : 'border-line bg-surface-raised/90 text-fg-muted hover:bg-surface-hover']}
     aria-pressed={selectionMode}
-    title={selectionMode ? 'Exit text selection mode' : 'Enable text selection for mouse, touch, or stylus'}
+    title={selectionMode ? t('Exit text selection mode') : t('Enable text selection for mouse, touch, or stylus')}
     onclick={() => {
       selectionMode = !selectionMode;
       if (selectionMode) {
@@ -228,6 +229,6 @@
       }
     }}
   >
-    {selectionMode ? 'Selecting text' : 'Select text'}
+    {selectionMode ? t('Selecting text') : t('Select text')}
   </button>
 </div>

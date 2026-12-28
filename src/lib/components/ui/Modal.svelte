@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { tick } from 'svelte';
   import { fade, fly } from 'svelte/transition';
   import type { Snippet } from 'svelte';
@@ -71,17 +72,17 @@
       tabindex="-1"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={t(title)}
       class={['flex max-h-[min(82vh,760px)] w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-pop outline-none', width, height]}
       transition:fly={{ y: 12, duration: 180, easing: (t) => 1 - Math.pow(1 - t, 3) }}
     >
       {#if header}
         <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <div class="min-w-0">
-            <h3 class="truncate text-md font-semibold tracking-[-0.01em] text-fg">{title}</h3>
-            {#if description}<p class="mt-0.5 truncate text-sm text-fg-subtle">{description}</p>{/if}
+            <h3 class="truncate text-md font-semibold tracking-[-0.01em] text-fg">{t(title)}</h3>
+            {#if description}<p class="mt-0.5 truncate text-sm text-fg-subtle">{t(description)}</p>{/if}
           </div>
-          <IconButton label="Close" size="sm" onclick={onclose}><X size={15} /></IconButton>
+          <IconButton label={t('Close')} size="sm" onclick={onclose}><X size={15} /></IconButton>
         </div>
       {/if}
       <div class="min-h-0 flex-1 overflow-auto">{@render children?.()}</div>

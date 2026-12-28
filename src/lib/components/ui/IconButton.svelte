@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
 
@@ -21,8 +22,8 @@
 
 <button
   {type}
-  aria-label={label}
-  title={label}
+  aria-label={t(label)}
+  title={t(label)}
   class={[
     'inline-flex shrink-0 items-center justify-center rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-40',
     size === 'sm' ? 'h-7 w-7' : 'h-8 w-8',

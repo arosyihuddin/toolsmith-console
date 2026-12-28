@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import type { Snippet } from 'svelte';
   import { Inbox, type LucideIcon } from '@lucide/svelte';
 
@@ -17,7 +18,7 @@
   <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-fg-subtle">
     <Icon size={18} strokeWidth={1.8} />
   </div>
-  <h3 class="mt-3 text-base font-medium text-fg">{title}</h3>
-  {#if description}<p class="mt-1 max-w-sm text-sm text-fg-subtle">{description}</p>{/if}
+  <h3 class="mt-3 text-base font-medium text-fg">{t(title)}</h3>
+  {#if description}<p class="mt-1 max-w-sm text-sm text-fg-subtle">{t(description)}</p>{/if}
   {#if children}<div class="mt-4">{@render children()}</div>{/if}
 </div>

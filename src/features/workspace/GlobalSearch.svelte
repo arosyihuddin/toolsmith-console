@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Search, File } from '@lucide/svelte';
   import { Modal, Input, ListSkeleton } from '$lib/components/ui';
   import { workspaceApi } from '$lib/api';
@@ -131,23 +132,23 @@
   }
 </script>
 
-<Modal {open} title="Search" width="max-w-3xl" height="h-[min(78vh,680px)]" onclose={onclose} autofocus>
+<Modal {open} title={t('Search')} width="max-w-3xl" height="h-[min(78vh,680px)]" onclose={onclose} autofocus>
   <div class="flex h-full min-h-0 flex-col gap-3 p-4">
     <div class="relative shrink-0">
       <Search size={16} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
-      <Input bind:value={query} placeholder="Search across files…" class="pl-9" autofocus />
+      <Input bind:value={query} placeholder={t('Search across files…')} class="pl-9" autofocus />
     </div>
     <div class="min-h-0 flex-1 overflow-y-auto">
       {#if loadingIndex}
-        <ListSkeleton rows={5} leading={false} actions={0} label="Mengindeks file workspace" />
+        <ListSkeleton rows={5} leading={false} actions={0} label={t('Mengindeks file workspace')} />
       {:else if error}
-        <p class="px-3 py-6 text-center text-sm text-danger">{error}</p>
+        <p class="px-3 py-6 text-center text-sm text-danger">{t(error)}</p>
       {:else if query.trim().length < 2}
-        <p class="px-3 py-6 text-center text-sm text-fg-subtle">Ketik minimal 2 karakter untuk mencari isi file.</p>
+        <p class="px-3 py-6 text-center text-sm text-fg-subtle">{t('Ketik minimal 2 karakter untuk mencari isi file.')}</p>
       {:else if !results.length && searching}
-        <ListSkeleton rows={5} leading={false} actions={0} label="Mencari di workspace" />
+        <ListSkeleton rows={5} leading={false} actions={0} label={t('Mencari di workspace')} />
       {:else if !results.length}
-        <p class="px-3 py-6 text-center text-sm text-fg-subtle">Tidak ada hasil yang cocok.</p>
+        <p class="px-3 py-6 text-center text-sm text-fg-subtle">{t('Tidak ada hasil yang cocok.')}</p>
       {:else}
         {#each results as result, i (result.path + ':' + result.line + ':' + i)}
           <button type="button" class="mb-1 flex w-full items-start gap-3 rounded-md px-3 py-2 text-left hover:bg-surface-hover" onclick={() => openResult(result.path)}>
@@ -158,9 +159,9 @@
             </span>
           </button>
         {/each}
-        {#if searching}<p class="px-3 py-2 text-xs text-fg-faint">Masih mencari…</p>{/if}
+        {#if searching}<p class="px-3 py-2 text-xs text-fg-faint">{t('Masih mencari…')}</p>{/if}
       {/if}
     </div>
-    <p class="shrink-0 border-t border-line pt-3 text-[11px] text-fg-faint">Hasil dibatasi 100 baris. File tersembunyi dan file yang diabaikan tidak dicari.</p>
+    <p class="shrink-0 border-t border-line pt-3 text-[11px] text-fg-faint">{t('Hasil dibatasi 100 baris. File tersembunyi dan file yang diabaikan tidak dicari.')}</p>
   </div>
 </Modal>

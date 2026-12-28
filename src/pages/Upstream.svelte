@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
   import { Info, Pencil, Plug, RefreshCw, RotateCw, Trash2 } from '@lucide/svelte';
   import { Badge, Button, ConfirmDialog, EmptyState, IconButton, Modal, OptionDropdown, Panel, SearchInput, StatusDot, Switch, ListSkeleton } from '$lib/components/ui';
@@ -91,26 +92,26 @@
   });
 </script>
 
-<Panel title="Upstream MCP" description="Server MCP eksternal yang tool-nya diteruskan lewat Toolsmith.">
+<Panel title={t('Upstream MCP')} description={t('Server MCP eksternal yang tool-nya diteruskan lewat Toolsmith.')}>
   {#snippet actions()}
     <Button variant="secondary" size="sm" disabled={upstream.loading} onclick={() => void upstream.load()}>
       <RefreshCw size={14} />
-      Muat ulang
+      {t('Muat ulang')}
     </Button>
-    <Button variant="primary" size="sm" onclick={openAdd}>+ Tambah server</Button>
+    <Button variant="primary" size="sm" onclick={openAdd}>{t('+ Tambah server')}</Button>
   {/snippet}
 
   <div class="flex flex-col gap-3 bg-surface-raised px-4 py-4 sm:flex-row sm:items-center">
     <SearchInput
       class="flex-1"
       bind:value={search}
-      placeholder="Cari ID atau nama server…"
-      label="Cari server upstream"
+      placeholder={t('Cari ID atau nama server…')}
+      label={t('Cari server upstream')}
     />
   </div>
 
   {#if upstream.loading}
-    <ListSkeleton rows={3} actions={2} label="Memuat server upstream" />
+    <ListSkeleton rows={3} actions={2} label={t('Memuat server upstream')} />
   {:else}
     {#if upstream.error}
       <p class="border-b border-line px-4 py-2 text-sm text-danger" role="alert">{upstream.error}</p>
@@ -124,7 +125,7 @@
               type="button"
               class="flex min-w-0 flex-1 items-center gap-3 text-left"
               onclick={() => openDetail(server)}
-              aria-label={'Detail server ' + server.name}
+              aria-label={t('Detail server ') + server.name}
             >
               <StatusDot tone={meta.tone} pulse={server.status === 'connected'} />
               <span class="min-w-0 flex-1">
@@ -132,10 +133,10 @@
                   <span class="truncate text-sm font-medium text-fg">{server.name}</span>
                   <span class="shrink-0 font-mono text-xs text-fg-subtle">{server.id}</span>
                   <Badge tone={meta.tone === 'success' ? 'success' : meta.tone === 'danger' ? 'danger' : meta.tone === 'warning' ? 'warning' : 'neutral'}>
-                    {meta.label}
+                    {t(meta.label)}
                   </Badge>
                   <Badge tone="neutral">{server.transport}</Badge>
-                  <span class="shrink-0 text-xs text-fg-subtle">{server.toolCount} tool</span>
+                  <span class="shrink-0 text-xs text-fg-subtle">{t('{v0} tool', { v0: server.toolCount })}</span>
                 </span>
                 {#if server.lastError}
                   <span class="mt-0.5 block truncate text-xs text-danger" title={server.lastError}>
@@ -154,23 +155,23 @@
             </button>
             <span class="flex shrink-0 items-center gap-1">
               <span class="flex items-center gap-2 pr-1 text-xs text-fg-subtle">
-                {server.enabled ? 'Aktif' : 'Nonaktif'}
+                {server.enabled ? t('Aktif') : t('Nonaktif')}
                 <Switch
                   checked={server.enabled}
                   disabled={upstream.updating.has(server.id)}
-                  label={server.enabled ? 'Nonaktifkan ' + server.name : 'Aktifkan ' + server.name}
+                  label={server.enabled ? t('Nonaktifkan ') + server.name : t('Aktifkan ') + server.name}
                   onchange={() => void upstream.toggleEnabled(server)}
                 />
               </span>
               <IconButton
-                label={'Detail ' + server.name}
+                label={t('Detail ') + server.name}
                 size="sm"
                 onclick={() => openDetail(server)}
               >
                 <Info size={15} strokeWidth={1.8} />
               </IconButton>
               <IconButton
-                label={'Reconnect ' + server.name}
+                label={t('Reconnect ') + server.name}
                 size="sm"
                 disabled={!server.enabled || upstream.updating.has(server.id)}
                 onclick={() => void upstream.reconnect(server)}
@@ -178,7 +179,7 @@
                 <RotateCw size={15} strokeWidth={1.8} />
               </IconButton>
               <IconButton
-                label={'Ubah ' + server.name}
+                label={t('Ubah ') + server.name}
                 size="sm"
                 disabled={upstream.updating.has(server.id)}
                 onclick={() => openEdit(server)}
@@ -186,7 +187,7 @@
                 <Pencil size={15} strokeWidth={1.8} />
               </IconButton>
               <IconButton
-                label={'Hapus ' + server.name}
+                label={t('Hapus ') + server.name}
                 size="sm"
                 disabled={upstream.updating.has(server.id)}
                 onclick={() => (deleteTarget = server)}
@@ -200,13 +201,13 @@
     {:else}
       <EmptyState
         icon={Plug}
-        title={search ? 'Tidak ada server yang cocok' : 'Belum ada server upstream'}
+        title={search ? t('Tidak ada server yang cocok') : t('Belum ada server upstream')}
         description={search
-          ? 'Coba kata kunci lain.'
-          : 'Tambahkan server MCP eksternal supaya tool-nya bisa dipanggil lewat Toolsmith.'}
+          ? t('Coba kata kunci lain.')
+          : t('Tambahkan server MCP eksternal supaya tool-nya bisa dipanggil lewat Toolsmith.')}
       >
         {#if !search}
-          <Button variant="primary" size="sm" onclick={openAdd}>+ Tambah server</Button>
+          <Button variant="primary" size="sm" onclick={openAdd}>{t('+ Tambah server')}</Button>
         {/if}
       </EmptyState>
     {/if}
@@ -223,7 +224,7 @@
 
 <Modal
   open={detailServer !== null}
-  title={detailServer ? `Tool: ${detailServer.name}` : 'Detail server'}
+  title={detailServer ? `Tool: ${detailServer.name}` : t('Detail server')}
   description={detailServer?.id ?? ''}
   onclose={() => (detailServer = null)}
   width="max-w-3xl"
@@ -234,18 +235,18 @@
     <div class="space-y-4 p-4 sm:p-5">
       <div class="flex flex-wrap items-center gap-2">
         <Badge tone={meta.tone === 'success' ? 'success' : meta.tone === 'danger' ? 'danger' : meta.tone === 'warning' ? 'warning' : 'neutral'}>
-          {meta.label}
+          {t(meta.label)}
         </Badge>
         <Badge tone="neutral">{server.transport}</Badge>
-        <span class="text-xs text-fg-subtle">{server.toolCount} tool</span>
-        {#if server.hasAuthSecret}<span class="text-xs text-fg-subtle">Secret tersimpan</span>{/if}
-        {#if server.hasEnvSecrets}<span class="text-xs text-fg-subtle">Env tersimpan</span>{/if}
+        <span class="text-xs text-fg-subtle">{t('{v0} tool', { v0: server.toolCount })}</span>
+        {#if server.hasAuthSecret}<span class="text-xs text-fg-subtle">{t('Secret tersimpan')}</span>{/if}
+        {#if server.hasEnvSecrets}<span class="text-xs text-fg-subtle">{t('Env tersimpan')}</span>{/if}
       </div>
       {#if server.lastError}
         <p class="text-sm text-danger" role="alert">{server.lastError}</p>
       {/if}
       {#if upstream.toolsLoading.has(server.id)}
-        <ListSkeleton class="rounded-lg border border-line" rows={4} leading={false} actions={1} label="Memuat daftar tool" />
+        <ListSkeleton class="rounded-lg border border-line" rows={4} leading={false} actions={1} label={t('Memuat daftar tool')} />
       {:else if detailTools.length}
         <ul class="divide-y divide-line rounded-lg border border-line">
           {#each detailTools as tool (tool.name)}
@@ -255,11 +256,11 @@
                   {tool.exposedName}
                 </span>
                 <span class="block truncate text-xs text-fg-subtle">
-                  {tool.description ?? 'Tidak ada deskripsi.'}
+                  {tool.description ?? t('Tidak ada deskripsi.')}
                 </span>
               </span>
               <OptionDropdown
-                label={'Izin tool ' + tool.exposedName}
+                label={t('Izin tool ') + tool.exposedName}
                 value={tool.permissionOverride ?? tool.permission}
                 disabled={upstream.updating.has(tool.exposedName)}
                 options={permissionOptions}
@@ -268,7 +269,7 @@
               <Switch
                 checked={tool.exposed}
                 disabled={upstream.updating.has(tool.exposedName)}
-                label={tool.exposed ? 'Sembunyikan ' + tool.exposedName : 'Tampilkan ' + tool.exposedName}
+                label={tool.exposed ? t('Sembunyikan ') + tool.exposedName : t('Tampilkan ') + tool.exposedName}
                 onchange={(value) => void upstream.setToolExposed(server.id, tool, value)}
               />
             </li>
@@ -277,8 +278,8 @@
       {:else}
         <p class="text-sm text-fg-subtle">
           {server.enabled
-            ? 'Server ini belum melaporkan tool apa pun. Coba reconnect.'
-            : 'Server nonaktif — aktifkan dulu untuk melihat tool-nya.'}
+            ? t('Server ini belum melaporkan tool apa pun. Coba reconnect.')
+            : t('Server nonaktif — aktifkan dulu untuk melihat tool-nya.')}
         </p>
       {/if}
     </div>
@@ -287,11 +288,11 @@
 
 <ConfirmDialog
   open={deleteTarget !== null}
-  title="Hapus server upstream?"
+  title={t('Hapus server upstream?')}
   description={deleteTarget
     ? `Server ${deleteTarget.name} (${deleteTarget.id}) akan dihapus dan diputus. Tool-nya tidak lagi tersedia lewat Toolsmith.`
     : ''}
-  confirmLabel="Hapus"
+  confirmLabel={t('Hapus')}
   destructive
   onconfirm={() => void confirmDelete()}
   oncancel={() => (deleteTarget = null)}

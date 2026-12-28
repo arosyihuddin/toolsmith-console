@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount, type Snippet } from 'svelte';
   import type { FullAutoFill } from 'svelte/elements';
   import { ArrowLeft, Eye, EyeOff } from '@lucide/svelte';
@@ -145,14 +146,14 @@
 {#snippet secret(id: string, label: string, value: string, set: (v: string) => void, autocomplete: FullAutoFill, placeholder: string, minlength: number | undefined, aside?: Snippet)}
   <div>
     <div class="mb-1.5 flex items-center justify-between">
-      <label class="text-sm font-medium text-fg-muted" for={id}>{label}</label>
+      <label class="text-sm font-medium text-fg-muted" for={id}>{t(label)}</label>
       {@render aside?.()}
     </div>
     <div class="relative">
       <input {id} value={value} oninput={(e) => set(e.currentTarget.value)} required {minlength} maxlength="4096"
-        type={reveal[id] ? 'text' : 'password'} {autocomplete} {placeholder} class={[fieldClass, 'pr-11']} />
+        type={reveal[id] ? 'text' : 'password'} {autocomplete} placeholder={t(placeholder)} class={[fieldClass, 'pr-11']} />
       <button type="button" class="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-fg-subtle transition hover:bg-surface-hover hover:text-fg"
-        aria-label={(reveal[id] ? 'Sembunyikan ' : 'Tampilkan ') + label.toLowerCase()} aria-pressed={!!reveal[id]}
+        aria-label={(reveal[id] ? t('Sembunyikan ') : t('Tampilkan ')) + label.toLowerCase()} aria-pressed={!!reveal[id]}
         onclick={() => (reveal = { ...reveal, [id]: !reveal[id] })}>
         {#if reveal[id]}<EyeOff size={16} />{:else}<Eye size={16} />{/if}
       </button>
@@ -164,7 +165,7 @@
   <header class="flex h-16 items-center justify-between px-4 sm:px-6">
     {#if onback}
       <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-base text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg" onclick={onback}>
-        <ArrowLeft size={16} /> Beranda
+        <ArrowLeft size={16} /> {t('Beranda')}
       </button>
     {:else}<span></span>{/if}
   </header>
@@ -178,19 +179,19 @@
       </div>
 
       {#if notice}
-        <p class="mb-4 rounded-xl border border-success/25 bg-success/5 px-3.5 py-2.5 text-sm text-success" role="status">{notice}</p>
+        <p class="mb-4 rounded-xl border border-success/25 bg-success/5 px-3.5 py-2.5 text-sm text-success" role="status">{t(notice)}</p>
       {/if}
 
       {#if mode === 'loading'}
-        <div class="space-y-3" aria-busy="true" aria-label="Memeriksa konfigurasi">
+        <div class="space-y-3" aria-busy="true" aria-label={t('Memeriksa konfigurasi')}>
           <div class="h-11 animate-pulse rounded-xl bg-field"></div>
           <div class="h-11 animate-pulse rounded-xl bg-field"></div>
           <div class="h-11 animate-pulse rounded-xl bg-field"></div>
         </div>
       {:else if mode === 'error'}
         <div class="rounded-2xl border border-line bg-surface-raised p-5 text-center">
-          <p class="text-base text-danger" role="alert">{error}</p>
-          <button class="mt-4 h-10 w-full rounded-xl bg-button text-base font-medium text-fg ring-1 ring-line transition hover:bg-surface-hover dark:ring-transparent" onclick={() => location.reload()}>Coba lagi</button>
+          <p class="text-base text-danger" role="alert">{t(error)}</p>
+          <button class="mt-4 h-10 w-full rounded-xl bg-button text-base font-medium text-fg ring-1 ring-line transition hover:bg-surface-hover dark:ring-transparent" onclick={() => location.reload()}>{t('Coba lagi')}</button>
         </div>
       {:else if mode === 'recovery-token' || mode === 'recovery-password'}
         <form onsubmit={submit} class="space-y-4">
@@ -200,11 +201,11 @@
             {@render secret('recovery-new', 'Password baru', password, (v) => (password = v), 'new-password', 'Minimal 8 karakter', 8)}
             {@render secret('recovery-confirm', 'Ulangi password', confirmPassword, (v) => (confirmPassword = v), 'new-password', 'Ketik ulang password baru', 8)}
           {/if}
-          {#if error}<p class="rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger" role="alert">{error}</p>{/if}
+          {#if error}<p class="rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger" role="alert">{t(error)}</p>{/if}
           <button type="submit" disabled={busy} class="h-11 w-full rounded-xl bg-accent text-md font-medium text-accent-fg transition hover:bg-accent-hover disabled:cursor-wait disabled:opacity-60">
-            {busy ? 'Memproses…' : mode === 'recovery-token' ? 'Verifikasi token' : 'Simpan password baru'}
+            {busy ? t('Memproses…') : mode === 'recovery-token' ? t('Verifikasi token') : t('Simpan password baru')}
           </button>
-          <button type="button" class="h-10 w-full rounded-xl text-base text-fg-subtle transition hover:bg-surface-hover hover:text-fg" onclick={() => go('login')}>Kembali ke halaman masuk</button>
+          <button type="button" class="h-10 w-full rounded-xl text-base text-fg-subtle transition hover:bg-surface-hover hover:text-fg" onclick={() => go('login')}>{t('Kembali ke halaman masuk')}</button>
         </form>
       {:else}
         {#if googleEnabled}
@@ -216,34 +217,34 @@
               <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
               <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
-            Lanjutkan dengan Google
+            {t('Lanjutkan dengan Google')}
           </button>
           <div class="my-5 flex items-center gap-3 text-sm text-fg-faint" role="separator">
-            <span class="h-px flex-1 bg-line"></span>atau<span class="h-px flex-1 bg-line"></span>
+            <span class="h-px flex-1 bg-line"></span>{t('atau')}<span class="h-px flex-1 bg-line"></span>
           </div>
         {/if}
 
         <form onsubmit={submit} class="space-y-4">
           <div>
-            <label class="mb-1.5 block text-sm font-medium text-fg-muted" for="auth-username">Username</label>
-            <input id="auth-username" bind:this={usernameInput} bind:value={username} required minlength="3" maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false" class={fieldClass} placeholder={mode === 'setup' ? 'Huruf kecil, angka, titik, atau garis' : 'Username Anda'} />
+            <label class="mb-1.5 block text-sm font-medium text-fg-muted" for="auth-username">{t('Username')}</label>
+            <input id="auth-username" bind:this={usernameInput} bind:value={username} required minlength="3" maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false" class={fieldClass} placeholder={mode === 'setup' ? t('Huruf kecil, angka, titik, atau garis') : t('Username Anda')} />
           </div>
           {#snippet forgot()}
-            {#if mode === 'login'}<button type="button" class="text-sm text-fg-subtle transition hover:text-fg" onclick={() => go('recovery-token')}>Lupa password?</button>{/if}
+            {#if mode === 'login'}<button type="button" class="text-sm text-fg-subtle transition hover:text-fg" onclick={() => go('recovery-token')}>{t('Lupa password?')}</button>{/if}
           {/snippet}
           {@render secret('auth-password', 'Password', password, (v) => (password = v), mode === 'setup' ? 'new-password' : 'current-password', mode === 'setup' ? 'Minimal 8 karakter' : 'Password Anda', mode === 'setup' ? 8 : undefined, forgot)}
           {#if mode === 'setup'}
             {@render secret('auth-confirm', 'Ulangi password', confirmPassword, (v) => (confirmPassword = v), 'new-password', 'Ketik ulang password', 8)}
           {/if}
-          {#if error}<p class="rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger" role="alert">{error}</p>{/if}
+          {#if error}<p class="rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger" role="alert">{t(error)}</p>{/if}
           <button type="submit" disabled={busy} class="h-11 w-full rounded-xl bg-accent text-md font-medium text-accent-fg transition hover:bg-accent-hover disabled:cursor-wait disabled:opacity-60">
-            {busy ? 'Memproses…' : mode === 'setup' ? 'Buat akun' : 'Masuk'}
+            {busy ? t('Memproses…') : mode === 'setup' ? t('Buat akun') : t('Masuk')}
           </button>
         </form>
       {/if}
 
       {#if mode === 'login' && googleEnabled}
-        <p class="mt-6 text-center text-sm leading-5 text-fg-faint">Belum punya akun? Masuk dengan Google dan akun Anda dibuat otomatis.</p>
+        <p class="mt-6 text-center text-sm leading-5 text-fg-faint">{t('Belum punya akun? Masuk dengan Google dan akun Anda dibuat otomatis.')}</p>
       {/if}
     </div>
   </main>

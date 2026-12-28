@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount, untrack } from "svelte";
   import { Database, RefreshCw, Link2, Server } from "@lucide/svelte";
   import { Button, Badge, IconButton, Modal } from "$lib/components/ui";
@@ -152,92 +153,92 @@
 
 <div class="h-full min-w-0 space-y-4 overflow-y-auto p-3 text-sm text-fg [overflow-wrap:anywhere] sm:p-4">
   {#if legacy}
-    <h3 class="font-semibold">Brain belum tersedia</h3>
+    <h3 class="font-semibold">{t('Brain belum tersedia')}</h3>
     <p class="text-fg-muted">
-      Perbarui Toolsmith MCP di {instance.name} ke versi yang mendukung Brain v1. Tab proyek lainnya tetap bisa digunakan.
+      {t('Perbarui Toolsmith MCP di {v0} ke versi yang mendukung Brain v1. Tab proyek lainnya tetap bisa digunakan.', { v0: instance.name })}
     </p>
-    <Button size="sm" onclick={refresh}>Periksa lagi</Button>
+    <Button size="sm" onclick={refresh}>{t('Periksa lagi')}</Button>
   {:else}
     {#if failure}<div role="alert" class="flex flex-wrap items-center gap-2 text-danger">
-        {failure}<Button size="sm" onclick={refresh}>Muat ulang</Button>
+        {failure}<Button size="sm" onclick={refresh}>{t('Muat ulang')}</Button>
       </div>{/if}
     {#if status}
       <section class="space-y-3 rounded-xl border border-line p-3">
         <div class="flex flex-wrap items-center gap-2">
           <Database size={16} />
           <h3 class="font-semibold">
-            {{ local: "Lokal", hub: "Hub", replica: "Replika" }[status.mode]} · {instance.name}
+            {{ local: t("Lokal"), hub: t("Hub"), replica: t("Replika") }[status.mode]} · {instance.name}
           </h3>
           {#if status.state}<Badge tone={status.state === "ready" ? "success" : "warning"}>
               {states[status.state] ?? status.state}
             </Badge>{/if}
-          <IconButton label="Perbarui Brain" class="ml-auto" onclick={refresh}><RefreshCw size={14} /></IconButton>
+          <IconButton label={t('Perbarui Brain')} class="ml-auto" onclick={refresh}><RefreshCw size={14} /></IconButton>
         </div>
         {#if status.mode === "local"}
           <p class="text-fg-muted">
-            Memori proyek tersimpan di instance ini. Buat hub untuk berbagi dengan server lain.
+            {t('Memori proyek tersimpan di instance ini. Buat hub untuk berbagi dengan server lain.')}
           </p>
           <div class="flex flex-wrap gap-2">
-            <Button size="sm" onclick={() => ask("hub")}><Server size={14} />Jadikan hub</Button>
+            <Button size="sm" onclick={() => ask("hub")}><Server size={14} />{t('Jadikan hub')}</Button>
             <Button size="sm" disabled={!otherInstances} onclick={() => ask("join")}>
-              <Link2 size={14} />Hubungkan ke hub
+              <Link2 size={14} />{t('Hubungkan ke hub')}
             </Button>
           </div>
           {#if !otherInstances}<p class="text-xs text-fg-subtle">
-              Daftarkan instance kedua untuk terhubung ke hub.
+              {t('Daftarkan instance kedua untuk terhubung ke hub.')}
             </p>{/if}
         {:else}
-          {#if status.endpoint}<p>Hub · {connections.hub ?? hub?.name ?? status.endpoint}</p>{/if}
+          {#if status.endpoint}<p>{t('Hub · {v0}', { v0: connections.hub ?? hub?.name ?? status.endpoint })}</p>{/if}
           <p class="text-fg-muted">{status.categories?.map((k) => labels[k]).join(" · ")}</p>
           <div class="flex flex-wrap gap-x-5 gap-y-1 text-fg-muted">
             {#if status.mode === "replica"}
               <span>
-                Sinkron terakhir · {status.synced ? new Date(status.synced).toLocaleString("id-ID") : "Belum pernah"}
+                {t('Sinkron terakhir · {v0}', { v0: status.synced ? new Date(status.synced).toLocaleString(t("id-ID")) : t("Belum pernah") })}
               </span>
-              <span>{status.pending} tertunda</span>
-            {:else}<span>{peers.filter((p) => !p.revoked).length} replika aktif</span>{/if}
-            <span class:text-warning={status.conflicts > 0}>{status.conflicts} konflik</span>
+              <span>{t('{v0} tertunda', { v0: status.pending })}</span>
+            {:else}<span>{t('{v0} replika aktif', { v0: peers.filter((p) => !p.revoked).length })}</span>{/if}
+            <span class:text-warning={status.conflicts > 0}>{t('{v0} konflik', { v0: status.conflicts })}</span>
           </div>
           <details
             ontoggle={(e) => {
               if (e.currentTarget.open) void findConnections();
             }}
           >
-            <summary class="cursor-pointer font-medium">Koneksi dan antrean</summary>
+            <summary class="cursor-pointer font-medium">{t('Koneksi dan antrean')}</summary>
             <div class="mt-3 space-y-2 text-xs text-fg-muted">
-              {#if discovering}<p>Mencari proyek pasangan…</p>{/if}
-              <p>Brain · {status.brain}</p>
-              <p>ID lokal · {status.replica}</p>
+              {#if discovering}<p>{t('Mencari proyek pasangan…')}</p>{/if}
+              <p>{t('Brain · {v0}', { v0: status.brain })}</p>
+              <p>{t('ID lokal · {v0}', { v0: status.replica })}</p>
               {#each peers as peer}
                 <div class="flex flex-wrap items-center gap-2 border-t border-line pt-2">
-                  <span>{connections[peer.replica] ?? "Replika"} · {peer.replica}</span>
-                  {#if peer.revoked}<Badge>Dicabut</Badge>{:else}<Button
+                  <span>{connections[peer.replica] ?? t("Replika")} · {peer.replica}</span>
+                  {#if peer.revoked}<Badge>{t('Dicabut')}</Badge>{:else}<Button
                       size="sm"
                       variant="danger"
                       onclick={() => ask("revoke", peer.replica)}
                     >
-                      Cabut akses
+                      {t('Cabut akses')}
                     </Button>{/if}
                 </div>
               {:else}{#if status.mode === "hub"}<p>
-                    Di instance lain, buka Brain pada proyek tujuan lalu pilih Hubungkan ke hub.
+                    {t('Di instance lain, buka Brain pada proyek tujuan lalu pilih Hubungkan ke hub.')}
                   </p>{/if}{/each}
               {#each pending as entry}
                 <p>
-                  {labels[entry.item.split(":")[0] as Kind]} · {entry.item.split(":")[1]} · revisi {entry.revision.slice(
+                  {t('{v0} · {v1} · revisi {v2}', { v0: labels[entry.item.split(":")[0] as Kind], v1: entry.item.split(":")[1], v2: entry.revision.slice(
                     0,
                     8,
-                  )}
+                  ) })}
                 </p>
               {/each}
             </div>
           </details>
           <div class="flex flex-wrap gap-2">
             {#if status.state === "restore_required"}<Button size="sm" onclick={() => ask("recover")}>
-                Pulihkan sinkronisasi
+                {t('Pulihkan sinkronisasi')}
               </Button>
             {:else if status.mode === "replica"}<Button size="sm" disabled={busy} onclick={perform}>
-                {busy ? "Menghubungi…" : "Coba sinkronkan"}
+                {busy ? t("Menghubungi…") : t("Coba sinkronkan")}
               </Button>{/if}
             {#if status.state !== "disconnecting"}<Button
                 size="sm"
@@ -245,28 +246,28 @@
                 disabled={busy || !!status.conflicts}
                 onclick={() => ask("disconnect")}
               >
-                Putuskan tautan
+                {t('Putuskan tautan')}
               </Button>{/if}
           </div>
-          {#if status.conflicts}<p class="text-xs text-warning">Selesaikan konflik sebelum memutuskan tautan.</p>{/if}
+          {#if status.conflicts}<p class="text-xs text-warning">{t('Selesaikan konflik sebelum memutuskan tautan.')}</p>{/if}
         {/if}
-        {#if actionError && !action}<p role="alert" class="text-danger">{actionError}</p>{/if}
+        {#if actionError && !action}<p role="alert" class="text-danger">{t(actionError)}</p>{/if}
       </section>
       {#if review && (review.notes.length || review.activity.length)}
         <details>
-          <summary class="cursor-pointer text-warning">Periksa referensi di luar proyek</summary>
-          {#each review.notes as id}<p>Catatan · {id}</p>{/each}
+          <summary class="cursor-pointer text-warning">{t('Periksa referensi di luar proyek')}</summary>
+          {#each review.notes as id}<p>{t('Catatan · {v0}', { v0: id })}</p>{/each}
           {#each review.activity as a}<p>{a.path}</p>{/each}
         </details>
       {/if}
       {#if conflicts.length}
         <section>
-          <h3 class="font-semibold text-warning">Konflik</h3>
+          <h3 class="font-semibold text-warning">{t('Konflik')}</h3>
           <BrainConflicts items={conflicts} {resolve} />
         </section>
       {/if}
       <BrainMemory {api} {version} changed={updated} />
-    {:else if !failure}<p>Memuat Brain…</p>{/if}
+    {:else if !failure}<p>{t('Memuat Brain…')}</p>{/if}
   {/if}
 </div>
 {#if action === "hub" || action === "join"}
@@ -281,7 +282,7 @@
 {:else if action}
   <Modal
     open
-    title={{ disconnect: "Putuskan tautan?", revoke: "Cabut akses replika?", recover: "Pulihkan sinkronisasi?" }[
+    title={{ disconnect: t("Putuskan tautan?"), revoke: t("Cabut akses replika?"), recover: t("Pulihkan sinkronisasi?") }[
       action
     ]}
     width="max-w-md"
@@ -291,28 +292,27 @@
   >
     <div class="space-y-2 p-4 text-sm text-fg-muted [overflow-wrap:anywhere]">
       {#if action === "revoke"}<p>
-          {connections[target] ?? "Replika"} ({target}) akan kehilangan akses ke hub. Salinan lokal tetap tersimpan.
+          {t('{v0} ({v1}) akan kehilangan akses ke hub. Salinan lokal tetap tersimpan.', { v0: connections[target] ?? t("Replika"), v1: target })}
         </p>
       {:else if action === "recover"}<p>
-          Riwayat lama akan diarsipkan. Brain akan membaca ulang perubahan dari hub dan mempertahankan pekerjaan lokal
-          untuk ditinjau.
+          {t('Riwayat lama akan diarsipkan. Brain akan membaca ulang perubahan dari hub dan mempertahankan pekerjaan lokal untuk ditinjau.')}
         </p>
       {:else}
         <p>
-          {project.name} di {instance.name} akan kembali ke mode lokal. {status?.mode === "hub"
-            ? "Semua replika akan kehilangan akses."
-            : "Salinan lokal tetap tersimpan."}
+          {t('{v0} di {v1} akan kembali ke mode lokal. {v2}', { v0: project.name, v1: instance.name, v2: status?.mode === "hub"
+            ? t("Semua replika akan kehilangan akses.")
+            : t("Salinan lokal tetap tersimpan.") })}
         </p>
         {#if status?.pending}<p class="text-warning">
-            {status.pending} perubahan tertunda hanya disimpan secara lokal.
+            {t('{v0} perubahan tertunda hanya disimpan secara lokal.', { v0: status.pending })}
           </p>{/if}
       {/if}
-      {#if actionError}<p role="alert" class="text-danger">{actionError}</p>{/if}
+      {#if actionError}<p role="alert" class="text-danger">{t(actionError)}</p>{/if}
     </div>
     {#snippet footer()}
-      <Button size="sm" disabled={busy} onclick={() => ask(undefined)}>Batal</Button>
+      <Button size="sm" disabled={busy} onclick={() => ask(undefined)}>{t('Batal')}</Button>
       <Button size="sm" disabled={busy} variant={action === "recover" ? "primary" : "danger"} onclick={perform}>
-        {action === "recover" ? "Pulihkan" : action === "revoke" ? "Cabut" : "Putuskan"}
+        {action === "recover" ? t("Pulihkan") : action === "revoke" ? t("Cabut") : t("Putuskan")}
       </Button>
     {/snippet}
   </Modal>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
   import { Activity, ArrowLeft, ArrowRight, Check, CircleAlert, Copy, EllipsisVertical, LogOut, Pencil, Plus, RefreshCw, Server, Settings2, Trash2 } from '@lucide/svelte';
   import { Avatar, ConfirmDialog, Menu, MenuItem, MenuSeparator } from '$lib/components/ui';
@@ -87,21 +88,21 @@
   <header class="flex h-16 shrink-0 items-center justify-between gap-3 px-4 sm:px-6">
     <div class="flex items-center gap-2">
       {#if onback && instanceRegistry.active}
-        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg" aria-label="Kembali" title="Kembali" onclick={onback}><ArrowLeft size={17} /></button>
+        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg" aria-label={t('Kembali')} title={t('Kembali')} onclick={onback}><ArrowLeft size={17} /></button>
       {/if}
       <Logo size={26} full />
     </div>
     <Menu align="right" width="w-52">
       {#snippet trigger({ toggle, open })}
-        <button type="button" class="flex h-9 items-center gap-2 rounded-lg px-1.5 transition-colors hover:bg-surface-hover" aria-label="Akun" aria-haspopup="menu" aria-expanded={open} onclick={toggle}>
+        <button type="button" class="flex h-9 items-center gap-2 rounded-lg px-1.5 transition-colors hover:bg-surface-hover" aria-label={t('Akun')} aria-haspopup="menu" aria-expanded={open} onclick={toggle}>
           <Avatar name={authUser.account?.displayName ?? authUser.username ?? 'User'} color={profile.data?.avatarColor} />
           <span class="hidden max-w-40 truncate text-base text-fg-muted sm:inline">{authUser.account?.displayName ?? authUser.username}</span>
         </button>
       {/snippet}
       {#snippet children({ close })}
-        <MenuItem onclick={() => { close(); settingsOpen = true; }}><Settings2 size={15} /> Pengaturan</MenuItem>
+        <MenuItem onclick={() => { close(); settingsOpen = true; }}><Settings2 size={15} /> {t('Pengaturan')}</MenuItem>
         <MenuSeparator />
-        <MenuItem tone="danger" onclick={() => { close(); window.dispatchEvent(new CustomEvent('toolsmith-console:logout')); }}><LogOut size={15} /> Keluar</MenuItem>
+        <MenuItem tone="danger" onclick={() => { close(); window.dispatchEvent(new CustomEvent('toolsmith-console:logout')); }}><LogOut size={15} /> {t('Keluar')}</MenuItem>
       {/snippet}
     </Menu>
   </header>
@@ -109,19 +110,19 @@
   <main class="mx-auto w-full max-w-3xl flex-1 px-5 pb-16 pt-8 sm:pt-14">
     {#if firstRun}
       <!-- First visit (e.g. a new Google sign-up): explain how to connect a server. -->
-      <h1 class="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">Hubungkan server MCP pertama Anda</h1>
-      <p class="mt-3 max-w-[60ch] text-md leading-7 text-fg-muted">Console ini mengelola Toolsmith MCP yang berjalan di komputer Anda. Setelah terhubung, Anda bisa mengatur izin tool, menyetujui permintaan agent, dan membuka file serta terminal dari sini.</p>
-      {#if error}<p role="alert" class="mt-6 flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"><CircleAlert size={15} />{error}</p>{/if}
+      <h1 class="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">{t('Hubungkan server MCP pertama Anda')}</h1>
+      <p class="mt-3 max-w-[60ch] text-md leading-7 text-fg-muted">{t('Console ini mengelola Toolsmith MCP yang berjalan di komputer Anda. Setelah terhubung, Anda bisa mengatur izin tool, menyetujui permintaan agent, dan membuka file serta terminal dari sini.')}</p>
+      {#if error}<p role="alert" class="mt-6 flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"><CircleAlert size={15} />{t(error)}</p>{/if}
       <ol class="mt-10 space-y-8">
         <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-field text-base font-semibold">1</span>
           <div>
-            <h2 class="text-md font-semibold">Pasang Toolsmith MCP di komputer Anda</h2>
-            <p class="mt-1 text-base leading-6 text-fg-subtle">Linux dengan systemd. Berjalan sebagai service milik user Anda, tanpa root.</p>
+            <h2 class="text-md font-semibold">{t('Pasang Toolsmith MCP di komputer Anda')}</h2>
+            <p class="mt-1 text-base leading-6 text-fg-subtle">{t('Linux dengan systemd. Berjalan sebagai service milik user Anda, tanpa root.')}</p>
             <div class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-surface-raised p-1.5 pl-3">
               <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-1.5 font-mono text-sm text-fg">{INSTALL}</code>
               <button type="button" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-button px-2.5 text-sm font-medium ring-1 ring-line transition hover:bg-surface-hover dark:ring-transparent" onclick={copyInstall}>
-                {#if copied}<Check size={14} class="text-success" />Tersalin{:else}<Copy size={14} />Salin{/if}
+                {#if copied}<Check size={14} class="text-success" />{t('Tersalin')}{:else}<Copy size={14} />{t('Salin')}{/if}
               </button>
             </div>
           </div>
@@ -129,28 +130,28 @@
         <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-field text-base font-semibold">2</span>
           <div>
-            <h2 class="text-md font-semibold">Ambil alamat dan API token</h2>
-            <p class="mt-1 text-base leading-6 text-fg-subtle">Buka UI Toolsmith MCP yang dicetak installer (biasanya <code class="font-mono text-fg-muted">http://127.0.0.1:48765</code>), selesaikan setup, lalu buka <span class="text-fg">Ringkasan → API token → Tampilkan</span>.</p>
+            <h2 class="text-md font-semibold">{t('Ambil alamat dan API token')}</h2>
+            <p class="mt-1 text-base leading-6 text-fg-subtle">{t('Buka UI Toolsmith MCP yang dicetak installer (biasanya')} <code class="font-mono text-fg-muted">http://127.0.0.1:48765</code>{t('), selesaikan setup, lalu buka')} <span class="text-fg">{t('Ringkasan → API token → Tampilkan')}</span>.</p>
           </div>
         </li>
         <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-base font-semibold text-accent-fg">3</span>
           <div>
-            <h2 class="text-md font-semibold">Hubungkan di sini</h2>
-            <p class="mt-1 text-base leading-6 text-fg-subtle">Console menguji koneksinya sebelum menyimpan.</p>
-            <button type="button" class="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-md font-medium text-accent-fg transition hover:bg-accent-hover" onclick={openCreate}><Plus size={16} /> Hubungkan server</button>
+            <h2 class="text-md font-semibold">{t('Hubungkan di sini')}</h2>
+            <p class="mt-1 text-base leading-6 text-fg-subtle">{t('Console menguji koneksinya sebelum menyimpan.')}</p>
+            <button type="button" class="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-md font-medium text-accent-fg transition hover:bg-accent-hover" onclick={openCreate}><Plus size={16} /> {t('Hubungkan server')}</button>
           </div>
         </li>
       </ol>
     {:else}
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">Pilih server</h1>
-          <p class="mt-2 text-md text-fg-muted">Server Toolsmith MCP yang terhubung ke akun Anda.</p>
+          <h1 class="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">{t('Pilih server')}</h1>
+          <p class="mt-2 text-md text-fg-muted">{t('Server Toolsmith MCP yang terhubung ke akun Anda.')}</p>
         </div>
-        <button type="button" class="inline-flex h-9 items-center gap-2 rounded-lg bg-button px-3 text-base font-medium ring-1 ring-line transition hover:bg-surface-hover dark:ring-transparent" onclick={openCreate}><Plus size={15} /> Tambah server</button>
+        <button type="button" class="inline-flex h-9 items-center gap-2 rounded-lg bg-button px-3 text-base font-medium ring-1 ring-line transition hover:bg-surface-hover dark:ring-transparent" onclick={openCreate}><Plus size={15} /> {t('Tambah server')}</button>
       </div>
-      {#if error}<p role="alert" class="mt-6 flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"><CircleAlert size={15} />{error}<button class="ml-auto inline-flex items-center gap-1 underline" onclick={async () => { await instanceRegistry.load(); error = instanceRegistry.error; }}><RefreshCw size={13} />Coba lagi</button></p>{/if}
+      {#if error}<p role="alert" class="mt-6 flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"><CircleAlert size={15} />{t(error)}<button class="ml-auto inline-flex items-center gap-1 underline" onclick={async () => { await instanceRegistry.load(); error = instanceRegistry.error; }}><RefreshCw size={13} />{t('Coba lagi')}</button></p>{/if}
 
       <ul class="mt-8 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
         {#if refreshing && !instanceRegistry.items.length}
@@ -167,34 +168,34 @@
               <span class="min-w-0 flex-1">
                 <span class="flex items-center gap-2">
                   <span class="truncate text-md font-medium">{instance.name}</span>
-                  {#if active}<span class="rounded-md bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent">Dipakai</span>{/if}
+                  {#if active}<span class="rounded-md bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent">{t('Dipakai')}</span>{/if}
                 </span>
                 <span class="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-fg-subtle">
                   <span class="truncate font-mono">{instance.baseUrl}</span>
-                  <span class="hidden shrink-0 text-fg-faint sm:inline">{statusLabel(instance.status)}{instance.version ? ' · v' + instance.version : ''}</span>
+                  <span class="hidden shrink-0 text-fg-faint sm:inline">{statusLabel(instance.status)}{instance.version ? t(' · v') + instance.version : ''}</span>
                 </span>
               </span>
               <ArrowRight size={16} class="shrink-0 text-fg-faint opacity-0 transition-opacity group-hover:opacity-100" />
             </button>
             <Menu align="right" width="w-48">
               {#snippet trigger({ toggle, open })}
-                <button type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-subtle transition hover:bg-surface-active hover:text-fg" aria-label={'Aksi untuk ' + instance.name} aria-haspopup="menu" aria-expanded={open} onclick={toggle}><EllipsisVertical size={16} /></button>
+                <button type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-subtle transition hover:bg-surface-active hover:text-fg" aria-label={t('Aksi untuk ') + instance.name} aria-haspopup="menu" aria-expanded={open} onclick={toggle}><EllipsisVertical size={16} /></button>
               {/snippet}
               {#snippet children({ close })}
-                <MenuItem disabled={checkingHealth === instance.id} onclick={() => { close(); void checkHealth(instance); }}><Activity size={15} />{checkingHealth === instance.id ? 'Mengecek…' : 'Cek koneksi'}</MenuItem>
-                <MenuItem onclick={() => { close(); openEdit(instance); }}><Pencil size={15} /> Ubah</MenuItem>
+                <MenuItem disabled={checkingHealth === instance.id} onclick={() => { close(); void checkHealth(instance); }}><Activity size={15} />{checkingHealth === instance.id ? t('Mengecek…') : t('Cek koneksi')}</MenuItem>
+                <MenuItem onclick={() => { close(); openEdit(instance); }}><Pencil size={15} /> {t('Ubah')}</MenuItem>
                 <MenuSeparator />
-                <MenuItem tone="danger" onclick={() => { close(); pendingDelete = instance; }}><Trash2 size={15} /> Hapus</MenuItem>
+                <MenuItem tone="danger" onclick={() => { close(); pendingDelete = instance; }}><Trash2 size={15} /> {t('Hapus')}</MenuItem>
               {/snippet}
             </Menu>
           </li>
         {/each}
       </ul>
-      <p class="mt-4 text-sm leading-5 text-fg-faint">Token server disimpan di console dan tidak ditampilkan kembali. Menghapus server di sini tidak mengubah server itu sendiri.</p>
+      <p class="mt-4 text-sm leading-5 text-fg-faint">{t('Token server disimpan di console dan tidak ditampilkan kembali. Menghapus server di sini tidak mengubah server itu sendiri.')}</p>
     {/if}
   </main>
 </div>
 
 <ProfileModal open={settingsOpen} initialSection="profile" onclose={() => (settingsOpen = false)} />
 <InstanceDialog open={dialogOpen} instance={editing} onclose={() => (dialogOpen = false)} onsaved={saved} />
-<ConfirmDialog open={Boolean(pendingDelete)} title="Hapus server?" description={pendingDelete ? `"${pendingDelete.name}" tidak lagi terhubung ke console ini. Server-nya sendiri tidak berubah.` : ''} confirmLabel="Hapus" destructive onconfirm={confirmRemove} oncancel={() => (pendingDelete = null)} />
+<ConfirmDialog open={Boolean(pendingDelete)} title={t('Hapus server?')} description={pendingDelete ? t('"{name}" tidak lagi terhubung ke console ini. Server-nya sendiri tidak berubah.', { name: pendingDelete.name }) : ''} confirmLabel={t('Hapus')} destructive onconfirm={confirmRemove} oncancel={() => (pendingDelete = null)} />

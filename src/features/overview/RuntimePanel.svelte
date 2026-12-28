@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Badge, Panel } from "$lib/components/ui";
   import type { SystemTelemetry } from "$lib/types";
 
@@ -16,9 +17,9 @@
 </script>
 
 <Panel
-  title="Runtime & Network"
-  description="Detected runtimes and network interfaces."
-  tag="LIVE"
+  title={t('Runtime & Network')}
+  description={t('Detected runtimes and network interfaces.')}
+  tag={t('LIVE')}
   tagTone="success"
 >
   <div class="grid gap-4 p-4 sm:grid-cols-2">
@@ -27,7 +28,7 @@
         <h3
           class="text-xs font-semibold uppercase tracking-wider text-fg-faint"
         >
-          Runtimes
+          {t('Runtimes')}
         </h3>
         <span class="text-xs text-fg-faint">{runtimes.length}</span>
       </div>
@@ -38,11 +39,11 @@
           >
             <dt class="truncate text-fg-subtle">{name}</dt>
             <dd class="shrink-0 font-medium text-fg-muted">
-              {version ?? "not installed"}
+              {version ?? t("not installed")}
             </dd>
           </div>
         {:else}
-          <p class="text-sm text-fg-subtle">No runtimes detected.</p>
+          <p class="text-sm text-fg-subtle">{t('No runtimes detected.')}</p>
         {/each}
       </dl>
     </section>
@@ -51,10 +52,10 @@
         <h3
           class="text-xs font-semibold uppercase tracking-wider text-fg-faint"
         >
-          Network interfaces
+          {t('Network interfaces')}
         </h3>
         <span class="text-xs text-fg-faint"
-          >{activeInterfaces} / {interfaces.length} up</span
+          >{t('{v0} / {v1} up', { v0: activeInterfaces, v1: interfaces.length })}</span
         >
       </div>
       <ul class="max-h-[343px] space-y-2 overflow-y-auto pr-1">
@@ -71,16 +72,16 @@
               >
             </div>
             <div class="mt-1 text-xs text-fg-faint">
-              {network.address_count} addresses · {(
+              {t('{v0} addresses · {v1}', { v0: network.address_count, v1: (
                 network.families ?? []
-              ).join(", ") || "—"}
+              ).join(", ") || "—" })}
             </div>
           </li>
         {:else}
           <li
             class="rounded-md border border-dashed border-line px-3 py-5 text-center text-sm text-fg-subtle"
           >
-            No network interfaces detected.
+            {t('No network interfaces detected.')}
           </li>
         {/each}
       </ul>

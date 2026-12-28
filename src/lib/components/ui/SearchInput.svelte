@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Search } from '@lucide/svelte';
 
   interface Props {
@@ -20,8 +21,8 @@
   <Search size={14} class="shrink-0 text-fg-faint" />
   <input
     bind:value
-    {placeholder}
-    aria-label={label}
+    placeholder={t(placeholder)}
+    aria-label={t(label)}
     class="min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-faint focus-visible:ring-0"
   />
 </label>

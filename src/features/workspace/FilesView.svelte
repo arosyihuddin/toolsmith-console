@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Button, ConfirmDialog, ContextMenu, EmptyState, MenuItem, MenuSeparator, Skeleton } from '$lib/components/ui';
   import { Check, ChevronRight, FilePlus, FolderPlus, FolderX, Home, Info, RefreshCw, SquareTerminal } from '@lucide/svelte';
   import { workspaceApi } from '$lib/api';
@@ -174,15 +175,15 @@
       {#if browser.error && browser.items.length === 0 && !browser.loading}
         <!-- A folder that cannot be read is not an empty folder: say so and offer a way out. -->
         <div class="flex h-full items-center justify-center rounded-2xl border border-line bg-surface-raised">
-          <EmptyState icon={FolderX} title="This folder can't be opened" description={browser.error}>
+          <EmptyState icon={FolderX} title={t('This folder can\'t be opened')} description={browser.error}>
             <div class="flex flex-wrap justify-center gap-2">
-              <Button size="sm" variant="secondary" onclick={() => void browser.refresh()}><RefreshCw size={13} /> Try again</Button>
-              {#if browser.path !== '.'}<Button size="sm" variant="primary" onclick={() => browser.navigate('.')}><Home size={13} /> Go to Home</Button>{/if}
+              <Button size="sm" variant="secondary" onclick={() => void browser.refresh()}><RefreshCw size={13} /> {t('Try again')}</Button>
+              {#if browser.path !== '.'}<Button size="sm" variant="primary" onclick={() => browser.navigate('.')}><Home size={13} /> {t('Go to Home')}</Button>{/if}
             </div>
           </EmptyState>
         </div>
       {:else if browser.loading && browser.items.length === 0}
-        <div class="space-y-1.5" aria-busy="true" aria-label="Loading files">
+        <div class="space-y-1.5" aria-busy="true" aria-label={t('Loading files')}>
           {#each Array(8) as _, index (index)}<Skeleton class="h-9 rounded-md" />{/each}
         </div>
       {:else if prefs.view === 'list'}
@@ -204,42 +205,42 @@
           close();
           fn();
         }}
-        <MenuItem onclick={run(() => startCreate('file'))}><FilePlus size={13} /> New file…</MenuItem>
-        <MenuItem onclick={run(() => startCreate('directory'))}><FolderPlus size={13} /> New folder…</MenuItem>
+        <MenuItem onclick={run(() => startCreate('file'))}><FilePlus size={13} /> {t('New file…')}</MenuItem>
+        <MenuItem onclick={run(() => startCreate('directory'))}><FolderPlus size={13} /> {t('New folder…')}</MenuItem>
         <MenuSeparator />
-        <MenuItem onclick={run(() => void browser.refresh())}><RefreshCw size={13} /> Refresh</MenuItem>
+        <MenuItem onclick={run(() => void browser.refresh())}><RefreshCw size={13} /> {t('Refresh')}</MenuItem>
         <MenuSeparator />
         <div role="presentation" class="relative" onpointerenter={(event) => { if (event.pointerType === 'mouse') sortSubmenuOpen = true; }} onpointerleave={(event) => { if (event.pointerType === 'mouse') sortSubmenuOpen = false; }}>
           <MenuItem class="justify-between" aria-haspopup="menu" aria-expanded={sortSubmenuOpen} onclick={() => (sortSubmenuOpen = true)}>
-            <span>Sort by</span>
+            <span>{t('Sort by')}</span>
             <ChevronRight size={13} />
           </MenuItem>
           {#if sortSubmenuOpen}
             <div role="menu" class={['absolute top-0 z-[80] min-w-40 rounded-xl border border-line bg-pop p-1.5 shadow-pop', sortSubmenuSide === 'right' ? 'left-full ml-0.5' : 'right-full mr-0.5']}>
               {#each Object.entries(sortLabels) as [key, label] (key)}
                 <MenuItem class="justify-between" onclick={run(() => prefs.setSort(key as SortBy))}>
-                  <span>{label}</span>
+                  <span>{t(label)}</span>
                   {#if prefs.sortBy === key}<Check size={13} class="text-accent-hover" />{/if}
                 </MenuItem>
               {/each}
               <MenuSeparator />
               <MenuItem class="justify-between" onclick={run(() => prefs.setSort(prefs.sortBy, prefs.sortDir === 'asc' ? 'desc' : 'asc'))}>
-                <span>{prefs.sortDir === 'asc' ? 'Ascending' : 'Descending'}</span>
+                <span>{prefs.sortDir === 'asc' ? t('Ascending') : t('Descending')}</span>
               </MenuItem>
             </div>
           {/if}
         </div>
         <MenuSeparator />
         <MenuItem class="justify-between" onclick={run(() => prefs.setView(prefs.view === 'list' ? 'grid' : 'list'))}>
-          <span>View as {prefs.view === 'list' ? 'grid' : 'list'}</span>
+          <span>{t('View as {v0}', { v0: prefs.view === 'list' ? 'grid' : 'list' })}</span>
         </MenuItem>
         <MenuItem class="justify-between" onclick={run(() => prefs.setShowHidden(!prefs.showHidden))}>
-          <span>Show hidden files</span>
+          <span>{t('Show hidden files')}</span>
           {#if prefs.showHidden}<Check size={13} class="text-accent-hover" />{/if}
         </MenuItem>
         <MenuSeparator />
-        <MenuItem onclick={run(() => openProject(browser.path))}><SquareTerminal size={13} /> Open in Editor as project</MenuItem>
-        <MenuItem onclick={run(() => (propertiesPath = browser.path))}><Info size={13} /> Properties</MenuItem>
+        <MenuItem onclick={run(() => openProject(browser.path))}><SquareTerminal size={13} /> {t('Open in Editor as project')}</MenuItem>
+        <MenuItem onclick={run(() => (propertiesPath = browser.path))}><Info size={13} /> {t('Properties')}</MenuItem>
       {/if}
     {/snippet}
   </ContextMenu>
@@ -249,7 +250,7 @@
   open={deleteTarget !== null}
   title="Delete {deleteTarget?.type === 'directory' ? 'folder' : 'file'}?"
   description="“{deleteTarget?.name}” will be permanently deleted. This cannot be undone."
-  confirmLabel="Delete"
+  confirmLabel={t('Delete')}
   destructive
   onconfirm={confirmDelete}
   oncancel={() => (deleteTarget = null)}
@@ -260,7 +261,7 @@
   mode="directory"
   title="Move “{moveTarget?.name ?? ''}” to…"
   initialPath={browser.path}
-  confirmLabel="Move here"
+  confirmLabel={t('Move here')}
   error={moveError}
   onselect={confirmMove}
   oncancel={() => (moveTarget = null)}

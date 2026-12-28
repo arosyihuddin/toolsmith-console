@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   interface Props {
     /** 0–100. `null` renders an empty bar. */
     value: number | null;
@@ -13,7 +14,7 @@
 
 <div
   role="progressbar"
-  aria-label={label}
+  aria-label={t(label)}
   aria-valuemin="0"
   aria-valuemax="100"
   aria-valuenow={value ?? undefined}

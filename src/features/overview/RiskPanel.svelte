@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Panel, ProgressBar } from '$lib/components/ui';
   import type { RiskLevel } from '$lib/types';
 
@@ -12,7 +13,7 @@
   const levels: RiskLevel[] = ['low', 'medium', 'high', 'isolated'];
 </script>
 
-<Panel title="Risk distribution" description="Based on current tool annotations.">
+<Panel title={t('Risk distribution')} description={t('Based on current tool annotations.')}>
   <div class="space-y-4 p-4">
     {#each levels as level (level)}
       {@const count = counts[level] ?? 0}

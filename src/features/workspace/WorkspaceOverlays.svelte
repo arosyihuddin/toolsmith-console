@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Button, Modal } from '$lib/components/ui';
   import { workspaceApi } from '$lib/api';
   import { openInEditor } from './actions';
@@ -12,7 +13,7 @@
 <Modal
   open={preview.open}
   title={preview.name}
-  description="File preview"
+  description={t('File preview')}
   width="max-w-5xl"
   height="h-[min(82vh,760px)]"
   onclose={() => preview.hide()}
@@ -38,16 +39,16 @@
 
 <Modal
   open={editorOpenPrompt.current !== null}
-  title="Open this file in Editor?"
+  title={t('Open this file in Editor?')}
   description={editorOpenPrompt.current?.name ?? ''}
   width="max-w-md"
   onclose={() => (editorOpenPrompt.current = null)}
 >
   <p class="px-4 py-4 text-sm text-fg-muted">
-    This file type does not have a built-in preview. Do you want to open it in the text editor anyway?
+    {t('This file type does not have a built-in preview. Do you want to open it in the text editor anyway?')}
   </p>
   {#snippet footer()}
-    <Button size="sm" onclick={() => (editorOpenPrompt.current = null)}>Cancel</Button>
+    <Button size="sm" onclick={() => (editorOpenPrompt.current = null)}>{t('Cancel')}</Button>
     <Button
       size="sm"
       variant="primary"
@@ -56,6 +57,6 @@
         editorOpenPrompt.current = null;
         if (target) openInEditor(target.path, target.name);
       }}
-    >Open in Editor</Button>
+    >{t('Open in Editor')}</Button>
   {/snippet}
 </Modal>

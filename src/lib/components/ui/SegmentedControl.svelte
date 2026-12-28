@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string">
+  import { t } from '$lib/i18n/index.svelte';
   import type { LucideIcon } from '@lucide/svelte';
 
   interface Option {
@@ -27,14 +28,14 @@
   }
 </script>
 
-<div role="group" aria-label={label} class={['inline-flex items-center gap-0.5 rounded-lg border border-line bg-surface p-0.5 dark:border-transparent dark:bg-canvas', className]}>
+<div role="group" aria-label={t(label)} class={['inline-flex items-center gap-0.5 rounded-lg border border-line bg-surface p-0.5 dark:border-transparent dark:bg-canvas', className]}>
   {#each options as option (option.value)}
     {@const Icon = option.icon}
     <button
       type="button"
       aria-pressed={value === option.value}
-      aria-label={option.ariaLabel ?? option.label}
-      title={option.ariaLabel ?? option.label}
+      aria-label={t(option.ariaLabel ?? option.label)}
+      title={t(option.ariaLabel ?? option.label)}
       onclick={() => select(option.value)}
       class={[
         'inline-flex h-6 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium capitalize transition-colors',
@@ -43,7 +44,7 @@
       ]}
     >
       {#if Icon}<Icon size={14} class={option.iconClass} />{/if}
-      {#if option.label}{option.label}{/if}
+      {#if option.label}{t(option.label)}{/if}
     </button>
   {/each}
 </div>

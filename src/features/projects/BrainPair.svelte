@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Button, Modal } from "$lib/components/ui";
   import {
     brainApi,
@@ -99,7 +100,7 @@
 
 <Modal
   open
-  title={joining ? "Hubungkan ke hub" : "Jadikan proyek ini hub"}
+  title={joining ? t("Hubungkan ke hub") : t("Jadikan proyek ini hub")}
   onclose={() => {
     if (!busy) close();
   }}
@@ -112,14 +113,14 @@
     {#if preview}
       {#if hub && source}
         <div>
-          <strong>Hub · {hub.name} · {source.name}</strong>
+          <strong>{t('Hub · {v0} · {v1}', { v0: hub.name, v1: source.name })}</strong>
           <p class="font-mono text-xs text-fg-subtle">{source.root}</p>
         </div>
       {/if}
       <table class="w-full text-right">
         <thead class="text-fg-subtle">
           <tr>
-            <th class="text-left">Kategori</th><th>Lokal</th>{#if preview.hub}<th>Hub</th>{/if}
+            <th class="text-left">{t('Kategori')}</th><th>{t('Lokal')}</th>{#if preview.hub}<th>{t('Hub')}</th>{/if}
           </tr>
         </thead>
         <tbody>
@@ -136,9 +137,9 @@
         <div class="grid gap-3 sm:grid-cols-2">
           {#each [preview.local, preview.hub] as snapshot, index}
             {#if snapshot}<div class="min-w-0">
-                <strong>Ringkasan {index ? "hub" : "lokal"}</strong>
+                <strong>{t('Ringkasan {v0}', { v0: index ? "hub" : "lokal" })}</strong>
                 <p class="mt-1 max-h-36 overflow-auto whitespace-pre-wrap text-fg-muted">
-                  {snapshot.summary || "Kosong"}
+                  {snapshot.summary || t("Kosong")}
                 </p>
               </div>{/if}
           {/each}
@@ -146,37 +147,37 @@
       {/if}
       {#if preview.local.blocked?.length}
         <div role="alert" class="text-danger">
-          Periksa data sensitif atau referensi di luar proyek sebelum melanjutkan.
+          {t('Periksa data sensitif atau referensi di luar proyek sebelum melanjutkan.')}
           {#each preview.local.blocked as item}<p class="font-mono text-xs">{item}</p>{/each}
         </div>
       {:else}
         <p class="text-fg-muted">
           {joining
-            ? "Perubahan pada kategori ini akan disinkronkan dua arah. Versi yang berbeda bisa ditinjau di Konflik."
-            : "Proyek yang terhubung nanti akan berbagi kategori di atas."}
+            ? t("Perubahan pada kategori ini akan disinkronkan dua arah. Versi yang berbeda bisa ditinjau di Konflik.")
+            : t("Proyek yang terhubung nanti akan berbagi kategori di atas.")}
         </p>
       {/if}
     {:else if joining}
       <label class="block">
-        Instance hub
+        {t('Instance hub')}
         <select class={field} value={hubId} disabled={busy} onchange={(e) => selectHub(e.currentTarget.value)}>
-          <option value="">Pilih instance</option>
+          <option value="">{t('Pilih instance')}</option>
           {#each instanceRegistry.items.filter((i) => i.id !== instance.id) as i}<option value={i.id}>
               {i.name}
             </option>{/each}
         </select>
       </label>
       <label class="block">
-        Proyek hub
+        {t('Proyek hub')}
         <select class={field} bind:value={projectId} disabled={busy || !choices.length}>
-          <option value="">Pilih proyek</option>
+          <option value="">{t('Pilih proyek')}</option>
           {#each choices as p}<option value={p.id}>{p.name} · {p.root}</option>{/each}
         </select>
       </label>
-      <p class="text-xs text-fg-subtle">Tinjau untuk meminta undangan sekali pakai yang berlaku 10 menit.</p>
+      <p class="text-xs text-fg-subtle">{t('Tinjau untuk meminta undangan sekali pakai yang berlaku 10 menit.')}</p>
     {:else}
       <fieldset>
-        <legend class="mb-2 font-medium">Kategori yang dibagikan</legend>
+        <legend class="mb-2 font-medium">{t('Kategori yang dibagikan')}</legend>
         {#each kinds as kind}
           <label class="flex items-center gap-2 py-1.5">
             <input type="checkbox" value={kind} bind:group={categories} disabled={busy} />{labels[kind]}
@@ -184,15 +185,15 @@
         {/each}
       </fieldset>
     {/if}
-    {#if error}<p role="alert" class="text-danger">{error}</p>{/if}
+    {#if error}<p role="alert" class="text-danger">{t(error)}</p>{/if}
   </div>
   {#snippet footer()}
     <Button size="sm" disabled={busy} onclick={() => (preview ? (preview = undefined) : close())}>
-      {preview ? "Kembali" : "Batal"}
+      {preview ? t("Kembali") : t("Batal")}
     </Button>
     {#if preview}
       <Button size="sm" variant="primary" disabled={busy || !!preview.local.blocked?.length} onclick={confirm}>
-        {joining ? "Hubungkan proyek" : "Aktifkan hub"}
+        {joining ? t("Hubungkan proyek") : t("Aktifkan hub")}
       </Button>
     {:else}
       <Button
@@ -201,7 +202,7 @@
         disabled={busy || (joining ? !projectId : !categories.length)}
         onclick={inspect}
       >
-        {busy ? "Memuat…" : "Tinjau"}
+        {busy ? t("Memuat…") : t("Tinjau")}
       </Button>
     {/if}
   {/snippet}

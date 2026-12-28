@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { ArrowRight, Clock, FolderOpen, Home, Star } from '@lucide/svelte';
   import { Button, IconButton } from '$lib/components/ui';
   import { router } from '$lib/stores/router.svelte';
@@ -20,13 +21,13 @@
 <div class="space-y-10">
   <header class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h2 class="text-xl font-semibold tracking-[-0.02em] text-fg">Favorites</h2>
-      <p class="mt-1 text-base text-fg-subtle">Folders and files you open often, one click away.</p>
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-fg">{t('Favorites')}</h2>
+      <p class="mt-1 text-base text-fg-subtle">{t('Folders and files you open often, one click away.')}</p>
     </div>
-    <Button variant="secondary" onclick={() => router.navigate('workspace-files')}><FolderOpen size={15} /> Browse files</Button>
+    <Button variant="secondary" onclick={() => router.navigate('workspace-files')}><FolderOpen size={15} /> {t('Browse files')}</Button>
   </header>
 
-  <section aria-label="Favorites">
+  <section aria-label={t('Favorites')}>
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <button
         type="button"
@@ -35,7 +36,7 @@
       >
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent"><Home size={18} /></span>
         <span class="min-w-0 flex-1">
-          <span class="block text-md font-medium text-fg">Home</span>
+          <span class="block text-md font-medium text-fg">{t('Home')}</span>
           <span class="block truncate font-mono text-xs text-fg-faint">{displayPath('.')}</span>
         </span>
         <ArrowRight size={15} class="shrink-0 text-fg-faint opacity-0 transition-opacity group-hover:opacity-100" />
@@ -69,7 +70,7 @@
         <div class="flex items-center gap-3.5 rounded-2xl border border-dashed border-line-strong p-4 text-left sm:col-span-1 lg:col-span-2">
           <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field text-fg-faint"><Star size={17} /></span>
           <span class="min-w-0 text-base text-fg-subtle">
-            No favorites yet. In <button type="button" class="font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg" onclick={() => router.navigate('workspace-files')}>Files</button>, right-click a file or folder and choose <span class="text-fg">Add to favorites</span>.
+            {t('No favorites yet. In')} <button type="button" class="font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg" onclick={() => router.navigate('workspace-files')}>{t('Files')}</button>{t(', right-click a file or folder and choose')} <span class="text-fg">{t('Add to favorites')}</span>.
           </span>
         </div>
       {/if}
@@ -77,8 +78,8 @@
   </section>
 
   {#if prefs.recents.length}
-    <section aria-label="Recent">
-      <h3 class="mb-3 flex items-center gap-2 text-sm font-medium text-fg-subtle"><Clock size={14} /> Recently opened</h3>
+    <section aria-label={t('Recent')}>
+      <h3 class="mb-3 flex items-center gap-2 text-sm font-medium text-fg-subtle"><Clock size={14} /> {t('Recently opened')}</h3>
       <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
         {#each prefs.recents.slice(0, 10) as recent (recent.path)}
           <li>

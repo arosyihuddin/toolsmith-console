@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import type { Snippet } from 'svelte';
   import Badge from './Badge.svelte';
   import type { BadgeTone } from './types';
@@ -24,12 +25,12 @@
     <div class="flex min-w-0 items-center gap-2">
       {@render leading?.()}
       <div class="min-w-0">
-        <h2 class="truncate text-md font-semibold tracking-[-0.01em] text-fg">{title}</h2>
-        {#if description}<p class="mt-0.5 truncate text-sm text-fg-subtle">{description}</p>{/if}
+        <h2 class="truncate text-md font-semibold tracking-[-0.01em] text-fg">{t(title)}</h2>
+        {#if description}<p class="mt-0.5 truncate text-sm text-fg-subtle">{t(description)}</p>{/if}
       </div>
     </div>
     <div class="flex shrink-0 items-center gap-1.5">
-      {#if tag}<Badge tone={tagTone}>{tag}</Badge>{/if}
+      {#if tag}<Badge tone={tagTone}>{t(tag)}</Badge>{/if}
       {@render actions?.()}
     </div>
   </header>

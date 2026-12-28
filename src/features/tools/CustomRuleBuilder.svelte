@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Plus, Trash2 } from "@lucide/svelte";
   import { Modal, OptionDropdown } from "$lib/components/ui";
   import type { ToolCustomRule, ToolCustomRuleAction, ToolCustomRuleCondition, ToolCustomRuleOperator, ToolInputField } from "$lib/types";
@@ -118,63 +119,63 @@
   }
 </script>
 
-<Modal {open} {title} description="Kondisi dievaluasi di backend Toolsmith sebelum tool dijalankan." onclose={oncancel} width="max-w-3xl">
+<Modal {open} {title} description={t('Kondisi dievaluasi di backend Toolsmith sebelum tool dijalankan.')} onclose={oncancel} width="max-w-3xl">
   <div class="space-y-5 p-4 sm:p-5">
     <div class="flex flex-col gap-3 rounded-lg border border-line bg-surface-muted/40 p-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0">
-        <p class="text-sm font-medium text-fg">Jika kondisi cocok</p>
-        <p class="mt-0.5 text-xs text-fg-subtle">Pilih apakah semua kondisi atau cukup salah satu yang harus cocok.</p>
+        <p class="text-sm font-medium text-fg">{t('Jika kondisi cocok')}</p>
+        <p class="mt-0.5 text-xs text-fg-subtle">{t('Pilih apakah semua kondisi atau cukup salah satu yang harus cocok.')}</p>
       </div>
-      <OptionDropdown label="Mode pencocokan kondisi" class="w-full sm:w-56" width="trigger" value={draft.match} options={[{ value: "all", label: "Semua kondisi (AND)" }, { value: "any", label: "Salah satu kondisi (OR)" }]} onchange={(value) => draft = { ...draft, match: value as "all" | "any" }} />
+      <OptionDropdown label={t('Mode pencocokan kondisi')} class="w-full sm:w-56" width="trigger" value={draft.match} options={[{ value: "all", label: "Semua kondisi (AND)" }, { value: "any", label: "Salah satu kondisi (OR)" }]} onchange={(value) => draft = { ...draft, match: value as "all" | "any" }} />
     </div>
 
     <div class="space-y-3">
       {#each draft.conditions as condition, index (index)}
         <div class="rounded-lg border border-line p-3">
           <div class="mb-2 flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-fg-subtle">Kondisi {index + 1}</span>
-            <button type="button" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-fg-subtle hover:bg-surface-hover hover:text-danger" aria-label={"Hapus kondisi " + (index + 1)} onclick={() => removeCondition(index)}><Trash2 size={13} /> Hapus</button>
+            <span class="text-xs font-medium text-fg-subtle">{t('Kondisi {v0}', { v0: index + 1 })}</span>
+            <button type="button" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-fg-subtle hover:bg-surface-hover hover:text-danger" aria-label={t("Hapus kondisi ") + (index + 1)} onclick={() => removeCondition(index)}><Trash2 size={13} /> {t('Hapus')}</button>
           </div>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <label class="min-w-0 text-xs text-fg-subtle">Parameter
-              <OptionDropdown label={"Parameter kondisi " + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.field} options={fieldOptions} onchange={(value) => changeField(index, value)} />
+            <label class="min-w-0 text-xs text-fg-subtle">{t('Parameter')}
+              <OptionDropdown label={t("Parameter kondisi ") + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.field} options={fieldOptions} onchange={(value) => changeField(index, value)} />
             </label>
-            <label class="min-w-0 text-xs text-fg-subtle">Operator
-              <OptionDropdown label={"Operator kondisi " + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.operator} options={operatorsFor(condition.field)} onchange={(value) => updateCondition(index, { operator: value })} />
+            <label class="min-w-0 text-xs text-fg-subtle">{t('Operator')}
+              <OptionDropdown label={t("Operator kondisi ") + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.operator} options={operatorsFor(condition.field)} onchange={(value) => updateCondition(index, { operator: value })} />
             </label>
             {#if !["exists", "not_exists"].includes(condition.operator)}
-              <label class="min-w-0 text-xs text-fg-subtle">Nilai
+              <label class="min-w-0 text-xs text-fg-subtle">{t('Nilai')}
                 {#if fieldFor(condition.field)?.type === "boolean"}
-                  <OptionDropdown label={"Nilai kondisi " + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.value ?? "true"} options={[{ value: "true", label: "Ya" }, { value: "false", label: "Tidak" }]} onchange={(value) => updateCondition(index, { value })} />
+                  <OptionDropdown label={t("Nilai kondisi ") + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.value ?? "true"} options={[{ value: "true", label: "Ya" }, { value: "false", label: "Tidak" }]} onchange={(value) => updateCondition(index, { value })} />
                 {:else if fieldFor(condition.field)?.type === "enum" && fieldFor(condition.field)?.enum?.length}
-                  <OptionDropdown label={"Nilai kondisi " + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.value ?? fieldFor(condition.field)?.enum?.[0] ?? ""} options={(fieldFor(condition.field)?.enum ?? []).map((value) => ({ value, label: value.replace(/[_-]+/g, " ") }))} onchange={(value) => updateCondition(index, { value })} />
+                  <OptionDropdown label={t("Nilai kondisi ") + (index + 1)} class="mt-1 w-full" width="trigger" value={condition.value ?? fieldFor(condition.field)?.enum?.[0] ?? ""} options={(fieldFor(condition.field)?.enum ?? []).map((value) => ({ value, label: value.replace(/[_-]+/g, " ") }))} onchange={(value) => updateCondition(index, { value })} />
                 {:else}
-                  <input type={["number", "integer"].includes(fieldFor(condition.field)?.type ?? "") ? "number" : "text"} class="mt-1 min-h-9 w-full rounded-lg border border-line-field bg-field px-2.5 text-sm text-fg" value={condition.value ?? ""} placeholder={condition.operator === "in" || condition.operator === "not_in" ? "Pisahkan beberapa nilai dengan koma" : "Masukkan nilai"} oninput={(event) => updateCondition(index, { value: event.currentTarget.value })} />
+                  <input type={["number", "integer"].includes(fieldFor(condition.field)?.type ?? "") ? "number" : "text"} class="mt-1 min-h-9 w-full rounded-lg border border-line-field bg-field px-2.5 text-sm text-fg" value={condition.value ?? ""} placeholder={condition.operator === "in" || condition.operator === "not_in" ? t("Pisahkan beberapa nilai dengan koma") : t("Masukkan nilai")} oninput={(event) => updateCondition(index, { value: event.currentTarget.value })} />
                 {/if}
               </label>
             {:else}
-              <div class="flex items-end pb-2 text-xs text-fg-faint">Operator ini tidak memerlukan nilai</div>
+              <div class="flex items-end pb-2 text-xs text-fg-faint">{t('Operator ini tidak memerlukan nilai')}</div>
             {/if}
           </div>
-          <p class="mt-2 text-[11px] text-fg-faint">Pilih parameter yang ingin diperiksa, lalu tentukan operator dan nilainya.</p>
+          <p class="mt-2 text-[11px] text-fg-faint">{t('Pilih parameter yang ingin diperiksa, lalu tentukan operator dan nilainya.')}</p>
         </div>
       {/each}
-      <button type="button" disabled={draft.conditions.length >= 20} class="inline-flex min-h-9 items-center gap-2 rounded-md border border-line px-3 text-sm text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg disabled:opacity-40" onclick={addCondition}><Plus size={15} /> Tambah kondisi</button>
+      <button type="button" disabled={draft.conditions.length >= 20} class="inline-flex min-h-9 items-center gap-2 rounded-md border border-line px-3 text-sm text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg disabled:opacity-40" onclick={addCondition}><Plus size={15} /> {t('Tambah kondisi')}</button>
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <label class="text-sm text-fg-subtle">Aksi jika cocok
-        <OptionDropdown label="Aksi jika cocok" class="mt-1.5 min-h-10 w-full" width="trigger" placement="auto" offsetX={-2} value={draft.action} options={actions} onchange={(value) => draft = { ...draft, action: value }} />
+      <label class="text-sm text-fg-subtle">{t('Aksi jika cocok')}
+        <OptionDropdown label={t('Aksi jika cocok')} class="mt-1.5 min-h-10 w-full" width="trigger" placement="auto" offsetX={-2} value={draft.action} options={actions} onchange={(value) => draft = { ...draft, action: value }} />
       </label>
-      <label class="text-sm text-fg-subtle">Aksi jika tidak cocok
-        <OptionDropdown label="Aksi jika tidak cocok" class="mt-1.5 min-h-10 w-full" width="trigger" placement="auto" offsetX={-2} value={draft.fallbackAction} options={actions} onchange={(value) => draft = { ...draft, fallbackAction: value }} />
+      <label class="text-sm text-fg-subtle">{t('Aksi jika tidak cocok')}
+        <OptionDropdown label={t('Aksi jika tidak cocok')} class="mt-1.5 min-h-10 w-full" width="trigger" placement="auto" offsetX={-2} value={draft.fallbackAction} options={actions} onchange={(value) => draft = { ...draft, fallbackAction: value }} />
       </label>
     </div>
-      {#if !canSave}<p class="px-4 pb-2 text-xs text-danger">Lengkapi parameter dan nilai pada setiap kondisi. Operator “tersedia” dan “tidak tersedia” tidak membutuhkan nilai.</p>{/if}
-      {#if saveError}<p class="px-4 pb-2 text-xs text-danger" role="alert">{saveError}</p>{/if}
+      {#if !canSave}<p class="px-4 pb-2 text-xs text-danger">{t('Lengkapi parameter dan nilai pada setiap kondisi. Operator “tersedia” dan “tidak tersedia” tidak membutuhkan nilai.')}</p>{/if}
+      {#if saveError}<p class="px-4 pb-2 text-xs text-danger" role="alert">{t(saveError)}</p>{/if}
     </div>
   {#snippet footer()}
-    <button type="button" class="min-h-9 rounded-md px-3 text-sm text-fg-subtle hover:bg-surface-hover" onclick={oncancel}>Batal</button>
-    <button type="button" disabled={!canSave || saving} aria-disabled={!canSave || saving} title={!canSave ? "Lengkapi kondisi terlebih dahulu" : saving ? "Menyimpan aturan…" : "Simpan aturan"} class="min-h-9 rounded-md bg-accent px-4 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" onclick={(event) => { event.preventDefault(); event.stopPropagation(); void save(); }}>{saving ? "Menyimpan…" : "Simpan aturan"}</button>
+    <button type="button" class="min-h-9 rounded-md px-3 text-sm text-fg-subtle hover:bg-surface-hover" onclick={oncancel}>{t('Batal')}</button>
+    <button type="button" disabled={!canSave || saving} aria-disabled={!canSave || saving} title={!canSave ? t("Lengkapi kondisi terlebih dahulu") : saving ? t("Menyimpan aturan…") : t("Simpan aturan")} class="min-h-9 rounded-md bg-accent px-4 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" onclick={(event) => { event.preventDefault(); event.stopPropagation(); void save(); }}>{saving ? t("Menyimpan…") : t("Simpan aturan")}</button>
   {/snippet}
 </Modal>

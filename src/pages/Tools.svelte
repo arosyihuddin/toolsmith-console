@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount } from "svelte";
   import { ChevronDown, Folder, Wrench } from "@lucide/svelte";
   import { ConfirmDialog, EmptyState, Modal, OptionDropdown, Panel, SearchInput, ListSkeleton } from '$lib/components/ui';
@@ -238,8 +239,8 @@
 </script>
 
 <Panel
-  title="Tool permissions"
-  description="Atur izin eksekusi dan exposure tool."
+  title={t('Tool permissions')}
+  description={t('Atur izin eksekusi dan exposure tool.')}
 >
   {#if tools.loading}
     <ToolListSkeleton />
@@ -250,10 +251,10 @@
       <SearchInput
         class="flex-1"
         bind:value={search}
-        placeholder="Cari nama atau deskripsi tool…"
-        label="Search tools"
+        placeholder={t('Cari nama atau deskripsi tool…')}
+        label={t('Search tools')}
       /><OptionDropdown
-        label="Filter risiko"
+        label={t('Filter risiko')}
         class="w-full rounded-lg border-line/70 bg-surface-raised sm:w-40"
         width="w-48"
         value={risk}
@@ -306,7 +307,7 @@
                   <span class="min-w-0 flex-1">
                     <span class="flex flex-wrap items-center gap-2">
                       <span class="text-sm font-medium text-fg"
-                        >{category.label}</span
+                        >{t(category.label)}</span
                       >
                       <span
                         class="inline-flex min-w-6 items-center justify-center rounded-full bg-surface-active/70 px-2 py-0.5 text-xs tabular-nums text-fg-muted"
@@ -314,12 +315,12 @@
                       >
                     </span>
                     <span class="mt-0.5 block truncate text-xs text-fg-subtle"
-                      >{category.description}</span
+                      >{t(category.description)}</span
                     >
                   </span>
                 </button>
                 <OptionDropdown
-                  label={"Izin semua tool " + category.label}
+                  label={t("Izin semua tool ") + category.label}
                   class="h-7 shrink-0 rounded-md border-line/70 bg-surface-raised text-xs"
                   width="w-64"
                   placement="auto"
@@ -334,8 +335,8 @@
                   type="button"
                   class="rounded-md p-1 text-fg-faint transition-colors hover:bg-surface-hover hover:text-fg"
                   aria-label={(expandedCategories.includes(category.id)
-                    ? "Ciutkan "
-                    : "Buka ") + category.label}
+                    ? t("Ciutkan ")
+                    : t("Buka ")) + category.label}
                   aria-expanded={expandedCategories.includes(category.id)}
                   onclick={() =>
                     (expandedCategories = expandedCategories.includes(
@@ -383,16 +384,16 @@
     {:else}
       <EmptyState
         icon={Wrench}
-        title="Tidak ada tool yang cocok"
-        description="Coba kata kunci atau filter risiko yang berbeda."
+        title={t('Tidak ada tool yang cocok')}
+        description={t('Coba kata kunci atau filter risiko yang berbeda.')}
       />
     {/if}
   {/if}
 </Panel>
 <Modal
   open={selectedTool !== null}
-  title={selectedTool?.name ?? "Detail tool"}
-  description="Informasi tool dan parameter"
+  title={selectedTool?.name ?? t("Detail tool")}
+  description={t('Informasi tool dan parameter')}
   onclose={() => (selectedName = null)}
   width="max-w-3xl"
 >
@@ -413,9 +414,9 @@
       />
       <section class="rounded-lg border border-line">
         <div class="border-b border-line px-4 py-3">
-          <h3 class="text-sm font-medium text-fg">Parameter yang tersedia</h3>
+          <h3 class="text-sm font-medium text-fg">{t('Parameter yang tersedia')}</h3>
           <p class="mt-1 text-xs leading-5 text-fg-subtle">
-            Penjelasan parameter yang digunakan saat tool dijalankan.
+            {t('Penjelasan parameter yang digunakan saat tool dijalankan.')}
           </p>
         </div>
         {#if selectedTool.inputFields?.length}
@@ -437,22 +438,22 @@
                   </p>
                   <p class="mt-0.5 text-xs text-fg-faint">
                     {field.type === "boolean"
-                      ? "Ya atau tidak"
+                      ? t("Ya atau tidak")
                       : field.type === "integer"
-                        ? "Bilangan bulat"
+                        ? t("Bilangan bulat")
                         : field.type === "number"
-                          ? "Angka"
+                          ? t("Angka")
                           : field.type === "array"
-                            ? "Daftar nilai"
+                            ? t("Daftar nilai")
                             : field.type === "object"
-                              ? "Sekumpulan properti"
+                              ? t("Sekumpulan properti")
                               : field.type === "enum"
-                                ? "Pilihan yang tersedia"
+                                ? t("Pilihan yang tersedia")
                                 : field.type === "string"
-                                  ? "Teks"
-                                  : "Nilai"}{field.required
-                      ? " · Harus diisi"
-                      : " · Opsional"}
+                                  ? t("Teks")
+                                  : t("Nilai")}{field.required
+                      ? t(" · Harus diisi")
+                      : t(" · Opsional")}
                   </p>
                 </div>
                 <div class="min-w-0 flex-1">
@@ -466,7 +467,7 @@
                   />{#if field.enum?.length}<p
                       class="mt-1 text-xs text-fg-faint"
                     >
-                      Pilihan: {field.enum.join(", ")}
+                      {t('Pilihan: {v0}', { v0: field.enum.join(", ") })}
                     </p>{/if}
                 </div>
               </div>
@@ -474,19 +475,16 @@
           </div>
         {:else}
           <p class="px-4 py-4 text-sm text-fg-subtle">
-            Tool ini tidak menyediakan metadata parameter.
+            {t('Tool ini tidak menyediakan metadata parameter.')}
           </p>
         {/if}
       </section>
       {#if selectedTool.name === "sudo_exec"}
         <section class="space-y-4 rounded-lg border border-line p-4">
           <div>
-            <h3 class="text-sm font-medium text-fg">Whitelist sudo</h3>
+            <h3 class="text-sm font-medium text-fg">{t('Whitelist sudo')}</h3>
             <p class="mt-1 text-sm leading-5 text-fg-subtle">
-              Whitelist root berlaku hanya untuk instance Toolsmith yang sedang
-              dipilih. Executable dan seluruh argumen harus cocok persis; shell,
-              wildcard, dan command chaining ditolak. Whitelist ini tetap wajib
-              dipenuhi meskipun permission tool diatur ke Selalu Izinkan.
+              {t('Whitelist root berlaku hanya untuk instance Toolsmith yang sedang dipilih. Executable dan seluruh argumen harus cocok persis; shell, wildcard, dan command chaining ditolak. Whitelist ini tetap wajib dipenuhi meskipun permission tool diatur ke Selalu Izinkan.')}
             </p>
           </div>
           {#if rootLoading}<ListSkeleton
@@ -494,31 +492,27 @@
               rows={2}
               leading={false}
               actions={1}
-              label="Memuat konfigurasi instance"
+              label={t('Memuat konfigurasi instance')}
             />{/if}
           {#if rootConfig && !rootConfig.encryptionConfigured}<p
               class="text-sm text-warning"
               role="status"
             >
-              Atur <code>security.encryption_key</code> di config instance Toolsmith
-              (minimal 32 karakter), lalu restart instance agar password dapat disimpan
-              terenkripsi.
+              {t('Atur')} <code>security.encryption_key</code> {t('di config instance Toolsmith (minimal 32 karakter), lalu restart instance agar password dapat disimpan terenkripsi.')}
             </p>{/if}
           {#if rootConfig?.passwordConfigured}<p class="text-sm text-fg-subtle">
-              Password sudo sudah tersimpan terenkripsi. Nilainya tidak
-              ditampilkan kembali.
+              {t('Password sudo sudah tersimpan terenkripsi. Nilainya tidak ditampilkan kembali.')}
             </p>{:else}<p class="text-sm text-fg-subtle">
-              Password sudo belum dikonfigurasi.
+              {t('Password sudo belum dikonfigurasi.')}
             </p>{/if}
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="text-sm font-medium text-fg">
-                  Daftar perintah yang diizinkan
+                  {t('Daftar perintah yang diizinkan')}
                 </h4>
                 <p class="mt-1 text-xs text-fg-subtle">
-                  Setiap entri membatasi satu perintah dengan argumen yang cocok
-                  persis.
+                  {t('Setiap entri membatasi satu perintah dengan argumen yang cocok persis.')}
                 </p>
               </div>
               <button
@@ -528,7 +522,7 @@
                   (rootRules = [
                     ...rootRules,
                     { command: "", argsText: "", enabled: true },
-                  ])}>+ Tambah perintah</button
+                  ])}>{t('+ Tambah perintah')}</button
               >
             </div>
             {#each rootRules as rule, index (index)}
@@ -541,16 +535,16 @@
                       class="flex size-7 items-center justify-center rounded-md bg-surface-muted text-xs font-semibold text-fg-subtle"
                       >{index + 1}</span
                     ><span class="text-sm font-medium text-fg"
-                      >Perintah whitelist</span
+                      >{t('Perintah whitelist')}</span
                     ><span
                       class={`rounded-full px-2 py-0.5 text-xs ${rule.enabled ? "bg-success/10 text-success" : "bg-surface-muted text-fg-subtle"}`}
-                      >{rule.enabled ? "Diaktifkan" : "Dinonaktifkan"}</span
+                      >{rule.enabled ? t("Diaktifkan") : t("Dinonaktifkan")}</span
                     >
                   </div>
                   <div class="flex items-center gap-3">
                     <label
                       class="inline-flex cursor-pointer items-center gap-2 text-sm text-fg"
-                      ><span>Aktif</span><input
+                      ><span>{t('Aktif')}</span><input
                         type="checkbox"
                         bind:checked={rule.enabled}
                         class="peer sr-only"
@@ -563,37 +557,36 @@
                       class="rounded-md border border-line px-2.5 py-1.5 text-sm text-fg-subtle hover:border-danger/40 hover:text-danger"
                       onclick={() =>
                         (rootRules = rootRules.filter((_, i) => i !== index))}
-                      >Hapus</button
+                      >{t('Hapus')}</button
                     >
                   </div>
                 </div>
                 <div class="grid gap-4 md:grid-cols-2">
                   <label class="block min-w-0 space-y-1.5 text-sm text-fg"
-                    ><span class="font-medium">Nama command</span><input
+                    ><span class="font-medium">{t('Nama command')}</span><input
                       bind:value={rule.command}
-                      placeholder="systemctl"
+                      placeholder={t('systemctl')}
                       spellcheck="false"
                       class="w-full rounded-lg border border-line-field bg-field px-3 py-2.5 font-mono text-sm text-fg outline-none focus:border-accent/60"
                     /><span class="block text-xs leading-5 text-fg-subtle"
-                      >Nama perintah sistem, tanpa path. Backend akan mencari
-                      executable di direktori sistem tepercaya.</span
+                      >{t('Nama perintah sistem, tanpa path. Backend akan mencari executable di direktori sistem tepercaya.')}</span
                     ></label
                   >
                   <div class="min-w-0 space-y-1.5">
                     <label class="block space-y-1.5 text-sm text-fg"
-                      ><span class="font-medium">Argumen (satu per baris)</span
+                      ><span class="font-medium">{t('Argumen (satu per baris)')}</span
                       ><textarea
                         bind:value={rule.argsText}
                         rows="3"
-                        placeholder={"restart\nnginx"}
+                        placeholder={t("restart\nnginx")}
                         spellcheck="false"
                         class="w-full resize-y rounded-lg border border-line-field bg-field px-3 py-2.5 font-mono text-sm text-fg outline-none focus:border-accent/60"
                       ></textarea></label
                     >
                     <p class="text-xs leading-5 text-fg-subtle">
-                      Isi parameter setelah executable. Contoh di atas berarti <code
+                      {t('Isi parameter setelah executable. Contoh di atas berarti')} <code
                         >systemctl restart nginx</code
-                      >. Kosongkan jika perintah tidak membutuhkan argumen.
+                      >{t('. Kosongkan jika perintah tidak membutuhkan argumen.')}
                     </p>
                   </div>
                 </div>
@@ -603,7 +596,7 @@
                   <p
                     class="mb-1 text-[11px] font-medium uppercase tracking-wide text-fg-subtle"
                   >
-                    Ringkasan perintah
+                    {t('Ringkasan perintah')}
                   </p>
                   <code class="break-all text-xs text-fg">{[
                     rule.command || "nama-command",
@@ -615,16 +608,15 @@
             {#if !rootRules.length}<p
                 class="rounded-lg border border-dashed border-line p-5 text-center text-sm text-fg-subtle"
               >
-                Whitelist masih kosong. Tambahkan perintah yang secara eksplisit
-                diizinkan untuk dijalankan sebagai root.
+                {t('Whitelist masih kosong. Tambahkan perintah yang secara eksplisit diizinkan untuk dijalankan sebagai root.')}
               </p>{/if}
           </div>
-          <p class="text-sm text-fg-subtle">Password sudo dikelola melalui <strong>Settings → Sudo</strong>. Whitelist perintah root tetap diatur di sini.</p>
+          <p class="text-sm text-fg-subtle">{t('Password sudo dikelola melalui')} <strong>{t('Settings → Sudo')}</strong>{t('. Whitelist perintah root tetap diatur di sini.')}</p>
           {#if rootError}<p class="text-sm text-danger" role="alert">
-              {rootError}
+              {t(rootError)}
             </p>{/if}
           {#if rootSaved}<p class="text-sm text-success" role="status">
-              Whitelist perintah root berhasil disimpan untuk instance ini.
+              {t('Whitelist perintah root berhasil disimpan untuk instance ini.')}
             </p>{/if}
           <div class="flex flex-wrap items-center gap-2">
             <button
@@ -632,13 +624,13 @@
               disabled={rootSaving || rootLoading}
               class="rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
               onclick={() => void saveRootConfig()}
-              >{rootSaving ? "Menyimpan…" : "Simpan whitelist"}</button
+              >{rootSaving ? t("Menyimpan…") : t("Simpan whitelist")}</button
             ><button
               type="button"
               disabled={rootLoading}
               class="rounded-md border border-line px-3.5 py-2 text-sm text-fg hover:bg-surface-hover disabled:opacity-50"
               onclick={() => void loadRootConfig()}
-              >{rootLoading ? "Memuat…" : "Muat ulang"}</button
+              >{rootLoading ? t("Memuat…") : t("Muat ulang")}</button
             >
           </div>
         </section>
@@ -659,11 +651,11 @@
 
 <ConfirmDialog
   open={bulkTarget !== null}
-  title={bulkTarget ? "Ubah izin " + bulkTarget.label + "?" : ""}
+  title={bulkTarget ? t("Ubah izin ") + bulkTarget.label + "?" : ""}
   description={bulkTarget
-    ? bulkTarget.names.length + " tool di kategori ini akan " + (bulkTarget.choice === "default" ? "kembali ke izin bawaannya" : "diubah menjadi " + bulkLabel(bulkTarget.choice)) + ". Pengaturan khusus tiap tool di kategori ini diganti."
+    ? bulkTarget.names.length + t(" tool di kategori ini akan ") + (bulkTarget.choice === "default" ? t("kembali ke izin bawaannya") : t("diubah menjadi ") + bulkLabel(bulkTarget.choice)) + t(". Pengaturan khusus tiap tool di kategori ini diganti.")
     : ""}
-  confirmLabel="Ubah semua"
+  confirmLabel={t('Ubah semua')}
   destructive={bulkTarget?.choice === "blocked"}
   onconfirm={() => void applyBulk()}
   oncancel={() => (bulkTarget = null)}

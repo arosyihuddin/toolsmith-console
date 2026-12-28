@@ -87,9 +87,26 @@ export interface ManagedProcess {
   status: ManagedProcessStatus; startedAt: string; endedAt?: string; exitCode?: number;
   memoryRssBytes?: number; cpuPercent?: number; cpuTimeSeconds?: number; processName?: string; stoppable: boolean;
 }
+export interface CgroupProcess {
+  pid: number; ppid: number; name: string; command: string; memoryRssBytes: number; startedAt?: string;
+  relation: 'self' | 'attached' | 'detached'; managed: boolean;
+}
+export interface MemoryGroup {
+  unit: string; kind: 'service' | 'scope'; description?: string;
+  totalBytes: number; anonBytes: number; fileBytes: number; kernelBytes: number; shmemBytes: number;
+  processes: CgroupProcess[];
+}
+export interface MemoryBreakdown {
+  supported: boolean; reason?: string; service?: MemoryGroup; scopes: MemoryGroup[];
+  totals?: { runtime: number; attached: number; detached: number; cache: number; other: number; all: number };
+}
 export const processesApi = {
   list: async () => (await request<{ processes: ManagedProcess[]; scope: string }>('/api/processes')).processes ?? [],
   stop: (id: string) => request<{ stopped: boolean }>('/api/processes/' + enc(id), { method: 'DELETE' }),
+  /** Memory systemd charges to the Toolsmith service, split into runtime, children, leftovers and cache. */
+  memory: () => request<MemoryBreakdown>('/api/processes/memory'),
+  /** Stop a detached leftover by pid, or a whole leftover command scope. */
+  stopLeftover: (target: { pid: number } | { scope: string }) => request<{ stopped: boolean; forced: boolean }>('/api/processes/leftovers/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(target) }),
 };
 
 export const dashboardApi = {
@@ -349,3 +366,4 @@ export const skillsApi = {
   forProject: async (projectId: string) => (await request<{ skills: ProjectSkill[] }>('/api/projects/' + enc(projectId) + '/skills')).skills,
   setForProject: async (projectId: string, name: string, enabled: boolean | null) => (await request<{ skill: ProjectSkill }>('/api/projects/' + enc(projectId) + '/skills/' + enc(name), jsonInit('PUT', { enabled }))).skill,
 };
+export * from './server';

@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Skeleton } from '$lib/components/ui';
 </script>
 
-<div class="space-y-3 p-4" aria-label="Loading approvals" aria-busy="true">
+<div class="space-y-3 p-4" aria-label={t('Loading approvals')} aria-busy="true">
   {#each Array(3) as _, index (index)}
     <div class="overflow-hidden rounded-lg border border-line">
       <div class="flex items-start justify-between gap-4 border-b border-line px-4 py-3">

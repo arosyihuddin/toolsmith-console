@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string">
+  import { t } from '$lib/i18n/index.svelte';
   import { tick } from "svelte";
   import { Check, ChevronDown } from "@lucide/svelte";
   import Menu from "./Menu.svelte";
@@ -62,17 +63,17 @@
           : ["border border-line-field bg-field text-sm text-fg hover:border-line-strong hover:bg-surface-hover", menuOpen && "border-line-strong bg-surface-hover"],
         className,
       ]}
-      aria-label={label}
+      aria-label={t(label)}
       aria-haspopup="menu"
       aria-expanded={menuOpen}
       {disabled}
       onclick={toggle}
     >
       {#if selected?.short}
-        <span class="min-w-0 truncate sm:hidden">{selected.short}</span>
-        <span class="hidden min-w-0 truncate sm:inline">{selectedLabel}</span>
+        <span class="min-w-0 truncate sm:hidden">{t(selected.short)}</span>
+        <span class="hidden min-w-0 truncate sm:inline">{t(selectedLabel)}</span>
       {:else}
-        <span class="min-w-0 truncate">{selectedLabel}</span>
+        <span class="min-w-0 truncate">{t(selectedLabel)}</span>
       {/if}
       <ChevronDown size={14} class={["shrink-0 text-fg-subtle transition-transform duration-150", menuOpen && "rotate-180"]} />
     </button>
@@ -90,8 +91,8 @@
           onclick={() => choose(option.value, close)}
         >
           <span class="min-w-0 flex-1">
-            <span class="block text-fg">{option.label}</span>
-            {#if option.description}<span class="mt-0.5 block text-xs leading-4 text-fg-subtle">{option.description}</span>{/if}
+            <span class="block text-fg">{t(option.label)}</span>
+            {#if option.description}<span class="mt-0.5 block text-xs leading-4 text-fg-subtle">{t(option.description)}</span>{/if}
           </span>
           <span class="flex size-4 shrink-0 items-center justify-center text-accent">{#if selected}<Check size={15} strokeWidth={2.25} />{/if}</span>
         </button>

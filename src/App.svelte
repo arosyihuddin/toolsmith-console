@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { resolveRoute } from '$lib/routes';
+  import { resolveRoute, routeInMode } from '$lib/routes';
+  import { consoleMode } from '$lib/stores/mode.svelte';
   import AppShell from '$lib/components/layout/AppShell.svelte';
   import InstancePicker from '$lib/components/layout/InstancePicker.svelte';
   import Sidebar from '$lib/components/layout/Sidebar.svelte';
@@ -31,6 +33,10 @@
   import RemoteDesktop from './pages/RemoteDesktop.svelte';
   import Projects from './pages/Projects.svelte';
   import Skills from './pages/Skills.svelte';
+  import ServerServices from './pages/ServerServices.svelte';
+  import ServerLogs from './pages/ServerLogs.svelte';
+  import ServerResources from './pages/ServerResources.svelte';
+  import ServerPorts from './pages/ServerPorts.svelte';
   import GlobalApprovalNotifications from './features/approvals/GlobalApprovalNotifications.svelte';
   import ToastViewport from '$lib/components/ui/ToastViewport.svelte';
   import WorkspaceOverlays from './features/workspace/WorkspaceOverlays.svelte';
@@ -108,7 +114,7 @@
     const onShowInstancePicker = () => { showInstancePicker = true; };
     const onInstanceChange = () => {
       if (loadingInstanceData) return;
-      if (router.current === 'overview') void dashboard.refresh();
+      if (router.current === 'overview' || router.current === 'server-resources') void dashboard.refresh();
       if (router.inWorkspace) void prefs.reload();
       void profile.load();
     };
@@ -124,6 +130,7 @@
         if (authenticated) {
           loadingInstanceData = true;
           await instanceRegistry.load();
+          void consoleMode.migrateLegacy();
           loadingInstanceData = false;
           if (!instanceRegistry.active) showInstancePicker = true;
           await profile.load();
@@ -142,10 +149,18 @@
     };
   });
 
-  // Overview consumes live dashboard events; other pages avoid a background SSE stream.
+  // Each mode has its own pages: a route from the other mode (an old link, a
+  // bookmark, switching instance) goes to the home page of the current mode.
+  $effect(() => {
+    if (!authenticated || !instanceRegistry.active || screen !== 'app') return;
+    const mode = consoleMode.current;
+    if (!routeInMode(router.current, mode)) router.navigate(mode === 'server' ? 'server-services' : 'overview');
+  });
+
+  // Overview and Server Resources consume live dashboard events; other pages avoid a background SSE stream.
   $effect(() => {
     const activeInstance = instanceRegistry.active;
-    if (!authenticated || !activeInstance || router.current !== 'overview') return;
+    if (!authenticated || !activeInstance || (router.current !== 'overview' && router.current !== 'server-resources')) return;
     const stop = dashboard.connect();
     stopDashboardEvents = stop;
     void dashboard.refresh();
@@ -183,6 +198,7 @@
     if (screen !== 'app') setPath(nextPath(), true);
     loadingInstanceData = true;
     await instanceRegistry.load();
+    void consoleMode.migrateLegacy();
     loadingInstanceData = false;
     if (!instanceRegistry.active) showInstancePicker = true;
     await profile.load();
@@ -190,7 +206,7 @@
 </script>
 
 {#if !appReady}
-  <div class="flex h-full min-h-screen items-center justify-center bg-canvas p-6"><div class="w-full max-w-3xl space-y-4" aria-label="Loading application" aria-busy="true"><div class="h-8 w-48 animate-pulse rounded bg-surface-active/70"></div><div class="grid grid-cols-1 gap-3 sm:grid-cols-3"><div class="h-24 animate-pulse rounded-xl bg-surface-active/70"></div><div class="h-24 animate-pulse rounded-xl bg-surface-active/70"></div><div class="h-24 animate-pulse rounded-xl bg-surface-active/70"></div></div><div class="h-56 animate-pulse rounded-xl bg-surface-active/70"></div></div></div>
+  <div class="flex h-full min-h-screen items-center justify-center bg-canvas p-6"><div class="w-full max-w-3xl space-y-4" aria-label={t('Loading application')} aria-busy="true"><div class="h-8 w-48 animate-pulse rounded bg-surface-active/70"></div><div class="grid grid-cols-1 gap-3 sm:grid-cols-3"><div class="h-24 animate-pulse rounded-xl bg-surface-active/70"></div><div class="h-24 animate-pulse rounded-xl bg-surface-active/70"></div><div class="h-24 animate-pulse rounded-xl bg-surface-active/70"></div></div><div class="h-56 animate-pulse rounded-xl bg-surface-active/70"></div></div></div>
 {:else if screen === 'landing'}
   <Landing signedIn={authenticated} onlogin={() => setPath(authenticated ? '/overview' : '/login')} />
 {:else if !authenticated || screen === 'login'}
@@ -207,8 +223,8 @@
 {/snippet}
 
 <AppShell
-    fill={router.current === 'terminal' || router.current === 'workspace-files' || router.current === 'workspace-editor' || router.current === 'skills' || router.current === 'projects'}
-    compactFill={router.current === 'terminal' || router.current === 'skills' || router.current === 'projects'}
+    fill={router.current === 'terminal' || router.current === 'workspace-files' || router.current === 'workspace-editor' || router.current === 'skills' || router.current === 'projects' || router.current === 'server-logs'}
+    compactFill={router.current === 'terminal' || router.current === 'skills' || router.current === 'projects' || router.current === 'server-logs'}
     {sidebar}
     {header}
   >
@@ -236,6 +252,14 @@
     <Tunnels />
   {:else if router.current === 'processes'}
     <Processes />
+  {:else if router.current === 'server-services'}
+    <ServerServices />
+  {:else if router.current === 'server-logs'}
+    <ServerLogs />
+  {:else if router.current === 'server-resources'}
+    <ServerResources />
+  {:else if router.current === 'server-ports'}
+    <ServerPorts />
   {:else if router.current === 'workspace-files'}
     <FilesView />
   {:else if router.current === 'workspace-favorites'}

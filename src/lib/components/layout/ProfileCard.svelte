@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { ArrowLeftRight, LogOut, Server, Settings } from '@lucide/svelte';
   import { Avatar, Menu, MenuItem, MenuSeparator } from '$lib/components/ui';
   import { profile } from '$lib/stores/profile.svelte';
@@ -15,7 +16,18 @@
   let { collapsed = false, placement = 'top', compact = false }: Props = $props();
 
   let settingsOpen = $state(false);
-  let settingsSection = $state<'profile' | 'general' | 'editor' | 'instances' | 'sudo'>('profile');
+  type SettingsSection = 'profile' | 'general' | 'editor' | 'instances' | 'sudo' | 'server' | 'about';
+  let settingsSection = $state<SettingsSection>('profile');
+
+  // Other screens open Settings at a section with `openSettings('server')`.
+  $effect(() => {
+    const onOpen = (event: Event) => {
+      settingsSection = ((event as CustomEvent<SettingsSection>).detail) ?? 'profile';
+      settingsOpen = true;
+    };
+    window.addEventListener('toolsmith-console:open-settings', onOpen);
+    return () => window.removeEventListener('toolsmith-console:open-settings', onOpen);
+  });
 
   const name = $derived(profile.data?.displayName ?? 'User');
   const username = $derived(authUser.username ?? 'User');
@@ -46,7 +58,7 @@
       {#if !compact}
         <span class={['min-w-0', collapsed && 'md:hidden']}>
           <span class="block truncate text-sm font-medium text-fg-muted">{name}</span>
-          <span class="block truncate text-xs text-fg-faint">{instanceName} · {status}</span>
+          <span class="block truncate text-xs text-fg-faint">{instanceName} · {t(status)}</span>
         </span>
       {/if}
     </button>
@@ -60,15 +72,15 @@
           <div class="truncate text-xs text-fg-subtle">@{username}</div>
         </div>
       </div>
-      <button type="button" class="mt-3 flex w-full items-center gap-2.5 rounded-lg border border-line px-2.5 py-2 text-left text-sm text-fg-muted transition-colors hover:border-line-strong hover:bg-surface-hover hover:text-fg" title="Switch instance" onclick={() => { close(); window.dispatchEvent(new CustomEvent('toolsmith-console:show-instance-picker')); }}>
+      <button type="button" class="mt-3 flex w-full items-center gap-2.5 rounded-lg border border-line px-2.5 py-2 text-left text-sm text-fg-muted transition-colors hover:border-line-strong hover:bg-surface-hover hover:text-fg" title={t('Switch instance')} onclick={() => { close(); window.dispatchEvent(new CustomEvent('toolsmith-console:show-instance-picker')); }}>
         <Server size={14} class={['shrink-0', isChecking ? 'text-fg-faint' : instanceStatus === 'online' ? 'text-success' : instanceStatus === 'offline' ? 'text-danger' : instanceStatus === 'degraded' ? 'text-warning' : 'text-fg-faint']} />
         <span class="min-w-0 flex-1 truncate">{instanceName}</span>
         <ArrowLeftRight size={14} class="shrink-0 text-fg-subtle" />
       </button>
     </div>
-    <MenuItem onclick={() => { close(); settingsOpen = true; }}><Settings size={15} /> Settings</MenuItem>
+    <MenuItem onclick={() => { close(); settingsSection = 'profile'; settingsOpen = true; }}><Settings size={15} /> {t('Settings')}</MenuItem>
     <MenuSeparator />
-    <MenuItem tone="danger" onclick={() => { close(); window.dispatchEvent(new CustomEvent('toolsmith-console:logout')); }}><LogOut size={15} /> Logout</MenuItem>
+    <MenuItem tone="danger" onclick={() => { close(); window.dispatchEvent(new CustomEvent('toolsmith-console:logout')); }}><LogOut size={15} /> {t('Logout')}</MenuItem>
   {/snippet}
 </Menu>
 

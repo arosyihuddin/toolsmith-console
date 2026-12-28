@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Button, Modal } from "$lib/components/ui";
   import { labels, type Conflict, type Revision, type Value } from "$lib/api/brain";
   import { errorMessage } from "$lib/api";
@@ -47,7 +48,7 @@
 {#each items as item (item.item)}
   <div class="flex items-center gap-2 border-b border-line py-3">
     <div class="min-w-0 flex-1">
-      <strong>{labels[item.tips[0].kind]}</strong> · {item.tips.length} versi
+      <strong>{labels[item.tips[0].kind]}</strong> {t('· {v0} versi', { v0: item.tips.length })}
       <div class="truncate text-fg-muted">{show(item.tips[0].value)}</div>
     </div>
     <Button
@@ -58,14 +59,14 @@
         error = "";
       }}
     >
-      Bandingkan
+      {t('Bandingkan')}
     </Button>
   </div>
 {/each}
 {#if selected}
   <Modal
     open
-    title={"Konflik · " + labels[selected.tips[0].kind]}
+    title={t("Konflik · ") + labels[selected.tips[0].kind]}
     width="max-w-3xl"
     onclose={() => {
       if (!saving) selected = undefined;
@@ -73,13 +74,13 @@
   >
     <div class="space-y-4 p-4 text-sm text-fg [overflow-wrap:anywhere]">
       <div>
-        <strong>Versi dasar</strong>
+        <strong>{t('Versi dasar')}</strong>
         <p class="mt-1 max-h-32 overflow-auto whitespace-pre-wrap text-fg-muted">
-          {selected.base ? show(selected.base.value) : "Belum ada versi bersama"}
+          {selected.base ? show(selected.base.value) : t("Belum ada versi bersama")}
         </p>
       </div>
       <fieldset>
-        <legend class="mb-2 font-medium">Pilih versi untuk dipakai atau disunting</legend>
+        <legend class="mb-2 font-medium">{t('Pilih versi untuk dipakai atau disunting')}</legend>
         <div class="grid gap-2 sm:grid-cols-2">
           {#each selected.tips as tip}
             <label
@@ -97,7 +98,7 @@
                 />{tip.author}
               </span>
               <span class="block text-xs text-fg-subtle">
-                {tip.origin.slice(0, 8)} · {new Date(tip.at).toLocaleString("id-ID")}
+                {tip.origin.slice(0, 8)} · {new Date(tip.at).toLocaleString(t("id-ID"))}
               </span>
               <span class="mt-2 block max-h-48 overflow-auto whitespace-pre-wrap">{show(tip.value)}</span>
             </label>
@@ -105,25 +106,25 @@
         </div>
       </fieldset>
       {#if choice}
-        {#if !draft}<p class="text-danger">Item akan dihapus di semua replika.</p>
+        {#if !draft}<p class="text-danger">{t('Item akan dihapus di semua replika.')}</p>
         {:else if draft.kind === "todo"}
-          <label>Judul<input class={field} bind:value={draft.title} maxlength="500" /></label>
+          <label>{t('Judul')}<input class={field} bind:value={draft.title} maxlength="500" /></label>
           <label>
-            Status<select class={field} bind:value={draft.status}>
-              <option value="pending">Terbuka</option><option value="in_progress">Dikerjakan</option><option
+            {t('Status')}<select class={field} bind:value={draft.status}>
+              <option value="pending">{t('Terbuka')}</option><option value="in_progress">{t('Dikerjakan')}</option><option
                 value="completed"
               >
-                Selesai
+                {t('Selesai')}
               </option>
             </select>
           </label>
-          <label>Urutan<input type="number" class={field} bind:value={draft.position} /></label>
+          <label>{t('Urutan')}<input type="number" class={field} bind:value={draft.position} /></label>
         {:else if draft.kind === "handoff"}
-          <label>Ringkasan<textarea class={field} bind:value={draft.summary} maxlength="8000"></textarea></label>
+          <label>{t('Ringkasan')}<textarea class={field} bind:value={draft.summary} maxlength="8000"></textarea></label>
           {#each ["done", "next", "files"] as key, i}
             {@const fieldName = key as "done" | "next" | "files"}
             <label>
-              {["Selesai", "Lanjut", "File"][i]} · satu per baris<textarea
+              {t('{v0} · satu per baris', { v0: [t("Selesai"), t("Lanjut"), t("File")][i] })}<textarea
                 class={field}
                 value={draft[fieldName].join("\n")}
                 onchange={(e) => {
@@ -131,10 +132,10 @@
                 }}></textarea>
             </label>
           {/each}
-          <label><input type="checkbox" bind:checked={draft.pinned} /> Sematkan</label>
+          <label><input type="checkbox" bind:checked={draft.pinned} /> {t('Sematkan')}</label>
         {:else}
           <label>
-            Hasil akhir<textarea
+            {t('Hasil akhir')}<textarea
               class={field}
               rows="5"
               bind:value={draft.text}
@@ -142,12 +143,12 @@
           </label>
         {/if}
       {/if}
-      {#if error}<p role="alert" class="text-danger">{error}</p>{/if}
+      {#if error}<p role="alert" class="text-danger">{t(error)}</p>{/if}
     </div>
     {#snippet footer()}
-      <Button size="sm" disabled={saving} onclick={() => (selected = undefined)}>Batal</Button>
+      <Button size="sm" disabled={saving} onclick={() => (selected = undefined)}>{t('Batal')}</Button>
       <Button size="sm" variant={choice && !draft ? "danger" : "primary"} disabled={!choice || saving} onclick={save}>
-        {choice && !draft ? "Hapus item" : "Simpan resolusi"}
+        {choice && !draft ? t("Hapus item") : t("Simpan resolusi")}
       </Button>
     {/snippet}
   </Modal>

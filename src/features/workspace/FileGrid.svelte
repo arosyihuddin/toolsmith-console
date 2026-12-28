@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { EmptyState } from '$lib/components/ui';
   import type { WorkspaceItem } from '$lib/types';
   import { rowShortcut, type FileActions, type RowInteractions } from './actions';
@@ -29,7 +30,7 @@
       <div class={card}>
         <div class="flex items-center gap-3 p-3">
           <span class={tile}><FileIcon item={{ name: '', type: rows.creating }} size={17} /></span>
-          {#key rows.attempt}<InlineNameInput value={rows.draft} label={rows.creating === 'file' ? 'New file name' : 'New folder name'} oncommit={rows.oncreate} oncancel={rows.oncancel} />{/key}
+          {#key rows.attempt}<InlineNameInput value={rows.draft} label={rows.creating === 'file' ? t('New file name') : t('New folder name')} oncommit={rows.oncreate} oncancel={rows.oncancel} />{/key}
         </div>
         {#if rows.error}<p class="px-3 pb-2 text-sm text-danger" role="alert">{rows.error}</p>{/if}
       </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { cubicOut } from 'svelte/easing';
   import { Search, FilePlus2, FolderOpen, Save, Files, Maximize2, RefreshCw, File, Keyboard, ArrowLeft, Terminal as TerminalIcon } from '@lucide/svelte';
   import { Modal, Input, Skeleton } from '$lib/components/ui';
@@ -167,58 +168,58 @@
   });
 </script>
 
-<Modal {open} title="Command Center" width="max-w-xl" height="h-[min(70vh,560px)]" onclose={onclose} autofocus>
+<Modal {open} title={t('Command Center')} width="max-w-xl" height="h-[min(70vh,560px)]" onclose={onclose} autofocus>
   <div class="flex h-full min-h-0 flex-col gap-3 p-4">
     <div class="relative min-h-0 flex-1 overflow-hidden">
       {#if view === 'shortcuts'}
         <div in:slideX={{ x: 36, duration: 220 }} out:slideX={{ x: 36, duration: 180 }} class="absolute inset-0 flex min-h-0 flex-col gap-2 bg-surface-raised">
           <div class="flex shrink-0 items-center gap-2">
-            <button type="button" aria-label="Back to commands" onclick={() => { view = 'commands'; query = ''; }} class="flex size-8 shrink-0 items-center justify-center rounded-md border border-line text-fg-subtle transition hover:bg-surface-hover hover:text-fg"><ArrowLeft size={15} /></button>
-            <div class="min-w-0 flex-1"><p class="text-sm font-medium text-fg">Keyboard Shortcuts</p><p class="text-xs text-fg-subtle">Search common VS Code shortcuts</p></div>
-            <span class="rounded border border-line px-1.5 py-1 text-[10px] text-fg-faint">{filteredShortcuts.length} shortcuts</span>
+            <button type="button" aria-label={t('Back to commands')} onclick={() => { view = 'commands'; query = ''; }} class="flex size-8 shrink-0 items-center justify-center rounded-md border border-line text-fg-subtle transition hover:bg-surface-hover hover:text-fg"><ArrowLeft size={15} /></button>
+            <div class="min-w-0 flex-1"><p class="text-sm font-medium text-fg">{t('Keyboard Shortcuts')}</p><p class="text-xs text-fg-subtle">{t('Search common VS Code shortcuts')}</p></div>
+            <span class="rounded border border-line px-1.5 py-1 text-[10px] text-fg-faint">{t('{v0} shortcuts', { v0: filteredShortcuts.length })}</span>
           </div>
-          <div class="relative shrink-0"><Search size={16} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" /><Input bind:value={query} placeholder="Search shortcut, command, or key…" onkeydown={keydown} class="pl-9" autofocus /></div>
+          <div class="relative shrink-0"><Search size={16} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" /><Input bind:value={query} placeholder={t('Search shortcut, command, or key…')} onkeydown={keydown} class="pl-9" autofocus /></div>
           <div bind:this={shortcutsContainer} class="min-h-0 flex-1 overflow-y-auto py-1">
             {#if filteredShortcuts.length}
               {#each filteredShortcuts as item, index (item[1])}
                 <div data-shortcut-index={index} aria-current={selectedShortcutIndex === index ? 'true' : undefined} class={['command-result flex items-center gap-3 rounded-md px-3 py-2 text-left transition-colors', selectedShortcutIndex === index ? 'is-selected' : '']}><div class="min-w-0 flex-1"><p class="text-sm text-fg">{item[1]}</p><p class="truncate text-xs text-fg-subtle">{item[3]}</p><p class="mt-0.5 text-[10px] uppercase tracking-wide text-fg-faint">{item[0]}</p></div><kbd class="shrink-0 rounded-md border border-line bg-surface px-2 py-1 font-mono text-[11px] text-fg-muted">{item[2]}</kbd></div>
               {/each}
-            {:else}<div class="px-3 py-8 text-center text-sm text-fg-subtle">No matching shortcuts</div>{/if}
+            {:else}<div class="px-3 py-8 text-center text-sm text-fg-subtle">{t('No matching shortcuts')}</div>{/if}
           </div>
         </div>
       {:else}
         <div in:slideX={{ x: -36, duration: 220 }} out:slideX={{ x: -36, duration: 220 }} class="absolute inset-0 flex min-h-0 flex-col gap-2 bg-surface-raised">
-          <div class="relative shrink-0"><Search size={16} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" /><Input bind:value={query} placeholder="Search files by name or run a command…" onkeydown={keydown} class="pl-9" autofocus /></div>
+          <div class="relative shrink-0"><Search size={16} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" /><Input bind:value={query} placeholder={t('Search files by name or run a command…')} onkeydown={keydown} class="pl-9" autofocus /></div>
           <div bind:this={resultsContainer} class="min-h-0 flex-1 overflow-y-auto py-1">
             {#if results.length}
               {#each results as item, index (item.kind + ':' + item.id)}
                 {@const Icon = item.icon}
                 <button type="button" data-result-index={index} onclick={() => chooseResult(index)} class={['command-result flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent', selectedIndex === index ? 'is-selected' : '']}>
                   <span class="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-fg-subtle"><Icon size={16} /></span>
-                  <span class="min-w-0 flex-1"><span class="block truncate text-sm text-fg">{item.label}</span><span class="block truncate text-xs text-fg-subtle">{item.detail}</span></span>
+                  <span class="min-w-0 flex-1"><span class="block truncate text-sm text-fg">{t(item.label)}</span><span class="block truncate text-xs text-fg-subtle">{item.detail}</span></span>
                   {#if selectedIndex === index}<span class="text-[10px] text-fg-faint">↵</span>{/if}
                 </button>
               {/each}
             {:else if loadingFiles && query.trim()}
-              <div class="space-y-3 px-3 py-6" aria-label="Searching workspace" aria-busy="true"><div class="flex items-center gap-3"><Skeleton class="size-8 shrink-0" /><div class="flex-1 space-y-2"><Skeleton class="h-3 w-2/3" /><Skeleton class="h-2.5 w-1/3" /></div></div><div class="flex items-center gap-3"><Skeleton class="size-8 shrink-0" /><div class="flex-1 space-y-2"><Skeleton class="h-3 w-1/2" /><Skeleton class="h-2.5 w-1/4" /></div></div><div class="flex items-center gap-3"><Skeleton class="size-8 shrink-0" /><div class="flex-1 space-y-2"><Skeleton class="h-3 w-3/4" /><Skeleton class="h-2.5 w-2/5" /></div></div></div>
+              <div class="space-y-3 px-3 py-6" aria-label={t('Searching workspace')} aria-busy="true"><div class="flex items-center gap-3"><Skeleton class="size-8 shrink-0" /><div class="flex-1 space-y-2"><Skeleton class="h-3 w-2/3" /><Skeleton class="h-2.5 w-1/3" /></div></div><div class="flex items-center gap-3"><Skeleton class="size-8 shrink-0" /><div class="flex-1 space-y-2"><Skeleton class="h-3 w-1/2" /><Skeleton class="h-2.5 w-1/4" /></div></div><div class="flex items-center gap-3"><Skeleton class="size-8 shrink-0" /><div class="flex-1 space-y-2"><Skeleton class="h-3 w-3/4" /><Skeleton class="h-2.5 w-2/5" /></div></div></div>
             {:else if query.trim()}
-              <div class="px-3 py-8 text-center text-sm text-fg-subtle">No matching files or commands</div>
+              <div class="px-3 py-8 text-center text-sm text-fg-subtle">{t('No matching files or commands')}</div>
             {:else}
-              <div class="px-3 py-4 text-xs text-fg-subtle">Type to search files across the workspace or find a command.</div>
+              <div class="px-3 py-4 text-xs text-fg-subtle">{t('Type to search files across the workspace or find a command.')}</div>
               {#each filteredCommands as item (item.id)}
                 {@const Icon = item.icon}
                 <button type="button" onclick={() => { if (item.id === 'shortcuts') { view = 'shortcuts'; query = ''; } else onaction(item.id); }} class="command-result flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors">
                   <span class="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-fg-subtle"><Icon size={16} /></span>
-                  <span class="min-w-0 flex-1"><span class="block text-sm text-fg">{item.label}</span><span class="block truncate text-xs text-fg-subtle">{item.detail}</span></span>
+                  <span class="min-w-0 flex-1"><span class="block text-sm text-fg">{t(item.label)}</span><span class="block truncate text-xs text-fg-subtle">{item.detail}</span></span>
                 </button>
               {/each}
             {/if}
-            {#if loadError}<p class="px-3 py-2 text-xs text-danger">{loadError}</p>{/if}
+            {#if loadError}<p class="px-3 py-2 text-xs text-danger">{t(loadError)}</p>{/if}
           </div>
         </div>
       {/if}
     </div>
-    <div class="flex shrink-0 items-center gap-3 border-t border-line pt-3 text-[11px] text-fg-faint"><span>↑↓ Navigate</span><span>↵ Open / Run</span><span>Esc {view === 'shortcuts' ? 'Back' : 'Close'}</span>{#if loadingFiles}<span class="ml-auto">Indexing files…</span>{/if}</div>
+    <div class="flex shrink-0 items-center gap-3 border-t border-line pt-3 text-[11px] text-fg-faint"><span>{t('↑↓ Navigate')}</span><span>{t('↵ Open / Run')}</span><span>{t('Esc {v0}', { v0: view === 'shortcuts' ? t('Back') : t('Close') })}</span>{#if loadingFiles}<span class="ml-auto">{t('Indexing files…')}</span>{/if}</div>
   </div>
 </Modal>
 

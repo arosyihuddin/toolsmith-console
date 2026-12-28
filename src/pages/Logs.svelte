@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
   import { ChevronLeft, ChevronRight, Plug, RefreshCw, ScrollText, type LucideIcon } from '@lucide/svelte';
   import { errorMessage, logsApi } from '$lib/api';
@@ -168,45 +169,45 @@
 </script>
 
 {#snippet tabs()}
-  <SegmentedControl label="Log view" options={viewOptions} value={view} onchange={setView} />
+  <SegmentedControl label={t('Log view')} options={viewOptions} value={view} onchange={setView} />
 {/snippet}
 
 {#if view === 'connections'}
   <ConnectionHistory {tabs} />
 {:else}
-<Panel title="Tool call logs" description="Every MCP tool call this server has handled, newest first.">
+<Panel title={t('Tool call logs')} description={t('Every MCP tool call this server has handled, newest first.')}>
   {#snippet actions()}
     {@render tabs()}
-    <IconButton label="Refresh" onclick={() => void load()}><RefreshCw size={15} class={loading ? 'animate-spin' : ''} /></IconButton>
+    <IconButton label={t('Refresh')} onclick={() => void load()}><RefreshCw size={15} class={loading ? 'animate-spin' : ''} /></IconButton>
   {/snippet}
   <div class="flex flex-col gap-2 border-b border-line p-3 sm:flex-row sm:items-center">
-    <SearchInput class="flex-1" bind:value={search} placeholder="Search by tool, session or request id…" label="Search tool calls" />
-    <OptionDropdown options={statusOptions} value={status} label="Filter by status" width="w-52" class="sm:w-48" onchange={(next) => { status = next; page = 1; }} />
+    <SearchInput class="flex-1" bind:value={search} placeholder={t('Search by tool, session or request id…')} label={t('Search tool calls')} />
+    <OptionDropdown options={statusOptions} value={status} label={t('Filter by status')} width="w-52" class="sm:w-48" onchange={(next) => { status = next; page = 1; }} />
   </div>
 
   {#if newCalls}
     <button type="button" class="flex w-full items-center justify-center gap-2 border-b border-line bg-accent/10 px-4 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent/15" onclick={() => { const same = page === 1 && status === 'all' && !query; search = ''; query = ''; status = 'all'; goTo(1); if (same) void load(); }}>
-      {newCalls} new {newCalls === 1 ? 'call' : 'calls'}, show latest
+      {t('{v0} new {v1}, show latest', { v0: newCalls, v1: newCalls === 1 ? 'call' : 'calls' })}
     </button>
   {/if}
 
   {#if error}
-    <p class="border-b border-line bg-danger/5 px-4 py-2.5 text-sm text-danger" role="alert">{error}</p>
+    <p class="border-b border-line bg-danger/5 px-4 py-2.5 text-sm text-danger" role="alert">{t(error)}</p>
   {/if}
 
   {#if loading && !logs.length}
-    <div class="divide-y divide-line" aria-busy="true" aria-label="Loading logs">
+    <div class="divide-y divide-line" aria-busy="true" aria-label={t('Loading logs')}>
       {#each Array(8) as _, index (index)}<div class="flex items-center gap-3 px-4 py-3"><Skeleton class="h-3 w-16" /><Skeleton class="h-3 w-40" /><Skeleton class="ml-auto h-5 w-16 rounded-md" /></div>{/each}
     </div>
   {:else if !logs.length}
-    <EmptyState icon={ScrollText} title={query || status !== 'all' ? 'No matching tool calls' : 'No tool calls yet'} description={query || status !== 'all' ? 'Try another search or status.' : 'Tool calls made through this MCP server appear here.'} />
+    <EmptyState icon={ScrollText} title={query || status !== 'all' ? t('No matching tool calls') : t('No tool calls yet')} description={query || status !== 'all' ? t('Try another search or status.') : t('Tool calls made through this MCP server appear here.')} />
   {:else}
     <div class={['transition-opacity', loading && 'opacity-60']}>
       {#each groups as group (group.key)}
-        <section aria-label={group.label}>
+        <section aria-label={t(group.label)}>
           <div class="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-surface-raised/95 px-4 py-2 backdrop-blur">
-            <span class="text-xs font-semibold text-fg">{group.label}</span>
-            <span class="ml-auto text-xs tabular-nums text-fg-faint">{group.logs.length} on this page</span>
+            <span class="text-xs font-semibold text-fg">{t(group.label)}</span>
+            <span class="ml-auto text-xs tabular-nums text-fg-faint">{t('{v0} on this page', { v0: group.logs.length })}</span>
           </div>
           <div class="divide-y divide-line">
             {#each group.logs as log (log.id)}
@@ -219,11 +220,11 @@
   {/if}
 
   <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-    <span class="text-sm tabular-nums text-fg-subtle">{#if total}{nf.format(from)}–{nf.format(to)} of {nf.format(total)}{:else}0 calls{/if}</span>
+    <span class="text-sm tabular-nums text-fg-subtle">{#if total}{t('{v0}–{v1} of {v2}', { v0: nf.format(from), v1: nf.format(to), v2: nf.format(total) })}{:else}{t('0 calls')}{/if}</span>
     <div class="flex items-center gap-2">
-      <OptionDropdown options={pageSizeOptions} value={String(pageSize)} label="Rows per page" width="w-40" placement="auto" variant="ghost" onchange={(next) => { pageSize = Number(next); page = 1; }} />
-      <nav class="flex items-center gap-0.5" aria-label="Pagination">
-        <IconButton size="sm" label="Previous page" disabled={page <= 1 || loading} onclick={() => goTo(page - 1)}><ChevronLeft size={15} /></IconButton>
+      <OptionDropdown options={pageSizeOptions} value={String(pageSize)} label={t('Rows per page')} width="w-40" placement="auto" variant="ghost" onchange={(next) => { pageSize = Number(next); page = 1; }} />
+      <nav class="flex items-center gap-0.5" aria-label={t('Pagination')}>
+        <IconButton size="sm" label={t('Previous page')} disabled={page <= 1 || loading} onclick={() => goTo(page - 1)}><ChevronLeft size={15} /></IconButton>
         {#each pageList as item, i (i + '-' + item)}
           {#if item === '…'}<span class="px-1 text-sm text-fg-faint">…</span>
           {:else}
@@ -232,7 +233,7 @@
               onclick={() => goTo(item)}>{item}</button>
           {/if}
         {/each}
-        <IconButton size="sm" label="Next page" disabled={page >= pages || loading} onclick={() => goTo(page + 1)}><ChevronRight size={15} /></IconButton>
+        <IconButton size="sm" label={t('Next page')} disabled={page >= pages || loading} onclick={() => goTo(page + 1)}><ChevronRight size={15} /></IconButton>
       </nav>
     </div>
   </footer>

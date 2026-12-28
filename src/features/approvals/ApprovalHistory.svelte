@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { ChevronDown, FileClock } from '@lucide/svelte';
   import { CodeBlock, EmptyState } from '$lib/components/ui';
   import type { Approval } from '$lib/types';
@@ -17,7 +18,7 @@
 </script>
 
 {#if items.length === 0}
-  <EmptyState icon={FileClock} title="No approval history" description="Completed approval decisions will appear here." />
+  <EmptyState icon={FileClock} title={t('No approval history')} description={t('Completed approval decisions will appear here.')} />
 {:else}
   <div class="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
     {#each visible as approval (approval.id)}
@@ -36,14 +37,14 @@
               <span class="truncate font-mono text-sm text-fg-muted">{approval.tool}</span>
               <span class={['shrink-0 text-xs', decisionTextClass(approval)]}>{decisionLabel(approval)}</span>
             </div>
-            <div class="mt-0.5 truncate text-xs text-fg-faint">Request {approval.requestId}</div>
+            <div class="mt-0.5 truncate text-xs text-fg-faint">{t('Request {v0}', { v0: approval.requestId })}</div>
           </div>
           <span class="shrink-0 text-xs tabular-nums text-fg-faint">{formatTime(approval.updatedAt)}</span>
           <ChevronDown size={13} strokeWidth={1.8} class={['shrink-0 text-fg-faint transition-transform', !open && '-rotate-90']} />
         </button>
         {#if open}
           <div class="border-t border-line bg-canvas/40 px-3 pb-3 pt-2.5">
-            <div class="eyebrow mb-1.5">Tool parameters</div>
+            <div class="eyebrow mb-1.5">{t('Tool parameters')}</div>
             <CodeBlock code={JSON.stringify(approval.args, null, 2)} />
           </div>
         {/if}
@@ -51,6 +52,6 @@
     {/each}
   </div>
   {#if items.length > limit}
-    <p class="mt-2 text-center text-xs text-fg-faint">Showing the latest {limit} of {items.length} decisions.</p>
+    <p class="mt-2 text-center text-xs text-fg-faint">{t('Showing the latest {v0} of {v1} decisions.', { v0: limit, v1: items.length })}</p>
   {/if}
 {/if}

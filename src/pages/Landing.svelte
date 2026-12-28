@@ -4,25 +4,15 @@
   import Logo from '$lib/components/layout/Logo.svelte';
   import { OptionDropdown } from '$lib/components/ui';
   import { theme } from '$lib/stores/theme.svelte';
+  import { i18n } from '$lib/i18n/index.svelte';
 
   interface Props { onlogin: () => void; /** Already signed in: buttons open the console instead. */ signedIn?: boolean; }
   let { onlogin, signedIn = false }: Props = $props();
 
+  // The language is shared with the console (Settings → General).
   type Lang = 'id' | 'en';
-  const LANG_KEY = 'toolsmith-landing-lang';
-  function initialLang(): Lang {
-    try {
-      const saved = localStorage.getItem(LANG_KEY);
-      if (saved === 'id' || saved === 'en') return saved;
-    } catch { /* storage unavailable */ }
-    return navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en';
-  }
-  let lang = $state<Lang>(initialLang());
-  function setLang(next: Lang) {
-    lang = next;
-    try { localStorage.setItem(LANG_KEY, next); } catch { /* ignore */ }
-  }
-  $effect(() => { document.documentElement.lang = lang; });
+  const lang = $derived<Lang>(i18n.lang);
+  const setLang = (next: Lang) => i18n.setPref(next);
 
   const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install.sh | bash';
   const REPO = 'https://github.com/arosyihuddin/toolsmith-mcp';

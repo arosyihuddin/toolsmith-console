@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   interface Props {
     checked: boolean;
     label: string;
@@ -13,8 +14,8 @@
   type="button"
   role="switch"
   aria-checked={checked}
-  aria-label={label}
-  title={label}
+  aria-label={t(label)}
+  title={t(label)}
   {disabled}
   onclick={() => onchange?.(!checked)}
   class={[

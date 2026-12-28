@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Bell, Check, ExternalLink, Eye, ShieldAlert, X } from '@lucide/svelte';
   import { Button } from '$lib/components/ui';
   import Menu from '$lib/components/ui/Menu.svelte';
@@ -35,7 +36,7 @@
     <button
       type="button"
       class="relative flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg"
-      aria-label={approvals.pending.length ? `Notifications, ${approvals.pending.length} pending approvals` : 'Notifications'}
+      aria-label={approvals.pending.length ? `Notifications, ${approvals.pending.length} pending approvals` : t('Notifications')}
       aria-expanded={open}
       aria-haspopup="true"
       onclick={toggle}
@@ -49,24 +50,24 @@
     </button>
   {/snippet}
   {#snippet children({ close })}
-    <section class="flex max-h-[min(75vh,620px)] flex-col" aria-label="Notifications">
+    <section class="flex max-h-[min(75vh,620px)] flex-col" aria-label={t('Notifications')}>
       <header class="flex items-center justify-between border-b border-line px-3 py-3">
         <div>
-          <h2 class="text-sm font-semibold text-fg">Notifications</h2>
-          <p class="mt-0.5 text-xs text-fg-subtle">{approvals.pending.length} pending approval{approvals.pending.length === 1 ? '' : 's'}</p>
+          <h2 class="text-sm font-semibold text-fg">{t('Notifications')}</h2>
+          <p class="mt-0.5 text-xs text-fg-subtle">{t('{v0} pending approval{v1}', { v0: approvals.pending.length, v1: approvals.pending.length === 1 ? '' : 's' })}</p>
         </div>
         <a href="/approvals" onclick={close} class="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-fg-muted hover:bg-surface-hover hover:text-fg">
-          View all <ExternalLink size={12} />
+          {t('View all')} <ExternalLink size={12} />
         </a>
       </header>
 
       <div class="min-h-0 overflow-y-auto p-2">
-        <h3 class="px-2 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">Pending approvals</h3>
+        <h3 class="px-2 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t('Pending approvals')}</h3>
         {#if visiblePending.length === 0}
           <div class="px-3 py-6 text-center">
             <Check size={22} class="mx-auto text-success" />
-            <p class="mt-2 text-sm font-medium text-fg">You're all caught up</p>
-            <p class="mt-1 text-xs text-fg-subtle">New approval requests will appear here.</p>
+            <p class="mt-2 text-sm font-medium text-fg">{t('You\'re all caught up')}</p>
+            <p class="mt-1 text-xs text-fg-subtle">{t('New approval requests will appear here.')}</p>
           </div>
         {:else}
           <div class="space-y-2">
@@ -79,13 +80,13 @@
                       <button type="button" class="max-w-full truncate text-left text-sm font-semibold text-fg hover:underline" onclick={() => openDetails(approval, close)}>{approval.tool}</button>
                       <span class="shrink-0 rounded-full border border-warning/30 px-1.5 py-0.5 text-[10px] text-warning">{approval.risk}</span>
                     </div>
-                    <button type="button" class="mt-1 block w-full text-left" onclick={() => openDetails(approval, close)}><p class="line-clamp-2 text-xs text-fg-muted">{approval.reason || 'This operation requires confirmation before execution.'}</p><span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent"><Eye size={12} /> View arguments and details</span></button>
-                    <p class="mt-1 text-[11px] text-fg-faint">Request {approval.requestId} · {formatTime(approval.createdAt)}</p>
+                    <button type="button" class="mt-1 block w-full text-left" onclick={() => openDetails(approval, close)}><p class="line-clamp-2 text-xs text-fg-muted">{approval.reason || t('This operation requires confirmation before execution.')}</p><span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent"><Eye size={12} /> {t('View arguments and details')}</span></button>
+                    <p class="mt-1 text-[11px] text-fg-faint">{t('Request {v0} · {v1}', { v0: approval.requestId, v1: formatTime(approval.createdAt) })}</p>
                   </div>
                 </div>
                 <div class="mt-3 flex justify-end gap-2">
-                  <Button size="sm" variant="danger" disabled={approvals.actingId === approval.id} onclick={() => decide(approval.id, 'deny')}><X size={12} /> Deny</Button>
-                  <Button size="sm" variant="primary" disabled={approvals.actingId === approval.id} onclick={() => decide(approval.id, 'approve')}><Check size={12} /> Allow</Button>
+                  <Button size="sm" variant="danger" disabled={approvals.actingId === approval.id} onclick={() => decide(approval.id, 'deny')}><X size={12} /> {t('Deny')}</Button>
+                  <Button size="sm" variant="primary" disabled={approvals.actingId === approval.id} onclick={() => decide(approval.id, 'approve')}><Check size={12} /> {t('Allow')}</Button>
                 </div>
               </article>
             {/each}
@@ -93,7 +94,7 @@
         {/if}
 
         {#if approvals.history.length > 0}
-          <h3 class="px-2 pb-2 pt-4 text-xs font-semibold uppercase tracking-wide text-fg-subtle">Recent activity</h3>
+          <h3 class="px-2 pb-2 pt-4 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t('Recent activity')}</h3>
           <div class="space-y-1">
             {#each approvals.history.slice(0, 5) as approval (approval.id)}
               <div class="flex items-start justify-between gap-3 rounded-md px-2 py-2 hover:bg-surface-hover">

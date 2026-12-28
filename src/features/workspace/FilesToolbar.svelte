@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { ArrowLeft, ArrowRight, Check, HardDrive, Home, LayoutGrid, List, MoreVertical, PanelLeft, type LucideIcon } from '@lucide/svelte';
   import { IconButton, Menu, MenuItem, MenuSeparator, SearchInput, SegmentedControl } from '$lib/components/ui';
   import { browser } from './browser.svelte';
@@ -21,10 +22,10 @@
 
 <div class="flex flex-wrap items-center gap-2">
   <div class="flex min-w-0 flex-1 items-center gap-1">
-    <IconButton label="Back" disabled={!browser.back.length} onclick={() => browser.goBack()}><ArrowLeft size={14} /></IconButton>
-    <IconButton label="Forward" disabled={!browser.forward.length} onclick={() => browser.goForward()}><ArrowRight size={14} /></IconButton>
+    <IconButton label={t('Back')} disabled={!browser.back.length} onclick={() => browser.goBack()}><ArrowLeft size={14} /></IconButton>
+    <IconButton label={t('Forward')} disabled={!browser.forward.length} onclick={() => browser.goForward()}><ArrowRight size={14} /></IconButton>
     <nav
-      aria-label="Current folder"
+      aria-label={t('Current folder')}
       class="flex h-8 min-w-0 flex-1 items-center gap-0.5 overflow-x-auto rounded-md border border-line bg-surface px-1 font-mono text-sm text-fg-muted"
     >
       <button type="button" class="flex h-6 shrink-0 items-center gap-1 rounded px-1.5 leading-none hover:bg-surface-hover hover:text-fg" onclick={() => browser.navigate(absolute ? '/' : '.')}>
@@ -45,11 +46,11 @@
   </div>
 
   <div class="flex items-center gap-2">
-    <SearchInput class="w-full sm:w-56" bind:value={search} placeholder="Search in folder" label="Search files" />
-    <SegmentedControl label="File view" options={viewOptions} value={prefs.view} onchange={(view) => prefs.setView(view)} />
+    <SearchInput class="w-full sm:w-56" bind:value={search} placeholder={t('Search in folder')} label={t('Search files')} />
+    <SegmentedControl label={t('File view')} options={viewOptions} value={prefs.view} onchange={(view) => prefs.setView(view)} />
     <Menu width="w-52">
       {#snippet trigger({ toggle, open })}
-        <IconButton label="View options" active={open} aria-expanded={open} onclick={toggle}><MoreVertical size={14} /></IconButton>
+        <IconButton label={t('View options')} active={open} aria-expanded={open} onclick={toggle}><MoreVertical size={14} /></IconButton>
       {/snippet}
       {#snippet children({ close })}
         <MenuItem
@@ -59,7 +60,7 @@
             close();
           }}
         >
-          <span>Show hidden files</span>
+          <span>{t('Show hidden files')}</span>
           {#if prefs.showHidden}<Check size={13} class="text-accent-hover" />{/if}
         </MenuItem>
         <MenuSeparator />
@@ -70,7 +71,7 @@
           }}
         >
           <PanelLeft size={13} />
-          {prefs.showSidebar ? 'Hide sidebar' : 'Show sidebar'}
+          {prefs.showSidebar ? t('Hide sidebar') : t('Show sidebar')}
         </MenuItem>
       {/snippet}
     </Menu>

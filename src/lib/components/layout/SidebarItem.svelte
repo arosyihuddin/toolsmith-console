@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import type { LucideIcon } from '@lucide/svelte';
 
   interface Props {
@@ -29,7 +30,7 @@
   ]}
 >
   <Icon size={nested ? 14 : 16} strokeWidth={1.8} class="shrink-0" />
-  <span class={['truncate', collapsed && 'md:hidden']}>{label}</span>
+  <span class={['truncate', collapsed && 'md:hidden']}>{t(label)}</span>
   {#if badge > 0}
     <span class={['ml-auto rounded bg-accent/15 px-1.5 text-xs font-medium text-accent-hover', collapsed && 'md:hidden']}>{badge}</span>
   {/if}

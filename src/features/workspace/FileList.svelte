@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { Star } from '@lucide/svelte';
   import { EmptyState, IconButton } from '$lib/components/ui';
   import type { WorkspaceItem } from '$lib/types';
@@ -28,9 +29,9 @@
 {:else}
   <div class="overflow-hidden rounded-xl border border-line bg-surface-raised">
     <div class={['eyebrow grid gap-3 border-b border-line px-4 py-2', cols]}>
-      <span>Name</span>
-      <span class="hidden sm:block">Size</span>
-      <span class="hidden text-right sm:block">Modified</span>
+      <span>{t('Name')}</span>
+      <span class="hidden sm:block">{t('Size')}</span>
+      <span class="hidden text-right sm:block">{t('Modified')}</span>
       <span class="sr-only sm:not-sr-only"></span>
     </div>
     <div class="divide-y divide-line">
@@ -38,7 +39,7 @@
         <div class={['grid items-center gap-3 px-4 py-1.5', cols]}>
           <div class="flex min-w-0 items-center gap-2.5 py-0.5">
             <FileIcon item={{ name: '', type: rows.creating }} />
-            {#key rows.attempt}<InlineNameInput value={rows.draft} label={rows.creating === 'file' ? 'New file name' : 'New folder name'} oncommit={rows.oncreate} oncancel={rows.oncancel} />{/key}
+            {#key rows.attempt}<InlineNameInput value={rows.draft} label={rows.creating === 'file' ? t('New file name') : t('New folder name')} oncommit={rows.oncreate} oncancel={rows.oncancel} />{/key}
           </div>
           {#if rows.error}<span class="col-span-full text-sm text-danger" role="alert">{rows.error}</span>{/if}
         </div>
@@ -64,12 +65,12 @@
               <FileIcon {item} />
               <span class={['truncate text-base text-fg', isHidden(item.name) && 'opacity-60']}>{item.name}</span>
             </button>
-            <span class="hidden text-xs text-fg-subtle sm:block">{item.type === 'directory' ? 'Directory' : formatSize(item.size)}</span>
+            <span class="hidden text-xs text-fg-subtle sm:block">{item.type === 'directory' ? t('Directory') : formatSize(item.size)}</span>
             <span class="hidden text-right text-xs text-fg-subtle sm:block">{formatDateShort(item.modified)}</span>
             <div class="flex items-center justify-end gap-0.5">
               <IconButton
                 size="sm"
-                label={favorite ? 'Remove favorite' : 'Add favorite'}
+                label={favorite ? t('Remove favorite') : t('Add favorite')}
                 class={favorite ? '' : 'sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100'}
                 onclick={() => prefs.toggleFavorite(path, item.name, item.type)}
               >

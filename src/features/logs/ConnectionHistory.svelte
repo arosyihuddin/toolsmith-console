@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
   import { onMount, type Snippet } from 'svelte';
   import { ChevronLeft, ChevronRight, Plug, RefreshCw } from '@lucide/svelte';
   import { connectionsApi, errorMessage, type McpConnection } from '$lib/api';
@@ -120,42 +121,42 @@
   const to = $derived(Math.min(total, (page - 1) * pageSize + rows.length));
 </script>
 
-<Panel title="MCP connections" description="Every MCP client session this server has accepted, newest first." tag={activeCount ? activeCount + ' connected' : undefined} tagTone="success">
+<Panel title={t('MCP connections')} description={t('Every MCP client session this server has accepted, newest first.')} tag={activeCount ? activeCount + t(' connected') : undefined} tagTone="success">
   {#snippet actions()}
     {@render tabs?.()}
-    <IconButton label="Refresh" onclick={() => void load()}><RefreshCw size={15} class={loading ? 'animate-spin' : ''} /></IconButton>
+    <IconButton label={t('Refresh')} onclick={() => void load()}><RefreshCw size={15} class={loading ? 'animate-spin' : ''} /></IconButton>
   {/snippet}
 
   {#if unsupported}
-    <EmptyState icon={Plug} title="Not available on this runtime" description="Update Toolsmith to v0.10 or newer to record MCP client connections." />
+    <EmptyState icon={Plug} title={t('Not available on this runtime')} description={t('Update Toolsmith to v0.10 or newer to record MCP client connections.')} />
   {:else}
     <div class="flex flex-col gap-2 border-b border-line p-3 sm:flex-row sm:items-center">
-      <SearchInput class="flex-1" bind:value={search} placeholder="Search by client, address or session id…" label="Search connections" />
-      <OptionDropdown options={filterOptions} value={filter} label="Filter connections" width="w-52" class="sm:w-48" onchange={(next) => { filter = next; page = 1; }} />
+      <SearchInput class="flex-1" bind:value={search} placeholder={t('Search by client, address or session id…')} label={t('Search connections')} />
+      <OptionDropdown options={filterOptions} value={filter} label={t('Filter connections')} width="w-52" class="sm:w-48" onchange={(next) => { filter = next; page = 1; }} />
     </div>
 
     {#if error}
-      <p class="border-b border-line bg-danger/5 px-4 py-2.5 text-sm text-danger" role="alert">{error}</p>
+      <p class="border-b border-line bg-danger/5 px-4 py-2.5 text-sm text-danger" role="alert">{t(error)}</p>
     {/if}
 
     {#if loading && !rows.length}
-      <div class="divide-y divide-line" aria-busy="true" aria-label="Loading connections">
+      <div class="divide-y divide-line" aria-busy="true" aria-label={t('Loading connections')}>
         {#each Array(6) as _, index (index)}<div class="flex items-center gap-3 px-4 py-3"><Skeleton class="h-2 w-2 rounded-full" /><Skeleton class="h-3 w-40" /><Skeleton class="ml-auto h-3 w-24" /></div>{/each}
       </div>
     {:else if !rows.length}
-      <EmptyState icon={Plug} title={query || filter !== 'all' ? 'No matching connections' : 'No connections yet'} description={query || filter !== 'all' ? 'Try another search or filter.' : 'MCP clients that connect to this server appear here.'} />
+      <EmptyState icon={Plug} title={query || filter !== 'all' ? t('No matching connections') : t('No connections yet')} description={query || filter !== 'all' ? t('Try another search or filter.') : t('MCP clients that connect to this server appear here.')} />
     {:else}
       <ul class={['divide-y divide-line transition-opacity', loading && 'opacity-60']}>
         {#each rows as row (row.id)}
           {@const open = expandedId === row.id}
           <li>
             <button type="button" aria-expanded={open} class="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover" onclick={() => (expandedId = open ? '' : row.id)}>
-              <span class={['h-2 w-2 shrink-0 rounded-full', row.active ? 'bg-success' : 'bg-fg-faint/50']} title={row.active ? 'Connected' : 'Disconnected'}></span>
+              <span class={['h-2 w-2 shrink-0 rounded-full', row.active ? 'bg-success' : 'bg-fg-faint/50']} title={row.active ? t('Connected') : t('Disconnected')}></span>
               <span class="min-w-0 flex-1">
                 <span class="flex min-w-0 items-center gap-2">
-                  <span class="truncate text-sm font-medium text-fg">{row.clientName || 'Unknown client'}</span>
-                  {#if row.clientVersion}<span class="shrink-0 font-mono text-xs text-fg-faint">v{row.clientVersion}</span>{/if}
-                  {#if row.active}<Badge tone="success">Connected</Badge>{/if}
+                  <span class="truncate text-sm font-medium text-fg">{row.clientName || t('Unknown client')}</span>
+                  {#if row.clientVersion}<span class="shrink-0 font-mono text-xs text-fg-faint">{t('v{v0}', { v0: row.clientVersion })}</span>{/if}
+                  {#if row.active}<Badge tone="success">{t('Connected')}</Badge>{/if}
                 </span>
                 <span class="mt-0.5 block truncate text-xs text-fg-subtle">
                   {authLabel(row)}{#if row.remoteAddress} · {row.remoteAddress}{/if}{#if !row.active && row.closeReason} · {reasonLabel(row.closeReason)}{/if}
@@ -165,19 +166,19 @@
                 <span class="block">{time(row.connectedAt)}</span>
                 <span class="block text-fg-faint">{duration(row)}</span>
               </span>
-              <span class="w-16 shrink-0 text-right text-xs tabular-nums text-fg-subtle" title="Tool calls in this session">{nf.format(row.toolCalls)} {row.toolCalls === 1 ? 'call' : 'calls'}</span>
+              <span class="w-16 shrink-0 text-right text-xs tabular-nums text-fg-subtle" title={t('Tool calls in this session')}>{nf.format(row.toolCalls)} {row.toolCalls === 1 ? 'call' : 'calls'}</span>
             </button>
             {#if open}
               <dl class="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1.5 border-t border-line bg-surface px-4 py-3 text-xs sm:grid-cols-[10rem_1fr]">
-                <dt class="text-fg-faint">Session</dt><dd class="break-all font-mono text-fg-subtle">{row.id}</dd>
-                <dt class="text-fg-faint">Transport</dt><dd class="text-fg-subtle">{row.transport}{#if row.protocolVersion} · protocol {row.protocolVersion}{/if}</dd>
-                <dt class="text-fg-faint">Connected</dt><dd class="text-fg-subtle">{fullTime(row.connectedAt)}</dd>
-                <dt class="text-fg-faint">Last activity</dt><dd class="text-fg-subtle">{fullTime(row.lastActivityAt)}</dd>
-                <dt class="text-fg-faint">Disconnected</dt><dd class="text-fg-subtle">{row.disconnectedAt ? fullTime(row.disconnectedAt) + ' · ' + reasonLabel(row.closeReason) : row.active ? 'Still connected' : '—'}</dd>
-                <dt class="text-fg-faint">Duration</dt><dd class="text-fg-subtle">{duration(row)}</dd>
-                {#if row.userAgent}<dt class="text-fg-faint">User agent</dt><dd class="break-all text-fg-subtle">{row.userAgent}</dd>{/if}
-                {#if row.origin}<dt class="text-fg-faint">Origin</dt><dd class="break-all text-fg-subtle">{row.origin}</dd>{/if}
-                {#if row.oauthClientId}<dt class="text-fg-faint">OAuth client</dt><dd class="break-all font-mono text-fg-subtle">{row.oauthClientId}</dd>{/if}
+                <dt class="text-fg-faint">{t('Session')}</dt><dd class="break-all font-mono text-fg-subtle">{row.id}</dd>
+                <dt class="text-fg-faint">{t('Transport')}</dt><dd class="text-fg-subtle">{row.transport}{#if row.protocolVersion} {t('· protocol {v0}', { v0: row.protocolVersion })}{/if}</dd>
+                <dt class="text-fg-faint">{t('Connected')}</dt><dd class="text-fg-subtle">{fullTime(row.connectedAt)}</dd>
+                <dt class="text-fg-faint">{t('Last activity')}</dt><dd class="text-fg-subtle">{fullTime(row.lastActivityAt)}</dd>
+                <dt class="text-fg-faint">{t('Disconnected')}</dt><dd class="text-fg-subtle">{row.disconnectedAt ? fullTime(row.disconnectedAt) + ' · ' + reasonLabel(row.closeReason) : row.active ? t('Still connected') : '—'}</dd>
+                <dt class="text-fg-faint">{t('Duration')}</dt><dd class="text-fg-subtle">{duration(row)}</dd>
+                {#if row.userAgent}<dt class="text-fg-faint">{t('User agent')}</dt><dd class="break-all text-fg-subtle">{row.userAgent}</dd>{/if}
+                {#if row.origin}<dt class="text-fg-faint">{t('Origin')}</dt><dd class="break-all text-fg-subtle">{row.origin}</dd>{/if}
+                {#if row.oauthClientId}<dt class="text-fg-faint">{t('OAuth client')}</dt><dd class="break-all font-mono text-fg-subtle">{row.oauthClientId}</dd>{/if}
               </dl>
             {/if}
           </li>
@@ -186,11 +187,11 @@
     {/if}
 
     <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-      <span class="text-sm tabular-nums text-fg-subtle">{#if total}{nf.format(from)}–{nf.format(to)} of {nf.format(total)}{:else}0 connections{/if}</span>
-      <nav class="flex items-center gap-0.5" aria-label="Pagination">
-        <IconButton size="sm" label="Previous page" disabled={page <= 1 || loading} onclick={() => goTo(page - 1)}><ChevronLeft size={15} /></IconButton>
+      <span class="text-sm tabular-nums text-fg-subtle">{#if total}{t('{v0}–{v1} of {v2}', { v0: nf.format(from), v1: nf.format(to), v2: nf.format(total) })}{:else}{t('0 connections')}{/if}</span>
+      <nav class="flex items-center gap-0.5" aria-label={t('Pagination')}>
+        <IconButton size="sm" label={t('Previous page')} disabled={page <= 1 || loading} onclick={() => goTo(page - 1)}><ChevronLeft size={15} /></IconButton>
         <span class="px-2 text-sm tabular-nums text-fg-subtle">{page} / {pages}</span>
-        <IconButton size="sm" label="Next page" disabled={page >= pages || loading} onclick={() => goTo(page + 1)}><ChevronRight size={15} /></IconButton>
+        <IconButton size="sm" label={t('Next page')} disabled={page >= pages || loading} onclick={() => goTo(page + 1)}><ChevronRight size={15} /></IconButton>
       </nav>
     </footer>
   {/if}

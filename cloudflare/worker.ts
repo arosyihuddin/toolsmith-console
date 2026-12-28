@@ -25,6 +25,7 @@ type InstanceRow = {
   last_seen_at: string | null;
   created_at: string;
   updated_at: string;
+  console_mode?: string | null;
 };
 const COOKIE = "toolsmith_console_session";
 const PASSWORD_ITERATIONS = 100000;
@@ -243,12 +244,13 @@ function pub(r: InstanceRow) {
     ...(r.last_seen_at ? { lastSeenAt: r.last_seen_at } : {}),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
+    consoleMode: r.console_mode === "server" ? "server" : "full",
   };
 }
 // Every instance lookup is scoped to its owner: users never see each other's instances.
 async function instance(env: Env, id: string, ownerId: string) {
   return env.DB.prepare(
-    "SELECT id,name,base_url,credential,status,version,last_seen_at,created_at,updated_at FROM instances WHERE id=? AND owner_id=?",
+    "SELECT id,name,base_url,credential,status,version,last_seen_at,created_at,updated_at,console_mode FROM instances WHERE id=? AND owner_id=?",
   )
     .bind(id, ownerId)
     .first<any>();
@@ -257,6 +259,8 @@ const exact: Record<string, string[]> = {
   "/api/dashboard": ["GET"],
   "/api/events": ["GET"],
   "/api/processes": ["GET"],
+  "/api/processes/memory": ["GET"],
+  "/api/processes/leftovers/stop": ["POST"],
   "/api/tunnels": ["GET", "POST"],
   "/api/tunnels/status": ["GET"],
   "/api/tunnels/events": ["GET"],
@@ -294,6 +298,14 @@ const exact: Record<string, string[]> = {
 };
 function allowed(path: string, method: string) {
   if (exact[path]?.includes(method)) return true;
+  // Server Mode (read-only monitoring), plus its list of custom log files.
+  if (new RegExp("^/api/server/(overview|service|logs|logs/stream|ports|nginx/summary)$").test(path)) return method === "GET";
+  if (path === "/api/server/log-files") return method === "GET" || method === "PUT";
+  // Server Mode actions: a fixed list checked again by the runtime, off until enabled per instance.
+  if (path === "/api/server/actions/settings") return method === "GET" || method === "PUT";
+  if (path === "/api/server/actions/history" || path === "/api/server/actions/available") return method === "GET";
+  if (path === "/api/server/actions/run") return method === "POST";
+  if (path === "/api/server/actions/docker-prune") return method === "GET" || method === "POST";
   if (remoteDesktopRouteAllowed(path, method)) return true;
   if (projectsRouteAllowed(path, method)) return true;
   if (/^\/api\/terminals\/[^/]+$/.test(path)) return method === "DELETE";
@@ -357,6 +369,11 @@ async function proxy(
     }
     if (row.credential)
       headers.set("authorization", "Bearer " + row.credential);
+    // Server actions are written to the runtime's history with who asked for them.
+    if (path.startsWith("/api/server/actions/") && req.method !== "GET") {
+      const actor = await env.DB.prepare("SELECT username, display_name FROM auth_users WHERE id = ?").bind(ownerId).first<{ username: string; display_name: string | null }>();
+      if (actor) headers.set("x-toolsmith-actor-name", encodeURIComponent(actor.display_name || actor.username));
+    }
     const remoteView = isRemoteDesktopView(path);
     const viewBase = remoteView ? remoteViewBase(incoming) : "";
     if (remoteView) {
@@ -385,7 +402,10 @@ async function proxy(
         init.body = await req.arrayBuffer();
       }
     }
-    if (path !== "/api/events" && path !== "/api/tunnels/events") init.signal = AbortSignal.timeout(RUNTIME_REQUEST_TIMEOUT_MS);
+    // A live log stream ends with the browser tab, so the runtime stops its log
+    // followers right away instead of holding one of its few stream slots.
+    if (path === "/api/server/logs/stream") init.signal = req.signal;
+    else if (path !== "/api/events" && path !== "/api/tunnels/events") init.signal = AbortSignal.timeout(RUNTIME_REQUEST_TIMEOUT_MS);
     const upstream = await fetch(target, init);
     const viewRedirect = remoteView && remoteRedirectAllowed(upstream.headers.get("location"), viewBase);
     if (upstream.status >= 300 && upstream.status < 400 && !viewRedirect) {
@@ -409,7 +429,7 @@ async function proxy(
       const v = upstream.headers.get(k);
       if (v) out.set(k, v);
     }
-    if (path === "/api/events" || path === "/api/tunnels/events") {
+    if (path === "/api/events" || path === "/api/tunnels/events" || path === "/api/server/logs/stream") {
       out.set("content-type", "text/event-stream; charset=utf-8");
       out.set("cache-control", "no-cache, no-store, must-revalidate");
       out.set("x-accel-buffering", "no");
@@ -739,7 +759,7 @@ async function handle(req: Request, env: Env): Promise<Response> {
 
     if (path === "/control/v1/instances" && req.method === "GET") {
       const { results = [] } = await env.DB.prepare(
-        "SELECT id,name,base_url,status,version,last_seen_at,created_at,updated_at FROM instances WHERE owner_id=? ORDER BY created_at DESC",
+        "SELECT id,name,base_url,status,version,last_seen_at,created_at,updated_at,console_mode FROM instances WHERE owner_id=? ORDER BY created_at DESC",
       ).bind(ownerId).all<InstanceRow>();
       return json({ instances: results.map(pub) });
     }
@@ -760,6 +780,15 @@ async function handle(req: Request, env: Env): Promise<Response> {
         .bind(id, name, base, credential, checkedAt, checkedAt, checkedAt, ownerId)
         .run();
       return json({ instance: pub((await instance(env, id, ownerId)) as InstanceRow) }, 201);
+    }
+    const modeMatch = path.match(/^\/control\/v1\/instances\/([^/]+)\/console-mode$/);
+    if (modeMatch && req.method === "PUT") {
+      const id = decodeURIComponent(modeMatch[1]!);
+      const body = (await req.json().catch(() => ({}))) as { mode?: unknown };
+      if (body.mode !== "full" && body.mode !== "server") return fail("INVALID_MODE", "Mode must be full or server");
+      const result = await env.DB.prepare("UPDATE instances SET console_mode=? WHERE id=? AND owner_id=?").bind(body.mode, id, ownerId).run();
+      if (!result.meta.changes) return fail("NOT_FOUND", "Instance not found", 404);
+      return json({ instance: pub((await instance(env, id, ownerId)) as InstanceRow) });
     }
     const match = path.match(
       /^\/control\/v1\/instances\/([^/]+)(?:\/(health-check))?$/,
