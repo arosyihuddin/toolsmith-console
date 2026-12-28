@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
+  import { watchTopic } from '$lib/api/events';
   import { Boxes, History, RefreshCw, Trash2 } from '@lucide/svelte';
   import { errorMessage, serverApi, type ServerOverview, type ServerService, type ServiceSource } from '$lib/api';
   import { EmptyState, IconButton, OptionDropdown, Panel, SearchInput, SegmentedControl, Skeleton, StatusDot, Switch } from '$lib/components/ui';
@@ -85,14 +86,21 @@
     finally { loading = false; inFlight = false; }
   }
 
-  $effect(() => { void allUnits; void load(); });
+  // Pushed by the runtime while this page is open; collected only while someone watches.
+  $effect(() => {
+    const all = allUnits;
+    return watchTopic<ServerOverview>('/api/server/overview' + (all ? '?all=1' : ''), {
+      onData: (data) => { overview = data; error = ''; now = Date.now(); loading = false; },
+      onError: (err) => { error = err.message || 'Daftar service tidak bisa dimuat'; loading = false; },
+      fallback: () => serverApi.overview(all),
+      every: 5_000,
+    });
+  });
 
   onMount(() => {
-    // Collected only while this tab is visible: nothing is polled in the background.
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 5_000);
     const onInstanceChange = () => { overview = null; loading = true; void load(); };
     window.addEventListener('toolsmith-console:instance-change', onInstanceChange);
-    return () => { window.clearInterval(timer); window.removeEventListener('toolsmith-console:instance-change', onInstanceChange); };
+    return () => window.removeEventListener('toolsmith-console:instance-change', onInstanceChange);
   });
 
   const cpu = (s: ServerService) => (s.cpuPercent === undefined ? '' : s.cpuPercent.toFixed(1) + '%');

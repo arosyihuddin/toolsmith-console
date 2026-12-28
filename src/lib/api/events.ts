@@ -18,8 +18,17 @@ let subscribers = 0;
 let connected = false;
 let reconnectAttempt = 0;
 let reconnectTimer: number | undefined;
+/** Id the runtime gave the current connection (stream.ready), for watched topics. */
+let currentStreamId: string | null = null;
+const readyHandlers = new Set<(id: string | null) => void>();
+function setStreamId(id: string | null) {
+  if (currentStreamId === id) return;
+  currentStreamId = id;
+  readyHandlers.forEach((handler) => handler(id));
+}
 
 function notifyConnection(next: boolean) {
+  if (!next) setStreamId(null);
   if (connected === next) return;
   connected = next;
   connectionHandlers.forEach((handler) => handler(connected));
@@ -43,6 +52,11 @@ function attachSource() {
   if (source || subscribers === 0 || typeof window === 'undefined') return;
   const current = new EventSource(runtimeUrl('/api/events'));
   source = current;
+  setStreamId(null);
+  current.addEventListener('stream.ready', (event) => {
+    if (source !== current) return;
+    try { setStreamId((JSON.parse((event as MessageEvent).data) as { id: string }).id); } catch { /* keep polling */ }
+  });
   current.onopen = () => {
     if (source !== current) return;
     reconnectAttempt = 0;
@@ -133,4 +147,149 @@ if (typeof window !== 'undefined') {
     notifyConnection(false);
     attachSource();
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Watched topics: live data for GET routes, pushed over the same stream.      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A topic is a GET path that used to be polled (e.g. /api/server/overview).
+ * The runtime collects it only while someone watches and pushes it as a
+ * `watch.data` event when it changes. Runtimes or proxies without topic
+ * support fall back to polling `fallback` every `every` ms.
+ */
+export interface WatchOptions<T> {
+  onData: (data: T) => void;
+  onError?: (error: { status: number; message: string }) => void;
+  /** Used when the runtime cannot push this topic. */
+  fallback: () => Promise<T>;
+  every: number;
+}
+
+interface Watch {
+  topic: string;
+  options: WatchOptions<unknown>;
+  timer?: number;
+}
+
+const watches = new Set<Watch>();
+/** null: not known yet for this connection. */
+let pushSupported: boolean | null = null;
+let readyTimer: number | undefined;
+let syncQueued = false;
+let streamCleanup: (() => void) | null = null;
+
+/** Same canonical form as the runtime: path plus sorted query. */
+export function canonicalTopic(topic: string): string {
+  const url = new URL(topic, 'http://runtime.local');
+  url.searchParams.sort();
+  const query = url.searchParams.toString();
+  return url.pathname + (query ? '?' + query : '');
+}
+
+function startPolling(watch: Watch) {
+  if (watch.timer !== undefined) return;
+  const run = async () => {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    try { watch.options.onData(await watch.options.fallback()); }
+    catch (error) {
+      const status = (error as { status?: number }).status ?? 0;
+      watch.options.onError?.({ status, message: error instanceof Error ? error.message : String(error) });
+    }
+  };
+  void run();
+  watch.timer = window.setInterval(run, watch.options.every);
+}
+
+function stopPolling(watch: Watch) {
+  if (watch.timer === undefined) return;
+  clearInterval(watch.timer);
+  watch.timer = undefined;
+}
+
+function usePolling() {
+  pushSupported = false;
+  watches.forEach(startPolling);
+}
+
+function queueSync() {
+  if (syncQueued) return;
+  syncQueued = true;
+  queueMicrotask(async () => {
+    syncQueued = false;
+    const id = currentStreamId;
+    if (!id || pushSupported === false) { if (!watches.size) detach(); return; }
+    const topics = [...new Set([...watches].map((w) => w.topic))];
+    try {
+      const response = await fetch(runtimeUrl('/api/events/watch'), {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ stream: id, topics }),
+      });
+      if (id !== currentStreamId) return;
+      if (response.ok) {
+        pushSupported = true;
+        watches.forEach(stopPolling);
+      } else {
+        // 404 from an older runtime, 403 from a proxy that does not know the route.
+        usePolling();
+      }
+    } catch {
+      if (id === currentStreamId) usePolling();
+    } finally {
+      if (!watches.size) detach();
+    }
+  });
+}
+
+function onReady(id: string | null) {
+  clearTimeout(readyTimer);
+  readyTimer = undefined;
+  if (id) {
+    pushSupported = null;
+    queueSync();
+  }
+}
+
+function attachWatchStream() {
+  if (streamCleanup) return;
+  const offData = onServerEvent('watch.data', (event) => {
+    let payload: { topic: string; data?: unknown; error?: { status: number; data?: { error?: string } } };
+    try { payload = JSON.parse(event.data); } catch { return; }
+    for (const watch of watches) {
+      if (watch.topic !== payload.topic) continue;
+      if (payload.error) watch.options.onError?.({ status: payload.error.status, message: payload.error.data?.error ?? `Request failed (${payload.error.status})` });
+      else watch.options.onData(payload.data);
+    }
+  });
+  readyHandlers.add(onReady);
+  const offConnection = onServerConnection((open) => {
+    // Runtimes without topic support never send stream.ready.
+    clearTimeout(readyTimer);
+    readyTimer = open && !currentStreamId ? window.setTimeout(() => { if (!currentStreamId) usePolling(); }, 4000) : undefined;
+  });
+  streamCleanup = () => { offData(); offConnection(); readyHandlers.delete(onReady); clearTimeout(readyTimer); readyTimer = undefined; };
+}
+
+function detach() {
+  if (watches.size) return;
+  streamCleanup?.();
+  streamCleanup = null;
+  pushSupported = null;
+}
+
+export function watchTopic<T>(topic: string, options: WatchOptions<T>): () => void {
+  const watch: Watch = { topic: canonicalTopic(topic), options: options as WatchOptions<unknown> };
+  watches.add(watch);
+  attachWatchStream();
+  if (pushSupported === false) startPolling(watch);
+  else queueSync();
+  return () => {
+    stopPolling(watch);
+    watches.delete(watch);
+    // Tells the runtime to drop the topic; the last one also detaches.
+    queueSync();
+  };
 }

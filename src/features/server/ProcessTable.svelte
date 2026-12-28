@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
+  import { watchTopic } from '$lib/api/events';
   import { ArrowDown, ArrowUp, Cpu, LoaderCircle, RefreshCw, Settings2, Square } from '@lucide/svelte';
   import { errorMessage, serverApi, type ProcessList, type SystemProcess } from '$lib/api';
   import { Button, IconButton, Input, Modal, Panel, SearchInput, SegmentedControl, Skeleton, Switch } from '$lib/components/ui';
@@ -75,9 +76,13 @@
   }
 
   onMount(() => {
-    void load(); void loadSettings();
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible' && !target) void load(); }, 3_000);
-    return () => window.clearInterval(timer);
+    void loadSettings();
+    return watchTopic<ProcessList>('/api/server/processes', {
+      onData: (data) => { list = data; error = data.supported ? '' : 'Daftar proses hanya tersedia di server Linux'; loading = false; },
+      onError: (err) => { error = err.message || 'Daftar proses tidak bisa dimuat'; loading = false; },
+      fallback: () => serverApi.processes(),
+      every: 3_000,
+    });
   });
 
   const COLS = 'grid grid-cols-[minmax(0,1fr)_96px_72px_64px_88px_minmax(0,140px)_36px] items-center gap-3';

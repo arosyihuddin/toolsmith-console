@@ -258,6 +258,7 @@ async function instance(env: Env, id: string, ownerId: string) {
 const exact: Record<string, string[]> = {
   "/api/dashboard": ["GET"],
   "/api/events": ["GET"],
+  "/api/events/watch": ["POST"],
   "/api/processes": ["GET"],
   "/api/processes/memory": ["GET"],
   "/api/processes/leftovers/stop": ["POST"],

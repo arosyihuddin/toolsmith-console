@@ -218,6 +218,7 @@ function runtimeRouteAllowed(path: string, method: string): boolean {
     "/api/root-commands/password": ["PUT"],
     "/api/dashboard": ["GET"],
     "/api/events": ["GET"],
+    "/api/events/watch": ["POST"],
     "/api/tunnels": ["GET", "POST"],
     "/api/processes": ["GET"],
     "/api/processes/memory": ["GET"],

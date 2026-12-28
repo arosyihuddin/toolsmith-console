@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
-  import { serverApi, type ServerService } from '$lib/api';
+  import { watchTopic } from '$lib/api/events';
+  import { serverApi, type ServerOverview, type ServerService } from '$lib/api';
   import { Panel, StatusDot } from '$lib/components/ui';
   import { dashboard } from '$lib/stores/dashboard.svelte';
   import OverviewSkeleton from '$features/overview/OverviewSkeleton.svelte';
@@ -23,14 +24,13 @@
   const byCpu = $derived(leaves.filter((s) => (s.cpuPercent ?? 0) > 0).sort((a, b) => (b.cpuPercent ?? 0) - (a.cpuPercent ?? 0)).slice(0, 8));
   const totalMemory = $derived(system.memory?.total_bytes ?? 0);
 
-  async function loadServices() {
-    try { services = (await serverApi.overview()).services; } catch { /* the host panels still work */ }
-  }
-  onMount(() => {
-    void loadServices();
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void loadServices(); }, 5_000);
-    return () => window.clearInterval(timer);
-  });
+  // Same topic as the Services page: one collection serves both.
+  onMount(() => watchTopic<ServerOverview>('/api/server/overview', {
+    onData: (data) => { services = data.services; },
+    // The host panels still work without it.
+    fallback: () => serverApi.overview(),
+    every: 5_000,
+  }));
 </script>
 
 {#if dashboard.loading}

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount, type Snippet } from 'svelte';
+  import { watchTopic } from '$lib/api/events';
   import { ChevronLeft, ChevronRight, Plug, RefreshCw } from '@lucide/svelte';
-  import { connectionsApi, errorMessage, type McpConnection } from '$lib/api';
+  import { connectionsApi, errorMessage, type McpConnection, type McpConnectionPage } from '$lib/api';
   import { Badge, EmptyState, IconButton, OptionDropdown, Panel, SearchInput, Skeleton } from '$lib/components/ui';
 
   let { tabs }: { tabs?: Snippet } = $props();
@@ -34,10 +35,33 @@
     return () => clearTimeout(timer);
   });
 
+  // The visible page is pushed by the runtime: durations and the active state move on their own.
   $effect(() => {
-    void [page, filter, query];
-    void load();
+    const input = { page, pageSize, active: filter === 'active', query };
+    const current = ++generation;
+    return watchTopic<McpConnectionPage>(connectionsApi.path(input), {
+      onData: (result) => { if (current === generation) apply(result); },
+      onError: (err) => {
+        if (current !== generation) return;
+        if (err.status === 404) unsupported = true;
+        else error = err.message || 'Unable to load connections';
+        loading = false;
+      },
+      fallback: () => connectionsApi.page(input),
+      every: 15_000,
+    });
   });
+
+  function apply(result: McpConnectionPage) {
+    rows = result.connections;
+    total = result.total;
+    pages = result.pages;
+    activeCount = result.active;
+    unsupported = false;
+    error = '';
+    loading = false;
+    if (result.page !== page) page = result.page;
+  }
 
   async function load(quiet = false) {
     const current = ++generation;
@@ -46,12 +70,7 @@
     try {
       const result = await connectionsApi.page({ page, pageSize, active: filter === 'active', query });
       if (current !== generation) return;
-      rows = result.connections;
-      total = result.total;
-      pages = result.pages;
-      activeCount = result.active;
-      unsupported = false;
-      if (result.page !== page) page = result.page;
+      apply(result);
     } catch (cause) {
       if (current !== generation) return;
       const status = (cause as { status?: number })?.status;
@@ -65,9 +84,7 @@
   onMount(() => {
     const onInstanceChange = () => { expandedId = ''; page = 1; void load(); };
     window.addEventListener('toolsmith-console:instance-change', onInstanceChange);
-    // Durations and the active state move on their own; refresh quietly.
-    const timer = setInterval(() => { if (!document.hidden) void load(true); }, 15_000);
-    return () => { clearInterval(timer); window.removeEventListener('toolsmith-console:instance-change', onInstanceChange); };
+    return () => window.removeEventListener('toolsmith-console:instance-change', onInstanceChange);
   });
 
   const nf = new Intl.NumberFormat();

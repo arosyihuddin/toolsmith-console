@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
+  import { watchTopic } from '$lib/api/events';
   import { Cable, RefreshCw, TriangleAlert } from '@lucide/svelte';
   import { errorMessage, serverApi, type ListeningPort, type PortsResult } from '$lib/api';
   import { EmptyState, IconButton, Panel, SearchInput, SegmentedControl, Skeleton } from '$lib/components/ui';
@@ -26,11 +27,12 @@
     catch (err) { error = errorMessage(err, 'Daftar port tidak bisa dimuat'); }
     finally { loading = false; }
   }
-  onMount(() => {
-    void load();
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 10_000);
-    return () => window.clearInterval(timer);
-  });
+  onMount(() => watchTopic<PortsResult>('/api/server/ports', {
+    onData: (data) => { result = data; error = data.available ? '' : data.error ?? 'Daftar port tidak tersedia di server ini'; loading = false; },
+    onError: (err) => { error = err.message || 'Daftar port tidak bisa dimuat'; loading = false; },
+    fallback: () => serverApi.ports(),
+    every: 10_000,
+  }));
 
   const owner = (p: ListeningPort) => p.serviceName ?? p.process ?? '';
   const COLS = 'grid grid-cols-[80px_56px_minmax(0,1fr)_72px_minmax(0,1.4fr)_72px] items-center gap-3';

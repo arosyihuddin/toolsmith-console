@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
+  import { watchTopic } from '$lib/api/events';
   import { CalendarClock, RefreshCw, ScrollText } from '@lucide/svelte';
   import { errorMessage, serverApi, type CronJob, type ScheduleResult, type TimerJob } from '$lib/api';
   import { EmptyState, IconButton, Panel, SearchInput, SegmentedControl, Skeleton, StatusDot } from '$lib/components/ui';
@@ -30,10 +31,15 @@
     finally { loading = false; }
   }
   onMount(() => {
-    void load();
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 30_000);
+    const stop = watchTopic<ScheduleResult>('/api/server/schedule', {
+      onData: (data) => { result = data; error = ''; now = Date.now(); loading = false; },
+      onError: (err) => { error = err.message || 'Jadwal tidak bisa dimuat'; loading = false; },
+      fallback: () => serverApi.schedule(),
+      every: 30_000,
+    });
+    // Only redraws the relative times; no request.
     const tick = window.setInterval(() => (now = Date.now()), 15_000);
-    return () => { window.clearInterval(timer); window.clearInterval(tick); };
+    return () => { stop(); window.clearInterval(tick); };
   });
 
   function openLogs(job: TimerJob) {

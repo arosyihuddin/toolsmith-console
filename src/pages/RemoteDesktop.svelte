@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from "svelte";
+  import { watchTopic } from "$lib/api/events";
   import { ExternalLink, Maximize2, MonitorSmartphone, Play, Power, RefreshCw, Square, Unplug, Wifi } from "@lucide/svelte";
   import { Badge, Button, CodeBlock, EmptyState, IconButton, ListSkeleton, Panel } from "$lib/components/ui";
   import { errorMessage, remoteDesktopApi } from "$lib/api";
@@ -32,13 +33,25 @@
     }
   }
 
+  function apply(next: RemoteDesktopStatus) {
+    status = next;
+    error = "";
+    loading = false;
+    if (!next.running || !next.direct.enabled) connected = false;
+  }
+
   onMount(() => {
-    void load();
-    const timer = setInterval(() => { if (!document.hidden) void load(); }, 15_000);
+    // The route answers { remoteDesktop }, in a push and in the fallback alike.
+    const stop = watchTopic<{ remoteDesktop: RemoteDesktopStatus }>("/api/remote-desktop", {
+      onData: (data) => apply(data.remoteDesktop),
+      onError: (err) => { error = err.message || "Gagal memuat status Remote Desktop"; loading = false; },
+      fallback: async () => ({ remoteDesktop: await remoteDesktopApi.status() }),
+      every: 15_000,
+    });
     const onInstanceChange = () => { loading = true; status = null; connected = false; void load(); };
     window.addEventListener("toolsmith-console:instance-change", onInstanceChange);
     return () => {
-      clearInterval(timer);
+      stop();
       window.removeEventListener("toolsmith-console:instance-change", onInstanceChange);
     };
   });

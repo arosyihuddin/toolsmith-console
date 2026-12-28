@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
+  import { watchTopic } from '$lib/api/events';
   import { RefreshCw, Square, LoaderCircle, CircleAlert } from '@lucide/svelte';
   import { errorMessage, processesApi, type CgroupProcess, type MemoryBreakdown } from '$lib/api';
   import { Button, ConfirmDialog, Panel } from '$lib/components/ui';
@@ -52,11 +53,12 @@
     return all > 0 ? (bytes / all) * 100 : 0;
   }
 
-  onMount(() => {
-    void load();
-    const timer = window.setInterval(() => { if (!document.hidden && !pending) void load(); }, 15_000);
-    return () => window.clearInterval(timer);
-  });
+  onMount(() => watchTopic<MemoryBreakdown>('/api/processes/memory', {
+    onData: (next) => { data = next; error = ''; loading = false; },
+    onError: (err) => { error = err.message || 'Rincian memori tidak bisa dimuat'; loading = false; },
+    fallback: () => processesApi.memory(),
+    every: 15_000,
+  }));
 </script>
 
 {#if data && !data.supported}

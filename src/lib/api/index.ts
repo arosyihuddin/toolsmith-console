@@ -123,6 +123,11 @@ export const toolsApi = {
     (await request<{ tool: Tool }>(`/api/tools/${enc(name)}`, {
       method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ permission, ...(customRule ? { customRule } : {}) }),
     })).tool,
+  /** Turn many tools on or off at once (e.g. a whole category). */
+  setBulkExposed: async (names: string[], exposed: boolean) =>
+    (await request<{ tools: Tool[] }>('/api/tools/bulk', {
+      method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ names, exposed }),
+    })).tools,
   /** Change many tools at once (e.g. a whole category); null restores their defaults. */
   setBulkPermission: async (names: string[], permission: Exclude<Tool['permission'], 'custom'> | null) =>
     (await request<{ tools: Tool[] }>('/api/tools/bulk', {
@@ -222,13 +227,16 @@ export interface McpConnectionPage {
   active: number;
 }
 
+type ConnectionQuery = { page: number; pageSize: number; active?: boolean; query?: string };
 export const connectionsApi = {
-  page: (input: { page: number; pageSize: number; active?: boolean; query?: string }) => {
+  /** The route for one page, also usable as a watched topic. */
+  path: (input: ConnectionQuery) => {
     const params = new URLSearchParams({ page: String(input.page), pageSize: String(input.pageSize) });
     if (input.active) params.set('active', '1');
     if (input.query) params.set('query', input.query);
-    return request<McpConnectionPage>('/api/mcp/connections?' + params);
+    return '/api/mcp/connections?' + params;
   },
+  page: (input: ConnectionQuery) => request<McpConnectionPage>(connectionsApi.path(input)),
 };
 
 export type TerminalScope = 'general' | 'project';

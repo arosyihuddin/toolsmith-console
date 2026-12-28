@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
+  import { watchTopic } from '$lib/api/events';
   import { ArrowUp, FolderSearch, HardDrive, LoaderCircle, RefreshCw } from '@lucide/svelte';
   import { errorMessage, serverApi, type DockerDisk, type Filesystem, type FolderUsageResult } from '$lib/api';
   import { Button, EmptyState, IconButton, Input, Panel, ProgressBar, Skeleton } from '$lib/components/ui';
@@ -35,11 +36,12 @@
   const parent = (path: string) => (path === '/' ? '/' : path.replace(/\/[^/]+\/?$/, '') || '/');
   const name = (path: string) => path.split('/').filter(Boolean).pop() ?? path;
 
-  onMount(() => {
-    void load();
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 30_000);
-    return () => window.clearInterval(timer);
-  });
+  onMount(() => watchTopic<Awaited<ReturnType<typeof serverApi.disk>>>('/api/server/disk', {
+    onData: (data) => { filesystems = data.filesystems; docker = data.docker; error = ''; loading = false; },
+    onError: (err) => { error = err.message || 'Pemakaian disk tidak bisa dimuat'; loading = false; },
+    fallback: () => serverApi.disk(),
+    every: 30_000,
+  }));
 
   const percent = (fs: Filesystem) => (fs.totalBytes > 0 ? Math.round((fs.usedBytes / fs.totalBytes) * 100) : 0);
   const tone = (value: number) => (value >= 90 ? 'text-danger' : value >= 80 ? 'text-warning' : 'text-fg-muted');
