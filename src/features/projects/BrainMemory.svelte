@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
-  import { Button, Modal, SearchInput } from "$lib/components/ui";
+  import { Button, ListSkeleton, Modal, SearchInput } from "$lib/components/ui";
   import { Plus, History } from "@lucide/svelte";
   import { labels, memoryParts, memoryStatusLabels, snippetParts, type BrainApi, type Memory, type MemoryStatus, type Revision } from "$lib/api/brain";
   import { errorMessage } from "$lib/api";
@@ -105,7 +105,7 @@
 </div>
 <SearchInput label={t('Cari memori')} bind:value={query} placeholder={t('Cari keputusan dan pengetahuan')} />
 {#if failure}<p class="text-danger" role="alert">{failure}</p>
-{:else if !items}<p>{t('Memuat memori…')}</p>
+{:else if !items}<ListSkeleton rows={3} leading={false} class="[&>div]:px-0 [&>div]:py-3" label={t('Memuat memori')} />
 {:else if !items.length}
   <p class="py-5 text-center text-fg-subtle">
     {query ? t("Memori tidak ditemukan.") : t("Simpan keputusan atau pengetahuan agar agent bisa melanjutkan pekerjaan.")}

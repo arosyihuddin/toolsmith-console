@@ -35,6 +35,8 @@
   let savingSummary = $state(false);
   let agentsMdConfirm = $state(false);
   let noteDraft = $state("");
+  let noteOpen = $state(false);
+  let noteSaving = $state(false);
   let todoDraft = $state("");
   let addOpen = $state(false);
   let addForm = $state({ root: "", name: "" });
@@ -153,7 +155,7 @@
       if (connected && wasConnected) refreshSoon();
       if (connected) wasConnected = true;
     });
-    const onInstanceChange = () => { loading = true; projects = []; search = ""; deleteTarget = null; deleteNoteId = null; agentsMdConfirm = false; addOpen = false; noteDraft = ""; todoDraft = ""; select(null); void loadList(); };
+    const onInstanceChange = () => { loading = true; projects = []; search = ""; deleteTarget = null; deleteNoteId = null; agentsMdConfirm = false; addOpen = false; noteOpen = false; noteDraft = ""; todoDraft = ""; select(null); void loadList(); };
     window.addEventListener("toolsmith-console:instance-change", onInstanceChange);
     return () => { if (queued) clearTimeout(queued); unsubscribeEvents(); unsubscribeConnection(); window.removeEventListener("toolsmith-console:instance-change", onInstanceChange); };
   });
@@ -187,13 +189,17 @@
   }
 
   async function addNote() {
-    if (!detail || !noteDraft.trim()) return;
+    if (!detail || !noteDraft.trim() || noteSaving) return;
+    noteSaving = true;
     try {
       await projectsApi.addNote(detail.project.id, { summary: noteDraft.trim() });
+      noteOpen = false;
       noteDraft = "";
       await loadDetail(detail.project.id, true);
     } catch (reason) {
       toast.error("Gagal menambah catatan", errorMessage(reason, ""));
+    } finally {
+      noteSaving = false;
     }
   }
 
@@ -402,11 +408,10 @@
           </div>
         {:else if tab === "handoffs"}
           <div class="flex h-full flex-col">
-            <form class="flex shrink-0 flex-col gap-2 border-b border-line p-3 sm:flex-row sm:p-4" onsubmit={(e) => { e.preventDefault(); void addNote(); }}>
-              <textarea bind:value={noteDraft} rows="2" aria-label={t('Catatan baru')} placeholder={t('Tulis catatan untuk agent berikutnya…')}
-                class="min-h-[40px] flex-1 resize-y rounded-lg border border-line-field bg-field px-3 py-2 text-sm text-fg outline-none placeholder:text-fg-faint focus:border-accent/60"></textarea>
-              <Button type="submit" size="sm" variant="primary" disabled={!noteDraft.trim()}><Plus size={13} /> {t('Tambah')}</Button>
-            </form>
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+              <p class="text-sm text-fg-subtle">{t('Catatan untuk agent berikutnya')}</p>
+              <Button size="sm" variant="primary" onclick={() => (noteOpen = true)}><Plus size={13} /> {t('Tambah catatan')}</Button>
+            </div>
             <div class="min-h-0 flex-1 overflow-auto p-3 sm:p-4">
             {#if !detail.notes.length}
               <EmptyState icon={History} title={t('Belum ada catatan serah terima')} description={t('Agent menulisnya lewat project_handoff sebelum berhenti. Kalau lupa, Toolsmith membuat catatan otomatis dari aktivitas sesinya.')} />
@@ -558,5 +563,17 @@
 <ConfirmDialog open={deleteTarget !== null} title={t('Hapus proyek dari Toolsmith?')}
   description={t('Ringkasan, catatan serah terima, todo, dan aktivitas proyek ini dihapus dari Toolsmith. File di folder proyek tidak disentuh.')}
   confirmLabel={t('Hapus')} destructive onconfirm={removeProject} oncancel={() => (deleteTarget = null)} />
+<Modal open={noteOpen} title={t('Tambah catatan serah terima')} description={detail?.project.name ?? ''} width="max-w-lg" autofocus onclose={() => { if (!noteSaving) noteOpen = false; }}>
+  <form id="handoff-note-form" class="p-4" onsubmit={(e) => { e.preventDefault(); void addNote(); }}>
+    <textarea bind:value={noteDraft} rows="6" aria-label={t('Catatan baru')} placeholder={t('Tulis catatan untuk agent berikutnya…')} disabled={noteSaving}
+      onkeydown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void addNote(); } }}
+      class="block min-h-[120px] w-full resize-y rounded-lg border border-line-field bg-field px-3 py-2 text-sm leading-6 text-fg outline-none placeholder:text-fg-faint focus:border-accent/60"></textarea>
+    <p class="mt-2 text-xs text-fg-subtle">{t('Catatan ini muncul di project_context untuk semua agent di proyek ini.')}</p>
+  </form>
+  {#snippet footer()}
+    <Button size="sm" disabled={noteSaving} onclick={() => (noteOpen = false)}>{t('Batal')}</Button>
+    <Button type="submit" form="handoff-note-form" size="sm" variant="primary" disabled={noteSaving || !noteDraft.trim()}>{noteSaving ? t('Menyimpan…') : t('Simpan')}</Button>
+  {/snippet}
+</Modal>
 <ConfirmDialog open={deleteNoteId !== null} title={t('Hapus catatan?')} description={t('Catatan serah terima ini dihapus untuk semua agent.')}
   confirmLabel={t('Hapus')} destructive onconfirm={removeNote} oncancel={() => (deleteNoteId = null)} />

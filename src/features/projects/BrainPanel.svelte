@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n/index.svelte';
   import { onMount, untrack } from "svelte";
   import { Database, RefreshCw, Link2 } from "@lucide/svelte";
-  import { Button, Badge, IconButton, Modal } from "$lib/components/ui";
+  import { Button, Badge, IconButton, Modal, Skeleton } from "$lib/components/ui";
   import {
     brainApi,
     listProjects,
@@ -227,7 +227,7 @@
           >
             <summary class="cursor-pointer font-medium">{t('Koneksi dan antrean')}</summary>
             <div class="mt-3 space-y-2 text-xs text-fg-muted">
-              {#if discovering}<p>{t('Mencari proyek pasangan…')}</p>{/if}
+              {#if discovering}<div class="space-y-2" role="status" aria-busy="true" aria-label={t('Mencari proyek pasangan')}><Skeleton class="h-2.5 w-2/3" /><Skeleton class="h-2.5 w-1/2" /><span class="sr-only">{t('Mencari proyek pasangan…')}</span></div>{/if}
               <p>{t('Brain · {v0}', { v0: status.brain })}</p>
               <p>{t('ID lokal · {v0}', { v0: status.replica })}</p>
               {#each peers as peer}
@@ -289,7 +289,15 @@
         </section>
       {/if}
       <BrainMemory {api} {version} changed={updated} />
-    {:else if !failure}<p>{t('Memuat Brain…')}</p>{/if}
+    {:else if !failure}
+      <div class="space-y-3" role="status" aria-busy="true" aria-label={t('Memuat Brain')}>
+        <div class="flex items-center gap-2"><Skeleton class="h-4 w-4 rounded" /><Skeleton class="h-3.5 w-40" /><Skeleton class="h-5 w-14 rounded-full" /><Skeleton class="ml-auto h-7 w-7 rounded-md" /></div>
+        <Skeleton class="h-3 w-3/4" />
+        <Skeleton class="h-3 w-1/2" />
+        <Skeleton class="h-8 w-52 rounded-lg" />
+        <span class="sr-only">{t('Memuat Brain…')}</span>
+      </div>
+    {/if}
   {/if}
 </div>
 {#if action === "connect" && status}

@@ -3,7 +3,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import { ChartColumn, Check, Download, Eraser, Pause, Play, Plus, RefreshCw, Regex, X, Layers2 } from '@lucide/svelte';
   import { errorMessage, serverApi, type CustomLogFile, type LogLevel, type LogLine, type ServerService } from '$lib/api';
-  import { Button, EmptyState, IconButton, Modal, OptionDropdown, SearchInput, StatusDot, Switch } from '$lib/components/ui';
+  import { Button, EmptyState, IconButton, Modal, OptionDropdown, SearchInput, Skeleton, StatusDot, Switch } from '$lib/components/ui';
   import { readString, writeString } from '$lib/utils/storage';
   import AccessSummaryPanel from '$features/server/AccessSummaryPanel.svelte';
   import { levelClass, logSelection, serviceOrder, sourceMeta, statusMeta } from '$features/server/shared.svelte';
@@ -388,7 +388,7 @@
     {:else}
       <div bind:this={scroller} onscroll={onScroll} class="min-h-0 flex-1 overflow-auto bg-canvas py-1.5 font-mono text-xs leading-5">
         {#if view.length > MAX_RENDER}<p class="px-4 py-1 font-sans text-xs text-fg-faint">{t('Menampilkan {v0} baris terakhir dari {v1} yang cocok. Unduh untuk melihat semuanya.', { v0: MAX_RENDER.toLocaleString(), v1: view.length.toLocaleString() })}</p>{/if}
-        {#if loading && !lines.length}<p class="px-4 py-2 font-sans text-sm text-fg-subtle">{t('Memuat log…')}</p>{/if}
+        {#if loading && !lines.length}{@render logSkeleton(14, 'Memuat log')}{/if}
         {#if !loading && !view.length}<p class="px-4 py-2 font-sans text-sm text-fg-subtle">{lines.length ? t('Tidak ada baris yang cocok dengan filter.') : t('Belum ada log dari sumber ini.')}</p>{/if}
         {#each rendered as row (row.seq)}
           <div class={['flex items-start gap-3 px-4 hover:bg-surface-hover/60', row.level === 'error' && 'bg-danger/[0.05]']}>
@@ -403,6 +403,16 @@
   </section>
 </div>
 
+{#snippet logSkeleton(rows: number, label: string)}
+  {@const widths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-2/5', 'w-3/5', 'w-1/3']}
+  <div class="space-y-2 px-4 py-1.5" role="status" aria-busy="true" aria-label={t(label)}>
+    {#each Array(rows) as _, index (index)}
+      <div class="flex h-4 items-center gap-3"><Skeleton class="h-2.5 w-[72px] shrink-0" /><Skeleton class={['h-2.5', widths[index % widths.length]].join(' ')} /></div>
+    {/each}
+    <span class="sr-only">{t(label)}…</span>
+  </div>
+{/snippet}
+
 <Modal open={context !== null} title={t('Log di sekitar waktu ini')} description={context ? `30 detik sebelum dan sesudah ${new Date(context.at).toLocaleString()}` : ''} onclose={() => (context = null)} width="max-w-5xl">
   {#if context}
     <div class="flex items-center justify-between gap-2 border-b border-line px-5 py-2.5 text-sm text-fg-subtle">
@@ -410,7 +420,7 @@
       {#if !context.all}<Button size="sm" variant="ghost" onclick={() => openContext({ t: context!.at, text: '', seq: 0 }, true)}>{t('Tambahkan semua service yang berjalan')}</Button>{/if}
     </div>
     {#if context.loading}
-      <p class="px-5 py-4 text-sm text-fg-subtle">{t('Memuat…')}</p>
+      <div class="bg-canvas py-1.5">{@render logSkeleton(10, 'Memuat log')}</div>
     {:else if context.error}
       <p class="px-5 py-4 text-sm text-fg-subtle">{context.error}</p>
     {:else}
