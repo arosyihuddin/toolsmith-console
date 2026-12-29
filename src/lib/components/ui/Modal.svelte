@@ -27,19 +27,25 @@
   let dialog = $state<HTMLDivElement>();
   let restoreTo: HTMLElement | null = null;
 
+  // Svelte transitions are local: a modal mounted already open (inside a
+  // parent {#if}) would skip its intro. Flip `shown` after mount instead so
+  // the fade/fly always plays, the same as modals toggled through `open`.
+  let shown = $state(false);
+  $effect(() => { shown = open; });
+
   // Move focus into the dialog on open and restore it on close.
   $effect(() => {
-    if (!open) return;
+    if (!shown) return;
     restoreTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     void tick().then(() => {
-      if (autofocus) dialog?.querySelector<HTMLInputElement>('input:not([disabled])')?.focus();
+      if (autofocus) dialog?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input:not([disabled]), textarea:not([disabled])')?.focus();
       else dialog?.focus();
     });
     return () => restoreTo?.focus();
   });
 
   function onKeydown(event: KeyboardEvent) {
-    if (open && event.key === 'Escape') {
+    if (shown && event.key === 'Escape') {
       event.stopPropagation();
       onclose();
     }
@@ -59,7 +65,7 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-{#if open}
+{#if shown}
   <div
     use:portal
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"

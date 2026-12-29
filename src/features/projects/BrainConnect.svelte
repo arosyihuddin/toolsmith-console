@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { untrack } from 'svelte';
-  import { Button, Input, Modal } from '$lib/components/ui';
+  import { Button, Input, Modal, OptionDropdown, Switch } from '$lib/components/ui';
   import { brainApi, createProjectOn, kinds, labels, listProjects, type Kind, type Preview, type Status } from '$lib/api/brain';
   import { instanceRegistry } from '$lib/stores/instances.svelte';
   import { errorMessage } from '$lib/api';
@@ -41,7 +41,22 @@
   // Which side is the hub: this one, unless only the other one already is.
   const hubIsHere = $derived(status.mode === 'hub' || targetStatus?.mode !== 'hub');
   const categoriesFixed = $derived(status.mode === 'hub' || targetStatus?.mode === 'hub');
-  const field = 'mt-1.5 block h-9 w-full rounded-lg border border-line-field bg-field px-2 text-sm text-fg';
+  const instanceOptions = $derived(others.map((item) => ({ value: item.id, label: item.name })));
+  const projectOptions = $derived([
+    ...choices.map((item) => ({ value: item.id, label: item.name, description: item.root })),
+    { value: NEW, label: t('Buat proyek baru…') },
+  ]);
+
+  // The parent unmounts this component on close, which would cut the modal's
+  // outro short. Close the modal first and hand back once it has faded out.
+  let open = $state(true);
+  function dismiss(then: () => void) {
+    open = false;
+    setTimeout(then, 200);
+  }
+  function toggleCategory(kind: Kind, on: boolean) {
+    categories = on ? kinds.filter((item) => item === kind || categories.includes(item)) : categories.filter((item) => item !== kind);
+  }
 
   async function loadProjects(id: string) {
     choices = []; targetProjectId = ''; targetStatus = null; error = '';
@@ -110,7 +125,7 @@
       progress = t('Menghubungkan…');
       const { brain, invitation } = await hubApi.invite();
       await joinApi.pair({ hubId: hubInstance.id, brain, invitation, categories });
-      connected();
+      dismiss(connected);
     } catch (e) {
       error = errorMessage(e, 'Gagal menghubungkan proyek.');
       step = 'choose';
@@ -118,26 +133,19 @@
   }
 </script>
 
-<Modal open title={t('Hubungkan ke instance lain')} width="max-w-lg" onclose={() => { if (!busy) close(); }}>
+<Modal {open} title={t('Hubungkan ke instance lain')} width="max-w-lg" onclose={() => { if (!busy) dismiss(close); }}>
   <div class="space-y-4 p-4 text-sm text-fg [overflow-wrap:anywhere]">
     {#if step === 'choose'}
       <p class="text-fg-muted">{t('Memori proyek {v0} akan dibagikan dua arah dengan proyek di instance lain.', { v0: project.name })}</p>
-      <label class="block">
-        {t('Instance tujuan')}
-        <select class={field} bind:value={targetId} disabled={busy}>
-          <option value="">{t('Pilih instance')}</option>
-          {#each others as item (item.id)}<option value={item.id}>{item.name}</option>{/each}
-        </select>
-      </label>
+      <div>
+        <p>{t('Instance tujuan')}</p>
+        <OptionDropdown label={t('Instance tujuan')} placeholder={t('Pilih instance')} class="mt-1.5 w-full" width="trigger" value={targetId} options={instanceOptions} disabled={busy} onchange={(next) => (targetId = next)} />
+      </div>
       {#if targetId}
-        <label class="block">
-          {t('Proyek di {v0}', { v0: target?.name ?? '' })}
-          <select class={field} bind:value={targetProjectId} disabled={busy} onchange={() => void loadTargetStatus()}>
-            <option value="">{t('Pilih proyek')}</option>
-            {#each choices as item (item.id)}<option value={item.id}>{item.name}, {item.root}</option>{/each}
-            <option value={NEW}>{t('Buat proyek baru…')}</option>
-          </select>
-        </label>
+        <div>
+          <p>{t('Proyek di {v0}', { v0: target?.name ?? '' })}</p>
+          <OptionDropdown label={t('Proyek di {v0}', { v0: target?.name ?? '' })} placeholder={t('Pilih proyek')} class="mt-1.5 w-full" width="trigger" value={targetProjectId} options={projectOptions} disabled={busy} onchange={(next) => { targetProjectId = next; void loadTargetStatus(); }} />
+        </div>
         {#if targetProjectId === NEW}
           <label class="block">
             {t('Folder proyek di {v0}', { v0: target?.name ?? '' })}
@@ -150,7 +158,7 @@
         {#if categoriesFixed}<p class="mb-1.5 text-xs text-fg-subtle">{t('Mengikuti pengaturan hub yang sudah ada.')}</p>{/if}
         <div class="grid grid-cols-2 gap-x-4">
           {#each kinds as kind (kind)}
-            <label class="flex items-center gap-2 py-1"><input type="checkbox" value={kind} bind:group={categories} disabled={busy || categoriesFixed} />{t(labels[kind])}</label>
+            <div class="flex items-center justify-between gap-3 py-1.5"><span>{t(labels[kind])}</span><Switch label={t(labels[kind])} checked={categories.includes(kind)} disabled={busy || categoriesFixed} onchange={(on) => toggleCategory(kind, on)} /></div>
           {/each}
         </div>
       </fieldset>
@@ -179,7 +187,7 @@
     {#if error}<p role="alert" class="text-danger">{t(error)}</p>{/if}
   </div>
   {#snippet footer()}
-    <Button size="sm" disabled={busy} onclick={() => (step === 'review' ? (step = 'choose') : close())}>{step === 'review' ? t('Kembali') : t('Batal')}</Button>
+    <Button size="sm" disabled={busy} onclick={() => (step === 'review' ? (step = 'choose') : dismiss(close))}>{step === 'review' ? t('Kembali') : t('Batal')}</Button>
     {#if step === 'choose'}
       <Button size="sm" variant="primary" disabled={busy || !targetId || (!targetProjectId)} onclick={() => void review()}>{busy ? t('Memuat…') : t('Lanjut')}</Button>
     {:else}

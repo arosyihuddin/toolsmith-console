@@ -17,13 +17,15 @@
     class?: string;
     /** field: filled box (forms). ghost: text with a chevron (toolbars, nav). */
     variant?: "field" | "ghost";
+    /** Shown in the trigger while no option matches `value`. */
+    placeholder?: string;
     onchange?: (value: T) => void;
   }
-  let { options, value, label, disabled = false, width = "w-64", placement = "bottom", offsetX = 0, class: className = "", variant = "field", onchange }: Props = $props();
+  let { options, value, label, disabled = false, width = "w-64", placement = "bottom", offsetX = 0, class: className = "", variant = "field", placeholder = "", onchange }: Props = $props();
   let open = $state(false);
   let list = $state<HTMLDivElement>();
   const selected = $derived(options.find((option) => option.value === value));
-  const selectedLabel = $derived(selected?.label ?? value);
+  const selectedLabel = $derived(selected?.label ?? (placeholder || value));
 
   function choose(next: T, close: () => void) {
     close();
@@ -73,7 +75,7 @@
         <span class="min-w-0 truncate sm:hidden">{t(selected.short)}</span>
         <span class="hidden min-w-0 truncate sm:inline">{t(selectedLabel)}</span>
       {:else}
-        <span class="min-w-0 truncate">{t(selectedLabel)}</span>
+        <span class={["min-w-0 truncate", !selected && placeholder && "text-fg-subtle"]}>{t(selectedLabel)}</span>
       {/if}
       <ChevronDown size={14} class={["shrink-0 text-fg-subtle transition-transform duration-150", menuOpen && "rotate-180"]} />
     </button>
