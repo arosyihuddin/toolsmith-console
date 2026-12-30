@@ -174,12 +174,11 @@
       {#if preview}
         {#if preview.local.blocked?.length}
           <div role="alert" class="text-danger">
-            {t('Periksa data sensitif atau referensi di luar proyek sebelum melanjutkan.')}
+            {t('Catatan berikut tidak ikut disinkronkan karena terlihat memuat rahasia atau merujuk repo lain:')}
             {#each preview.local.blocked as item (item)}<p class="font-mono text-xs">{item}</p>{/each}
           </div>
-        {:else}
-          <p class="text-fg-muted">{t('Isi saat ini: {v0}.', { v0: categories.map((kind) => `${t(labels[kind])} ${preview?.local.counts[kind] ?? 0}`).join(', ') })}</p>
         {/if}
+          <p class="text-fg-muted">{t('Isi saat ini: {v0}.', { v0: categories.map((kind) => `${t(labels[kind])} ${preview?.local.counts[kind] ?? 0}`).join(', ') })}</p>
       {/if}
       <p class="text-xs leading-5 text-fg-subtle">{t('Perubahan disinkronkan dua arah begitu terjadi. Kalau kedua sisi mengubah hal yang sama, bedanya muncul di Konflik untuk ditinjau. Instance tujuan harus bisa menjangkau alamat hub yang terdaftar di console.')}</p>
     {/if}
@@ -191,7 +190,7 @@
     {#if step === 'choose'}
       <Button size="sm" variant="primary" disabled={busy || !targetId || (!targetProjectId)} onclick={() => void review()}>{busy ? t('Memuat…') : t('Lanjut')}</Button>
     {:else}
-      <Button size="sm" variant="primary" disabled={busy || !!preview?.local.blocked?.length} onclick={() => void connect()}>{busy ? t('Menghubungkan…') : t('Hubungkan')}</Button>
+      <Button size="sm" variant="primary" disabled={busy} onclick={() => void connect()}>{busy ? t('Menghubungkan…') : t('Hubungkan')}</Button>
     {/if}
   {/snippet}
 </Modal>

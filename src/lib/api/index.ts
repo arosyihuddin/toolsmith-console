@@ -348,7 +348,7 @@ const jsonInit = (method: string, data: unknown): RequestInit => ({ method, head
 
 export const projectsApi = {
   list: async () => (await request<{ projects: Project[] }>('/api/projects')).projects,
-  create: async (root: string, name?: string) => (await request<{ project: Project }>('/api/projects', jsonInit('POST', { root, ...(name ? { name } : {}) }))).project,
+  create: async (root: string, name?: string, create?: boolean) => (await request<{ project: Project }>('/api/projects', jsonInit('POST', { root, ...(name ? { name } : {}), ...(create ? { create } : {}) }))).project,
   get: (id: string) => request<ProjectDetail>('/api/projects/' + enc(id)),
   update: async (id: string, patch: { name?: string; summary?: string }) => (await request<{ project: Project }>('/api/projects/' + enc(id), jsonInit('PATCH', patch))).project,
   remove: (id: string) => request<void>('/api/projects/' + enc(id), { method: 'DELETE' }),

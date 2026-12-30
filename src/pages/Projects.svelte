@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PathPicker from '$lib/components/workspace/PathPicker.svelte';
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from "svelte";
   import {
@@ -39,7 +40,9 @@
   let noteSaving = $state(false);
   let todoDraft = $state("");
   let addOpen = $state(false);
-  let addForm = $state({ root: "", name: "" });
+  let addForm = $state({ root: "~", name: "" });
+  let addNew = $state(true);
+  let picking = $state(false);
   let adding = $state(false);
   let addError = $state("");
   let deleteTarget = $state<Project | null>(null);
@@ -267,9 +270,9 @@
     adding = true;
     addError = "";
     try {
-      const project = await projectsApi.create(addForm.root.trim(), addForm.name.trim() || undefined);
+      const project = await projectsApi.create(addForm.root, addForm.name.trim() || undefined, addNew);
       addOpen = false;
-      addForm = { root: "", name: "" };
+      addForm = { root: "~", name: "" };
       await loadList();
       select(project.id);
     } catch (reason) {
@@ -543,19 +546,31 @@
   </div>
 </div>
 
-<Modal open={addOpen} title={t('Tambah proyek')} description={t('Daftarkan folder di server Toolsmith sebagai proyek.')} onclose={() => (addOpen = false)} width="max-w-lg">
+<Modal open={addOpen && !picking} title={t('Tambah proyek')} description={t('Daftarkan folder di server Toolsmith sebagai proyek.')} onclose={() => (addOpen = false)} width="max-w-lg">
   <form class="space-y-3 p-4" onsubmit={createProject}>
-    <label class="block space-y-1.5 text-sm"><span class="font-medium text-fg">{t('Folder')}</span>
-      <Input bind:value={addForm.root} placeholder={t('/path/ke/proyek')} class="font-mono" autofocus /></label>
-    <label class="block space-y-1.5 text-sm"><span class="font-medium text-fg">{t('Nama')} <span class="font-normal text-fg-faint">{t('(opsional)')}</span></span>
-      <Input bind:value={addForm.name} placeholder={t('Nama folder dipakai kalau kosong')} /></label>
+    <div class="flex gap-2">
+      <Button size="sm" variant={addNew ? 'primary' : 'secondary'} onclick={() => (addNew = true)}>{t('Folder baru')}</Button>
+      <Button size="sm" variant={addNew ? 'secondary' : 'primary'} onclick={() => (addNew = false)}>{t('Folder yang sudah ada')}</Button>
+    </div>
+    <div class="space-y-1.5 text-sm"><span class="font-medium text-fg">{addNew ? t('Lokasi') : t('Folder')}</span>
+      <div class="flex items-center gap-2">
+        <span class="min-w-0 flex-1 truncate font-mono text-xs text-fg-muted">{addForm.root}</span>
+        <Button variant="secondary" size="sm" onclick={() => (picking = true)}>{t('Pilih folder')}</Button>
+      </div>
+    </div>
+    <label class="block space-y-1.5 text-sm"><span class="font-medium text-fg">{t('Nama')}{#if !addNew} <span class="font-normal text-fg-faint">{t('(opsional)')}</span>{/if}</span>
+      <Input bind:value={addForm.name} placeholder={addNew ? 'toolsmith-mcp' : t('Nama folder dipakai kalau kosong')} /></label>
     {#if addError}<p class="text-sm text-danger" role="alert">{t(addError)}</p>{/if}
     <div class="flex justify-end gap-2 pt-1">
       <Button variant="secondary" size="sm" onclick={() => (addOpen = false)}>{t('Batal')}</Button>
-      <Button type="submit" variant="primary" size="sm" disabled={!addForm.root.trim() || adding}>{adding ? t("Menambah…") : t("Tambah")}</Button>
+      <Button type="submit" variant="primary" size="sm" disabled={(addNew && !addForm.name.trim()) || adding}>{adding ? t("Menambah…") : t("Tambah")}</Button>
     </div>
   </form>
 </Modal>
+
+<PathPicker open={picking} mode="directory" title={t('Pilih folder')} confirmLabel={t('Pilih')}
+  onselect={(path) => { addForm.root = path.startsWith('/') ? path : path === '.' ? '~' : '~/' + path; picking = false; }}
+  oncancel={() => (picking = false)} />
 
 <ConfirmDialog open={agentsMdConfirm} title={t('Simpan ringkasan ke AGENTS.md?')}
   description={t('Ringkasan ditulis ke AGENTS.md di folder proyek, di antara penanda Toolsmith. Bagian lain file itu tidak diubah. Perubahan ini akan ikut terlihat di git.')}
