@@ -55,7 +55,7 @@ export const toolCategories: {
   {
     id: "browser_automation",
     label: "Browser Automation",
-    description: "Mengendalikan browser lewat Toolsmith Extension: tab, klik, hover, drag, ketik, iframe, dialog, unggah dan unduh file, serta screenshot.",
+    description: "Mengendalikan browser lewat Toolsmith Extension (tab, klik, hover, drag, ketik, iframe, dialog, unggah dan unduh file, screenshot) dan membuka tab di container Brave.",
   },
   {
     id: "files_search",
