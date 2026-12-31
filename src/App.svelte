@@ -33,6 +33,7 @@
   import RemoteDesktop from './pages/RemoteDesktop.svelte';
   import Projects from './pages/Projects.svelte';
   import Skills from './pages/Skills.svelte';
+  import Shortcuts from './pages/Shortcuts.svelte';
   import ServerServices from './pages/ServerServices.svelte';
   import ServerLogs from './pages/ServerLogs.svelte';
   import ServerResources from './pages/ServerResources.svelte';
@@ -245,6 +246,8 @@
       <Projects />
     {:else if router.current === 'skills'}
       <Skills />
+    {:else if router.current === 'shortcuts'}
+      <Shortcuts />
     {:else if router.current === 'remote-desktop'}
       <RemoteDesktop />
   {:else if router.current === 'terminal'}

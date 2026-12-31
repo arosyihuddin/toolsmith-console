@@ -8,7 +8,7 @@ import type {
   ProjectTodo,
   ProjectTodoStatus,
   Skill,
-  SkillDetail,
+  SkillDetail, KeyboardShortcut,
   DiscoveredSkill,
   ProjectSkill,
   SkillFileContent,
@@ -373,5 +373,11 @@ export const skillsApi = {
   upload: async (filename: string, data: string, overwrite = false) => (await request<{ skill: Skill }>('/api/skills/upload', jsonInit('POST', { filename, data, overwrite }))).skill,
   forProject: async (projectId: string) => (await request<{ skills: ProjectSkill[] }>('/api/projects/' + enc(projectId) + '/skills')).skills,
   setForProject: async (projectId: string, name: string, enabled: boolean | null) => (await request<{ skill: ProjectSkill }>('/api/projects/' + enc(projectId) + '/skills/' + enc(name), jsonInit('PUT', { enabled }))).skill,
+};
+export const shortcutsApi = {
+  list: async () => (await request<{ shortcuts: KeyboardShortcut[] }>('/api/shortcuts')).shortcuts,
+  create: (input: { name: string; keys: string }) => request<{ shortcut: KeyboardShortcut }>('/api/shortcuts', jsonInit('POST', input)),
+  update: (id: string, input: { name: string; keys: string }) => request<{ shortcut: KeyboardShortcut }>('/api/shortcuts/' + enc(id), jsonInit('PATCH', input)),
+  remove: (id: string) => request<{ deleted: boolean }>('/api/shortcuts/' + enc(id), { method: 'DELETE' }),
 };
 export * from './server';

@@ -371,3 +371,5 @@ export interface SkillDetail extends Skill { path: string; content: string; file
 export interface DiscoveredSkill { path: string; name: string; description: string; origin: string; imported: boolean; error?: string }
 export interface ProjectSkill { name: string; description: string; hasScripts: boolean; enabled: boolean; override: boolean | null; enabledByDefault: boolean }
 export interface SkillFileContent { path: string; size: number; text?: string; binary?: boolean; truncated?: boolean }
+
+export interface KeyboardShortcut { id: string; name: string; keys: string; createdAt: string; updatedAt: string }

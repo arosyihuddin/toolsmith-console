@@ -6,6 +6,7 @@ import {
   Gauge,
   Logs as LogsIcon,
   Folder,
+  Keyboard,
   FolderGit2,
   KeyRound,
   LayoutDashboard,
@@ -25,7 +26,7 @@ import {
 } from '@lucide/svelte';
 
 export type RouteId =
-  | 'overview' | 'tools' | 'upstream' | 'approvals' | 'credentials' | 'remote-desktop' | 'projects' | 'skills'
+  | 'overview' | 'tools' | 'upstream' | 'approvals' | 'credentials' | 'remote-desktop' | 'projects' | 'skills' | 'shortcuts'
   | 'terminal' | 'logs' | 'tunnels' | 'processes'
   | 'server-services' | 'server-logs' | 'server-resources' | 'server-ports' | 'server-schedule' | 'server-disk' | 'server-security'
   | 'workspace-favorites' | 'workspace-files' | 'workspace-editor';
@@ -46,6 +47,7 @@ export const routes: Record<RouteId, RouteDef> = {
   credentials: { id: 'credentials', path: '/credentials', title: 'Akun browser', icon: KeyRound },
   projects: { id: 'projects', path: '/projects', title: 'Proyek', icon: FolderGit2 },
   skills: { id: 'skills', path: '/skills', title: 'Skill', icon: Sparkles },
+  shortcuts: { id: 'shortcuts', path: '/shortcuts', title: 'Shortcut', icon: Keyboard },
   'remote-desktop': { id: 'remote-desktop', path: '/remote-desktop', title: 'Remote Desktop', icon: MonitorSmartphone },
   terminal: { id: 'terminal', path: '/terminal', title: 'Terminal', icon: TerminalIcon },
   logs: { id: 'logs', path: '/logs', title: 'Logs', icon: ScrollText },
@@ -63,7 +65,7 @@ export const routes: Record<RouteId, RouteDef> = {
   'workspace-editor': { id: 'workspace-editor', path: '/workspace/editor', title: 'Editor', icon: Code2 },
 };
 
-export const mainNav: RouteId[] = ['overview', 'projects', 'skills', 'tools', 'upstream', 'approvals', 'credentials', 'remote-desktop', 'terminal', 'processes', 'logs', 'tunnels'];
+export const mainNav: RouteId[] = ['overview', 'projects', 'skills', 'shortcuts', 'tools', 'upstream', 'approvals', 'credentials', 'remote-desktop', 'terminal', 'processes', 'logs', 'tunnels'];
 export const workspaceNav: RouteId[] = ['workspace-favorites', 'workspace-files', 'workspace-editor'];
 /** Server pages; in Full mode they form their own sidebar group. */
 export const serverPages: RouteId[] = ['server-services', 'server-logs', 'server-resources', 'server-disk', 'server-ports', 'server-schedule', 'server-security'];

@@ -277,6 +277,7 @@ const exact: Record<string, string[]> = {
   "/api/approvals": ["GET"],
   "/api/approvals/clear": ["POST"],
   "/api/credentials": ["GET", "POST"],
+  "/api/shortcuts": ["GET", "POST"],
   "/api/profile": ["GET", "PUT"],
   "/api/workspace": ["GET", "DELETE"],
   "/api/workspace/state": ["GET"],
@@ -323,6 +324,8 @@ function allowed(path: string, method: string) {
   if (/^\/api\/upstream\/[^/]+\/tools\/.+$/.test(path)) return method === "PATCH";
   if (/^\/api\/approvals\/[^/]+\/(approve|deny)$/.test(path))
     return method === "POST";
+  if (/^\/api\/shortcuts\/[0-9a-f-]{36}$/.test(path))
+    return method === "PATCH" || method === "DELETE";
   if (/^\/api\/credentials\/[0-9a-f-]{36}$/.test(path))
     return method === "PATCH" || method === "DELETE";
   if (path === "/api/sessions") return method === "POST";

@@ -232,6 +232,7 @@ function runtimeRouteAllowed(path: string, method: string): boolean {
     "/api/approvals": ["GET"],
     "/api/approvals/clear": ["POST"],
     "/api/credentials": ["GET", "POST"],
+    "/api/shortcuts": ["GET", "POST"],
     "/api/profile": ["GET", "PUT"],
     "/api/workspace": ["GET", "DELETE"],
     "/api/workspace/state": ["GET"],
@@ -274,6 +275,7 @@ function runtimeRouteAllowed(path: string, method: string): boolean {
   if (new RegExp("^/api/upstream/[^/]+/reconnect$").test(path)) return method === "POST";
   if (new RegExp("^/api/upstream/[^/]+/tools/.+$").test(path)) return method === "PATCH";
   if (new RegExp("^/api/approvals/[^/]+/(approve|deny)$").test(path)) return method === "POST";
+  if (/^\/api\/shortcuts\/[0-9a-f-]{36}$/.test(path)) return method === "PATCH" || method === "DELETE";
   if (new RegExp("^/api/credentials/[0-9a-f-]{36}$").test(path)) return method === "PATCH" || method === "DELETE";
   return false;
 }
