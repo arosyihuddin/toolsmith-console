@@ -26,7 +26,10 @@
     onclick={ontoggle}
   >
     <span class="font-mono text-xs text-fg-faint">{formatTime(log.timestamp)}</span>
-    <span class="min-w-0 truncate font-mono text-sm text-fg">{log.toolName}</span>
+    <span class="flex min-w-0 flex-col items-start overflow-hidden">
+      <span class="max-w-full truncate font-mono text-sm text-fg">{log.toolName}</span>
+      <span class="max-w-full truncate text-xs text-fg-faint">{t('MCP client')}: {log.clientName || t('Unknown client')}</span>
+    </span>
     <span class="hidden text-right font-mono text-xs text-fg-faint sm:block">{t('{v0}ms', { v0: log.durationMs ?? '-' })}</span>
     <span class="justify-self-end">
       <Badge {tone} class="gap-1.5 uppercase tracking-wide">

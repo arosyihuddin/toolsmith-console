@@ -69,6 +69,7 @@ export const DICTIONARY: [id: string, en: string][] = [
   ["Coba kata pencarian atau filter lain.", "Try another search or filter."],
   ["Koneksi tidak bisa dimuat", "Unable to load connections"],
   ["Client tidak dikenal", "Unknown client"],
+  ["Client MCP", "MCP client"],
   ["Perbarui Toolsmith ke v0.10 atau lebih baru untuk mencatat koneksi client MCP.", "Update Toolsmith to v0.10 or newer to record MCP client connections."],
   ["User agent", "User agent"],
   ["stdio ditutup", "stdio closed"],

@@ -145,6 +145,7 @@ export interface ToolCallLog {
   timestamp: string;
   requestId: string | null;
   sessionId: string | null;
+  clientName?: string | null;
   toolName: string;
   status: string;
   approval: string | null;

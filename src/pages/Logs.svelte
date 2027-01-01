@@ -103,7 +103,7 @@
     let added = 0;
     for (const log of updates) {
       const at = index.get(log.id);
-      if (at !== undefined) next[at] = log;
+      if (at !== undefined) next[at] = { ...next[at], ...log };
       else if (live) { next.unshift(log); added++; }
       else if (!index.has(log.id)) newCalls++;
     }
