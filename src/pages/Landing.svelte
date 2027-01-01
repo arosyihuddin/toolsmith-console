@@ -14,11 +14,19 @@
   const lang = $derived<Lang>(i18n.lang);
   const setLang = (next: Lang) => i18n.setPref(next);
 
-  const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install.sh | bash';
   const REPO = 'https://github.com/arosyihuddin/toolsmith-mcp';
-  let copied = $state(false);
-  async function copyInstall() {
-    try { await navigator.clipboard.writeText(INSTALL); copied = true; setTimeout(() => (copied = false), 1600); } catch { /* ignore */ }
+  const RELEASES = `${REPO}/releases/latest`;
+  const installCommands = {
+    linux: 'curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install.sh | bash',
+    termux: 'curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install-termux.sh | bash',
+  } as const;
+  let copied = $state<string | null>(null);
+  async function copyInstall(id: string, command: string) {
+    try {
+      await navigator.clipboard.writeText(command);
+      copied = id;
+      window.setTimeout(() => { if (copied === id) copied = null; }, 1600);
+    } catch { copied = null; }
   }
 
   // The nav sits on the hero; it only gains a backdrop once the page scrolls.
@@ -79,7 +87,7 @@
       ],
       howTitle: 'Pemasangan',
       steps: [
-        ['Pasang di komputer Anda', 'Linux dengan systemd. Toolsmith berjalan sebagai service milik user Anda, tanpa root.'],
+        ['Pasang sesuai OS', 'Linux memakai service systemd, Android memakai Termux, sedangkan Windows dan macOS menjalankan server secara manual.'],
         ['Hubungkan agent', 'Tambahkan Toolsmith sebagai MCP server di Claude, Codex, Cursor, atau klien lain, lewat HTTP atau STDIO.'],
         ['Atur dari console', 'Setujui permintaan, atur izin tool, dan kelola proyek, skill, serta akun browser.'],
       ],
@@ -114,7 +122,7 @@
       ],
       howTitle: 'Install',
       steps: [
-        ['Install on your computer', 'Linux with systemd. Toolsmith runs as a service owned by your user, without root.'],
+        ['Install for your OS', 'Linux uses a systemd service, Android uses Termux, while Windows and macOS run the server manually.'],
         ['Connect your agents', 'Add Toolsmith as an MCP server in Claude, Codex, Cursor or another client, over HTTP or STDIO.'],
         ['Manage from the console', 'Approve requests, set tool permissions and manage projects, skills and browser accounts.'],
       ],
@@ -245,22 +253,51 @@
     <section id="pasang" class="scroll-mt-20 border-t border-line bg-canvas">
       <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
         <h2 class="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">{t.howTitle}</h2>
-        <div class="mt-8 flex items-center gap-2 overflow-hidden rounded-2xl border border-line bg-surface p-2 pl-4">
-          <span class="select-none font-mono text-sm text-fg-faint" aria-hidden="true">$</span>
-          <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm text-fg">{INSTALL}</code>
-          <button type="button" onclick={copyInstall} class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-button px-3 text-sm font-medium text-fg ring-1 ring-line transition-colors hover:bg-surface-hover dark:ring-transparent">
-            {#if copied}<Check size={14} class="text-success" />{t.copied}{:else}<Copy size={14} />{t.copy}{/if}
-          </button>
+        <div class="mt-7 grid gap-3 sm:grid-cols-2">
+          <article class="min-w-0 rounded-xl border border-line bg-surface p-4">
+            <h3 class="font-semibold">Linux · systemd</h3>
+            <div class="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-line bg-canvas p-2">
+              <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-fg">{installCommands.linux}</code>
+              <button type="button" onclick={() => void copyInstall('linux', installCommands.linux)} aria-label={lang === 'id' ? 'Salin perintah Linux' : 'Copy Linux command'} class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-button px-2.5 text-xs font-medium text-fg hover:bg-surface-hover">
+                {#if copied === 'linux'}<Check size={13} class="text-success" />{t.copied}{:else}<Copy size={13} />{t.copy}{/if}
+              </button>
+            </div>
+            <p class="mt-2 text-xs text-fg-faint">{lang === 'id' ? 'Service otomatis · tanpa root' : 'Automatic service · no root'}</p>
+          </article>
+          <article class="min-w-0 rounded-xl border border-line bg-surface p-4">
+            <h3 class="font-semibold">Termux · Android (arm64)</h3>
+            <div class="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-line bg-canvas p-2">
+              <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-fg">{installCommands.termux}</code>
+              <button type="button" onclick={() => void copyInstall('termux', installCommands.termux)} aria-label={lang === 'id' ? 'Salin perintah Termux' : 'Copy Termux command'} class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-button px-2.5 text-xs font-medium text-fg hover:bg-surface-hover">
+                {#if copied === 'termux'}<Check size={13} class="text-success" />{t.copied}{:else}<Copy size={13} />{t.copy}{/if}
+              </button>
+            </div>
+            <p class="mt-2 text-xs text-fg-faint">{lang === 'id' ? 'termux-services · belum diuji di HP fisik' : 'termux-services · not tested on a physical phone'}</p>
+          </article>
+          <article class="min-w-0 rounded-xl border border-line bg-surface p-4">
+            <h3 class="font-semibold">Windows · x64</h3>
+            <a href={RELEASES} target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium text-fg transition hover:bg-surface-hover">{lang === 'id' ? 'Unduh release' : 'Download release'} <ExternalLink size={14} /></a>
+            <div class="mt-2 flex min-w-0 items-center gap-2 rounded-lg border border-line bg-canvas p-2">
+              <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-fg">toolsmith.exe install</code>
+              <button type="button" onclick={() => void copyInstall('windows', 'toolsmith.exe install')} aria-label={lang === 'id' ? 'Salin perintah Windows' : 'Copy Windows command'} class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-button px-2.5 text-xs font-medium text-fg hover:bg-surface-hover">
+                {#if copied === 'windows'}<Check size={13} class="text-success" />{t.copied}{:else}<Copy size={13} />{t.copy}{/if}
+              </button>
+            </div>
+            <p class="mt-2 text-xs text-fg-faint">{lang === 'id' ? 'Jalankan server manual' : 'Start server manually'}</p>
+          </article>
+          <article class="min-w-0 rounded-xl border border-line bg-surface p-4">
+            <h3 class="font-semibold">macOS · Intel / Apple Silicon</h3>
+            <a href={RELEASES} target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium text-fg transition hover:bg-surface-hover">{lang === 'id' ? 'Unduh release' : 'Download release'} <ExternalLink size={14} /></a>
+            <div class="mt-2 flex min-w-0 items-center gap-2 rounded-lg border border-line bg-canvas p-2">
+              <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-fg">./toolsmith install</code>
+              <button type="button" onclick={() => void copyInstall('macos', './toolsmith install')} aria-label={lang === 'id' ? 'Salin perintah macOS' : 'Copy macOS command'} class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-button px-2.5 text-xs font-medium text-fg hover:bg-surface-hover">
+                {#if copied === 'macos'}<Check size={13} class="text-success" />{t.copied}{:else}<Copy size={13} />{t.copy}{/if}
+              </button>
+            </div>
+            <p class="mt-2 text-xs text-fg-faint">{lang === 'id' ? 'Jalankan server manual' : 'Start server manually'}</p>
+          </article>
         </div>
-        <ol class="mt-12 grid gap-10 md:grid-cols-3">
-          {#each t.steps as [title, text], index (title)}
-            <li class="border-t border-line-strong pt-5">
-              <span class="font-mono text-sm text-fg-faint">{index + 1}</span>
-              <h3 class="mt-2 text-md font-semibold">{title}</h3>
-              <p class="mt-2 text-base leading-6 text-fg-muted">{text}</p>
-            </li>
-          {/each}
-        </ol>
+        <p class="mt-4 text-xs text-fg-faint">{lang === 'id' ? 'Desktop input dan securefs hanya Linux. Windows/macOS belum always-on service. Termux stable; nightly dan panduan lengkap ada di' : 'Desktop input and securefs are Linux-only. Windows/macOS have no always-on service. Termux stable; nightly and full instructions are in'} <a href="/install" class="font-medium text-accent underline-offset-2 hover:underline">/install</a>.</p>
       </div>
     </section>
 

@@ -17,6 +17,7 @@
   import { theme } from '$lib/stores/theme.svelte';
   import { ui } from '$lib/stores/ui.svelte';
   import Overview from './pages/Overview.svelte';
+  import InstallGuide from './pages/InstallGuide.svelte';
   import Logs from './pages/Logs.svelte';
   import Tunnels from './pages/Tunnels.svelte';
   import Processes from './pages/Processes.svelte';
@@ -234,6 +235,8 @@
   >
     {#if router.current === 'overview'}
       <Overview />
+    {:else if router.current === 'install'}
+      <InstallGuide />
     {:else if router.current === 'tools'}
       <Tools />
     {:else if router.current === 'upstream'}

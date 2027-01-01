@@ -1,5 +1,6 @@
 import {
   Activity,
+  Download,
   Boxes,
   Cable,
   Code2,
@@ -26,7 +27,7 @@ import {
 } from '@lucide/svelte';
 
 export type RouteId =
-  | 'overview' | 'tools' | 'upstream' | 'approvals' | 'credentials' | 'remote-desktop' | 'projects' | 'skills' | 'shortcuts'
+  | 'overview' | 'install' | 'tools' | 'upstream' | 'approvals' | 'credentials' | 'remote-desktop' | 'projects' | 'skills' | 'shortcuts'
   | 'terminal' | 'logs' | 'tunnels' | 'processes'
   | 'server-services' | 'server-logs' | 'server-resources' | 'server-ports' | 'server-schedule' | 'server-disk' | 'server-security'
   | 'workspace-favorites' | 'workspace-files' | 'workspace-editor';
@@ -41,6 +42,7 @@ export interface RouteDef {
 /** Single source of truth for URLs, titles and navigation icons. */
 export const routes: Record<RouteId, RouteDef> = {
   overview: { id: 'overview', path: '/overview', title: 'Overview', icon: LayoutDashboard },
+  install: { id: 'install', path: '/install', title: 'Install', icon: Download },
   tools: { id: 'tools', path: '/tools', title: 'Tools', icon: Wrench },
   upstream: { id: 'upstream', path: '/upstream', title: 'Upstream MCP', icon: Plug },
   approvals: { id: 'approvals', path: '/approvals', title: 'Approvals', icon: ShieldCheck },
@@ -65,7 +67,7 @@ export const routes: Record<RouteId, RouteDef> = {
   'workspace-editor': { id: 'workspace-editor', path: '/workspace/editor', title: 'Editor', icon: Code2 },
 };
 
-export const mainNav: RouteId[] = ['overview', 'projects', 'skills', 'shortcuts', 'tools', 'upstream', 'approvals', 'credentials', 'remote-desktop', 'terminal', 'processes', 'logs', 'tunnels'];
+export const mainNav: RouteId[] = ['overview', 'install', 'projects', 'skills', 'shortcuts', 'tools', 'upstream', 'approvals', 'credentials', 'remote-desktop', 'terminal', 'processes', 'logs', 'tunnels'];
 export const workspaceNav: RouteId[] = ['workspace-favorites', 'workspace-files', 'workspace-editor'];
 /** Server pages; in Full mode they form their own sidebar group. */
 export const serverPages: RouteId[] = ['server-services', 'server-logs', 'server-resources', 'server-disk', 'server-ports', 'server-schedule', 'server-security'];
