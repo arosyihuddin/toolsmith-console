@@ -25,9 +25,11 @@ test("pairing resolves an owned hub and never forwards browser-supplied endpoint
   }
   expect(await pair({ hubId: "other" })).toBeNull();
   expect(await pair({ hubId: "registered", endpoint: "https://other.example" })).toBeNull();
-  expect(JSON.parse((await pair({ hubId: "registered", categories: ["todo"], extra: true }))!)).toEqual({
+  const allCategories = ["summary", "handoff", "todo", "decision", "knowledge"];
+  expect(JSON.parse((await pair({ hubId: "registered", categories: allCategories, pullOnly: true, extra: true }))!)).toEqual({
     endpoint: "https://hub.example",
-    categories: ["todo"],
+    categories: allCategories,
+    pullOnly: true,
   });
 });
 

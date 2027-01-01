@@ -1,10 +1,12 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { untrack } from 'svelte';
-  import { Button, Input, Modal, OptionDropdown, Switch } from '$lib/components/ui';
-  import { brainApi, createProjectOn, kinds, labels, listProjects, type Kind, type Preview, type Status } from '$lib/api/brain';
+  import { Button, Modal, OptionDropdown, Switch } from '$lib/components/ui';
+  import { brainApi, createProjectOn, kinds, labels, listFoldersOn, listProjects, type FolderListing, type Kind, type Preview, type Status } from '$lib/api/brain';
   import { instanceRegistry } from '$lib/stores/instances.svelte';
   import { errorMessage } from '$lib/api';
+  import FolderPicker from './FolderPicker.svelte';
+  import { planProjectFolder } from '$lib/utils/workspace';
   import type { Instance } from '$lib/api/instances';
   import type { Project } from '$lib/types';
 
@@ -27,9 +29,13 @@
   let targetId = $state(untrack(() => (instanceRegistry.items.filter((item) => item.id !== instance.id).length === 1 ? instanceRegistry.items.find((item) => item.id !== instance.id)!.id : '')));
   let choices = $state<Project[]>([]);
   let targetProjectId = $state('');
-  let newRoot = $state('');
+  // New project on the target: the folder browsed to there, and what it resolves to.
+  let picked = $state('');
+  let folder = $state<ReturnType<typeof planProjectFolder> | null>(null);
+  let picking = $state(false);
   let targetStatus = $state<Status | null>(null);
   let categories = $state<Kind[]>(untrack(() => (status.mode === 'hub' && status.categories ? [...status.categories] : [...kinds])));
+  let pullOnly = $state(true);
   let preview = $state<Preview | null>(null);
   let step = $state<'choose' | 'review'>('choose');
   let busy = $state(false);
@@ -60,18 +66,34 @@
 
   async function loadProjects(id: string) {
     choices = []; targetProjectId = ''; targetStatus = null; error = '';
+    picked = ''; folder = null; picking = false;
     if (!id) return;
     busy = true;
     try {
       choices = (await listProjects(id)).projects;
       // Same folder name on the other side is the likely match.
       const match = choices.find((item) => item.name === project.name);
-      targetProjectId = match?.id ?? (choices.length ? '' : NEW);
-      if (match) await loadTargetStatus();
+      if (match) { targetProjectId = match.id; await loadTargetStatus(); }
+      else selectProject(NEW);
     } catch (e) { error = errorMessage(e, 'Proyek di instance itu tidak bisa dimuat.'); }
     finally { busy = false; }
   }
   $effect(() => { const id = targetId; untrack(() => void loadProjects(id)); });
+
+  function selectProject(id: string) {
+    targetProjectId = id; error = '';
+    if (id === NEW) { targetStatus = null; picking = !folder; }
+    else void loadTargetStatus();
+  }
+
+  function chooseFolder(listing: FolderListing) {
+    picking = false; error = ''; picked = listing.path;
+    const plan = planProjectFolder(listing, project.name);
+    // A folder that is already a project there is connected to, not added again.
+    const registered = choices.find((item) => item.id === plan.projectId);
+    folder = registered ? null : plan;
+    if (registered) selectProject(registered.id);
+  }
 
   async function loadTargetStatus() {
     targetStatus = null;
@@ -84,7 +106,7 @@
 
   function problem(): string {
     if (!target) return t('Pilih instance tujuan.');
-    if (targetProjectId === NEW && !newRoot.trim().startsWith('/')) return t('Isi folder proyek di instance tujuan, berupa path absolut.');
+    if (targetProjectId === NEW && !folder) return t('Pilih folder proyek di instance tujuan.');
     if (!targetProjectId) return t('Pilih proyek tujuan.');
     if (targetStatus?.mode === 'replica') return t('Proyek tujuan sudah terhubung ke hub lain. Putuskan dulu tautannya di sana.');
     if (targetStatus?.protocol !== undefined && targetStatus.protocol !== 1) return t('Toolsmith di instance tujuan perlu diperbarui ke versi yang mendukung Brain.');
@@ -111,7 +133,8 @@
       let remoteProject = targetProject;
       if (targetProjectId === NEW) {
         progress = t('Membuat proyek di {v0}…', { v0: target!.name });
-        remoteProject = await createProjectOn(targetId, newRoot.trim());
+        remoteProject = await createProjectOn(targetId, folder!);
+        choices = [...choices, remoteProject];
         targetProjectId = remoteProject.id;
       }
       const here = brainApi(instance.id, project.id);
@@ -124,7 +147,7 @@
       }
       progress = t('Menghubungkan…');
       const { brain, invitation } = await hubApi.invite();
-      await joinApi.pair({ hubId: hubInstance.id, brain, invitation, categories });
+      await joinApi.pair({ hubId: hubInstance.id, brain, invitation, categories, pullOnly });
       dismiss(connected);
     } catch (e) {
       error = errorMessage(e, 'Gagal menghubungkan proyek.');
@@ -133,7 +156,7 @@
   }
 </script>
 
-<Modal {open} title={t('Hubungkan ke instance lain')} width="max-w-lg" onclose={() => { if (!busy) dismiss(close); }}>
+<Modal open={open && !picking} title={t('Hubungkan ke instance lain')} width="max-w-lg" onclose={() => { if (!busy) dismiss(close); }}>
   <div class="space-y-4 p-4 text-sm text-fg [overflow-wrap:anywhere]">
     {#if step === 'choose'}
       <p class="text-fg-muted">{t('Memori proyek {v0} akan dibagikan dua arah dengan proyek di instance lain.', { v0: project.name })}</p>
@@ -144,13 +167,17 @@
       {#if targetId}
         <div>
           <p>{t('Proyek di {v0}', { v0: target?.name ?? '' })}</p>
-          <OptionDropdown label={t('Proyek di {v0}', { v0: target?.name ?? '' })} placeholder={t('Pilih proyek')} class="mt-1.5 w-full" width="trigger" value={targetProjectId} options={projectOptions} disabled={busy} onchange={(next) => { targetProjectId = next; void loadTargetStatus(); }} />
+          <OptionDropdown label={t('Proyek di {v0}', { v0: target?.name ?? '' })} placeholder={t('Pilih proyek')} class="mt-1.5 w-full" width="trigger" value={targetProjectId} options={projectOptions} disabled={busy} onchange={selectProject} />
         </div>
         {#if targetProjectId === NEW}
-          <label class="block">
-            {t('Folder proyek di {v0}', { v0: target?.name ?? '' })}
-            <Input bind:value={newRoot} placeholder="/home/user/project" class="mt-1.5 font-mono text-sm" spellcheck="false" />
-          </label>
+          <div>
+            <p>{t('Folder proyek di {v0}', { v0: target?.name ?? '' })}</p>
+            <div class="mt-1.5 flex items-center gap-2">
+              <span class="min-w-0 flex-1 font-mono text-xs text-fg-muted">{folder?.path ?? t('Belum dipilih')}</span>
+              <Button variant="secondary" size="sm" disabled={busy} onclick={() => (picking = true)}>{t('Pilih folder')}</Button>
+            </div>
+            {#if folder}<p class="mt-1 text-xs text-fg-subtle">{folder.exists ? t('Folder yang sudah ada akan dipakai.') : t('Folder ini belum ada dan akan dibuat otomatis.')}</p>{/if}
+          </div>
         {/if}
       {/if}
       <fieldset>
@@ -167,7 +194,7 @@
         <dt class="text-fg-subtle">{t('Hub')}</dt>
         <dd>{hubIsHere ? `${instance.name}, ${project.name}` : `${target?.name}, ${targetProject?.name}`}</dd>
         <dt class="text-fg-subtle">{t('Bergabung')}</dt>
-        <dd>{hubIsHere ? `${target?.name}, ${targetProjectId === NEW ? newRoot : targetProject?.name}` : `${instance.name}, ${project.name}`}</dd>
+        <dd>{hubIsHere ? `${target?.name}, ${targetProjectId === NEW ? folder?.path : targetProject?.name}` : `${instance.name}, ${project.name}`}</dd>
         <dt class="text-fg-subtle">{t('Dibagikan')}</dt>
         <dd>{categories.map((kind) => t(labels[kind])).join(', ')}</dd>
       </dl>
@@ -180,7 +207,11 @@
         {/if}
           <p class="text-fg-muted">{t('Isi saat ini: {v0}.', { v0: categories.map((kind) => `${t(labels[kind])} ${preview?.local.counts[kind] ?? 0}`).join(', ') })}</p>
       {/if}
-      <p class="text-xs leading-5 text-fg-subtle">{t('Perubahan disinkronkan dua arah begitu terjadi. Kalau kedua sisi mengubah hal yang sama, bedanya muncul di Konflik untuk ditinjau. Instance tujuan harus bisa menjangkau alamat hub yang terdaftar di console.')}</p>
+      <div class="flex items-center justify-between gap-3 rounded-lg border border-line p-3">
+        <div><p class="font-medium">{t('Sinkronisasi satu arah')}</p><p class="text-xs text-fg-muted">{t('Replika hanya menerima perubahan dari hub. Perubahan lokal di replika tidak dikirim ke hub.')}</p></div>
+        <Switch label={t('Sinkronisasi satu arah')} checked={pullOnly} disabled={busy} onchange={(on) => (pullOnly = on)} />
+      </div>
+      <p class="text-xs leading-5 text-fg-subtle">{t('Instance tujuan harus bisa menjangkau alamat hub yang terdaftar di console.')}</p>
     {/if}
     {#if progress}<p class="text-fg-muted" role="status">{progress}</p>{/if}
     {#if error}<p role="alert" class="text-danger">{t(error)}</p>{/if}
@@ -194,3 +225,8 @@
     {/if}
   {/snippet}
 </Modal>
+
+{#key targetId}
+  <FolderPicker open={open && picking} instance={targetId} title={t('Folder proyek di {v0}', { v0: target?.name ?? '' })}
+    initialPath={picked} onselect={chooseFolder} oncancel={() => (picking = false)} />
+{/key}

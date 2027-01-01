@@ -30,6 +30,7 @@
   let selectedId = $state<string | null>(null);
   let detail = $state<ProjectDetail | null>(null);
   let detailLoading = $state(false);
+  let detailError = $state("");
   let tab = $state<Tab>("summary");
 
   let summaryDraft = $state("");
@@ -110,13 +111,20 @@
   async function loadDetail(id: string, keepDraft = false) {
     const version = ++detailVersion;
     detailLoading = !detail || detail.project.id !== id;
+    detailError = "";
     try {
       const next = await projectsApi.get(id);
       if (version !== detailVersion || selectedId !== id) return;
       if (!keepDraft || !detail || detail.project.id !== id || !summaryDirty) summaryDraft = next.project.summary;
       detail = next;
     } catch (reason) {
-      if (version === detailVersion) toast.error("Gagal memuat proyek", errorMessage(reason, ""));
+      if (version === detailVersion) {
+        const message = errorMessage(reason, "Gagal memuat proyek");
+        detailError = message === "not_found"
+          ? "Endpoint detail proyek belum tersedia di backend runtime. Perbarui backend lalu coba lagi."
+          : message;
+        toast.error("Gagal memuat proyek", detailError);
+      }
     } finally {
       if (version === detailVersion) detailLoading = false;
     }
@@ -127,6 +135,7 @@
     detailLoading = false;
     selectedId = id;
     detail = null;
+    detailError = "";
     projectSkills = null;
     try { id ? localStorage.setItem(SELECTED_KEY, id) : localStorage.removeItem(SELECTED_KEY); } catch {}
     if (id) void loadDetail(id);
@@ -356,8 +365,15 @@
       <div class="h-full rounded-xl border border-line bg-surface-raised">
         <EmptyState icon={Bot} title={t('Pilih proyek')} description={t('Lihat dan perbaiki ringkasan, catatan serah terima, todo, dan aktivitas yang dibagikan antar agent.')} />
       </div>
-    {:else if detailLoading || !detail}
+    {:else if detailLoading}
       <div class="h-full rounded-xl border border-line bg-surface-raised"><ListSkeleton rows={4} label={t('Memuat detail proyek')} /></div>
+    {:else if detailError || !detail}
+      <div class="flex h-full flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-raised p-6 text-center">
+        <p class="max-w-lg text-sm text-danger" role="alert">{detailError || t('Detail proyek tidak tersedia.')}</p>
+        <Button size="sm" variant="secondary" onclick={() => selectedId && void loadDetail(selectedId)} disabled={!selectedId}>
+          <RefreshCw size={13} /> {t('Coba lagi')}
+        </Button>
+      </div>
     {:else}
       {@const project = detail.project}
       <Panel class="h-full" title={project.name} description={project.root}>

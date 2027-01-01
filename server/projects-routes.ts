@@ -3,6 +3,8 @@ const ID = "[0-9a-f-]{36}";
 const NAME = "[a-z0-9][a-z0-9._-]{0,63}";
 const rules: [RegExp, string[]][] = [
   [/^\/api\/projects$/, ["GET", "POST"]],
+  // Folder picker for new projects (Go runtime).
+  [/^\/api\/folders$/, ["GET"]],
   [new RegExp(`^/api/projects/${ID}$`), ["GET", "PATCH", "DELETE"]],
   [new RegExp(`^/api/projects/${ID}/agents-md$`), ["POST"]],
   [new RegExp(`^/api/projects/${ID}/activity$`), ["GET"]],
@@ -45,7 +47,7 @@ function privateHost(hostname: string): boolean {
 export async function pairingBody(req: Request, path: string, lookup: (id: string) => Promise<string | undefined>) {
   const data = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!data || typeof data !== "object" || "endpoint" in data) return null;
-  const { hubId, categories, brain, invitation, confirm } = data;
+  const { hubId, categories, brain, invitation, confirm, pullOnly } = data;
   if (!hubId && path.endsWith("/preview")) return JSON.stringify({ categories });
   if (typeof hubId !== "string") return null;
   const base = await lookup(hubId);
@@ -53,5 +55,5 @@ export async function pairingBody(req: Request, path: string, lookup: (id: strin
   const url = new URL(base);
   if (url.pathname !== "/" || url.username || url.password || url.search || url.hash) return null;
   if (url.protocol !== "https:" && !(url.protocol === "http:" && privateHost(url.hostname))) return null;
-  return JSON.stringify({ endpoint: url.origin, categories, brain, invitation, confirm });
+  return JSON.stringify({ endpoint: url.origin, categories, brain, invitation, confirm, pullOnly });
 }

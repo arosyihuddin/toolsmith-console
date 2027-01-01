@@ -31,6 +31,7 @@ export interface Status {
   synced?: string;
   conflicts: number;
   pending: number;
+  pullOnly?: boolean;
 }
 export interface Memory {
   id: string;
@@ -113,15 +114,30 @@ export interface Pairing {
   hubId?: string;
   brain?: string;
   invitation?: string;
+  pullOnly?: boolean;
 }
 
-function runtime(id: string) {
-  return "/control/v1/instances/" + encodeURIComponent(id) + "/runtime/api/projects";
+function runtimeApi(id: string) {
+  return "/control/v1/instances/" + encodeURIComponent(id) + "/runtime/api";
 }
+function runtime(id: string) {
+  return runtimeApi(id) + "/projects";
+}
+export interface FolderListing {
+  path: string;
+  parent: string | null;
+  projectId: string | null;
+  roots: string[];
+  entries: { name: string; path: string; projectId: string | null }[];
+  truncated: boolean;
+}
+/** Browse folders on another instance; an empty path is its home. */
+export const listFoldersOn = (instance: string, path = "", hidden = false) =>
+  request<FolderListing>(runtimeApi(instance) + "/folders?" + new URLSearchParams({ path, ...(hidden ? { hidden: "1" } : {}) }));
 export const listProjects = (instance: string) => request<{ projects: Project[] }>(runtime(instance));
-/** Add a project on another instance, by a folder on that machine. */
-export const createProjectOn = async (instance: string, root: string) =>
-  (await postJson<{ project: Project }>(runtime(instance), { root })).project;
+/** Add a project on another instance. With `create`, the runtime makes the folder `name` inside `root`. */
+export const createProjectOn = async (instance: string, { root, name, create }: { root: string; name: string; create: boolean }) =>
+  (await postJson<{ project: Project }>(runtime(instance), { root, name, ...(create ? { create } : {}) })).project;
 
 // Bind each request to the instance shown when the panel was opened.
 export function brainApi(instance: string, project: string) {

@@ -211,6 +211,7 @@
         {:else}
           {#if status.endpoint}<p>{t('Hub · {v0}', { v0: connections.hub ?? hub?.name ?? status.endpoint })}</p>{/if}
           <p class="text-fg-muted">{status.categories?.map((k) => labels[k]).join(" · ")}</p>
+          {#if status.mode === "replica" && status.pullOnly}<Badge>{t('Hanya menerima dari hub')}</Badge>{/if}
           <div class="flex flex-wrap gap-x-5 gap-y-1 text-fg-muted">
             {#if status.mode === "replica"}
               <span>
