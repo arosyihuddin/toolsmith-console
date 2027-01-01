@@ -6,12 +6,17 @@
     Badge, Button, ConfirmDialog, EmptyState, IconButton, Input, ListSkeleton, Modal, Panel, SearchInput, SegmentedControl, Switch,
   } from "$lib/components/ui";
   import { errorMessage, skillsApi } from "$lib/api";
+  import { request } from "$lib/api/http";
   import { toast } from "$lib/stores/toast.svelte";
   import type { DiscoveredSkill, Skill, SkillDetail, SkillFileContent } from "$lib/types";
 
   let skills = $state<Skill[]>([]);
   let loading = $state(true);
   let error = $state("");
+  let detailLoading = $state(false);
+  let detailError = $state("");
+  let listRequestId = 0;
+  let detailRequestId = 0;
   let search = $state("");
   let selected = $state<string | null>(null);
   let detail = $state<SkillDetail | null>(null);
@@ -39,33 +44,59 @@
   });
   const dirty = $derived(Boolean(detail && draft !== detail.content));
 
-  async function load() {
-    error = "";
+  // Abort the actual fetch, not just the UI wait: a timed-out request must release
+  // its browser connection slot when other tabs keep long-lived SSE connections open.
+  const SKILLS_REQUEST_TIMEOUT_MS = 4_000;
+
+  async function timedRequest<T>(url: string, timeoutMessage: string): Promise<T> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), SKILLS_REQUEST_TIMEOUT_MS);
     try {
-      skills = (await skillsApi.list()).skills;
+      return await request<T>(url, { signal: controller.signal });
+    } catch (reason) {
+      if (controller.signal.aborted) throw new Error(timeoutMessage);
+      throw reason;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function load() {
+    const requestId = ++listRequestId;
+    error = "";
+    loading = true;
+    try {
+      const result = await timedRequest<{ skills: Skill[] }>("/api/skills", "Waktu tunggu memuat daftar skill habis. Periksa koneksi instance lalu coba lagi.");
+      if (requestId !== listRequestId) return;
+      skills = result.skills ?? [];
       if (selected && !skills.some((s) => s.name === selected)) { selected = null; detail = null; }
     } catch (reason) {
-      error = errorMessage(reason, "Gagal memuat skill");
+      if (requestId === listRequestId) error = errorMessage(reason, "Gagal memuat skill");
     } finally {
-      loading = false;
+      if (requestId === listRequestId) loading = false;
     }
   }
 
   async function open(name: string) {
+    const requestId = ++detailRequestId;
     selected = name;
     detail = null;
+    detailError = "";
+    detailLoading = true;
     fileView = null;
     try {
-      detail = await skillsApi.get(name);
-      draft = detail.content;
+      detail = await timedRequest<SkillDetail>("/api/skills/" + encodeURIComponent(name), "Waktu tunggu memuat detail skill habis. Coba lagi.");
+      if (requestId === detailRequestId) draft = detail.content;
     } catch (reason) {
-      toast.error("Gagal memuat skill", errorMessage(reason, ""));
+      if (requestId === detailRequestId) detailError = errorMessage(reason, "Gagal memuat skill");
+    } finally {
+      if (requestId === detailRequestId) detailLoading = false;
     }
   }
 
   onMount(() => {
     void load();
-    const onInstanceChange = () => { loading = true; skills = []; selected = null; detail = null; void load(); };
+    const onInstanceChange = () => { listRequestId++; detailRequestId++; loading = true; skills = []; selected = null; detail = null; detailError = ""; void load(); };
     window.addEventListener("toolsmith-console:instance-change", onInstanceChange);
     return () => window.removeEventListener("toolsmith-console:instance-change", onInstanceChange);
   });
@@ -201,9 +232,13 @@
         <IconButton label={t('Muat ulang')} onclick={() => { loading = true; void load(); }}><RefreshCw size={15} /></IconButton>
         <Button size="sm" variant="primary" onclick={openImport}><Plus size={13} /> {t('Tambah')}</Button>
       {/snippet}
-      {#if error}<p class="border-b border-line bg-danger/5 px-4 py-2 text-sm text-danger" role="alert">{t(error)}</p>{/if}
+      {#if error && skills.length}<p class="border-b border-line bg-danger/5 px-4 py-2 text-sm text-danger" role="alert">{t(error)}</p>{/if}
       {#if loading && !skills.length}
         <ListSkeleton rows={3} label={t('Memuat skill')} />
+      {:else if error && !skills.length}
+        <EmptyState icon={Sparkles} title={t('Gagal memuat skill')} description={t(error)}>
+          <Button size="sm" variant="secondary" onclick={() => void load()}><RefreshCw size={13} /> {t('Coba lagi')}</Button>
+        </EmptyState>
       {:else if !skills.length}
         <EmptyState icon={Sparkles} title={t('Belum ada skill')} description={t('Impor skill yang sudah kamu punya (misalnya di ~/.claude/skills), unggah .skill/.zip, atau buat baru.')}>
           <Button size="sm" variant="primary" onclick={openImport}><PackagePlus size={13} /> {t('Tambah skill')}</Button>
@@ -234,9 +269,14 @@
   <div class={["min-h-0 min-w-0", !selected && "hidden lg:block"]}>
     {#if !selected}
       <div class="h-full rounded-xl border border-line bg-surface-raised"><EmptyState icon={FileText} title={t('Pilih skill')} description={t('Lihat dan edit SKILL.md, file pendukungnya, dan apakah skill aktif secara bawaan.')} /></div>
-    {:else if !detail}
+    {:else if detailLoading}
       <div class="rounded-xl border border-line bg-surface-raised"><ListSkeleton rows={4} label={t('Memuat skill')} /></div>
-    {:else}
+    {:else if detailError}
+      <div class="flex h-full min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-raised p-6 text-center">
+        <p class="text-sm text-danger" role="alert">{t(detailError)}</p>
+        <Button size="sm" variant="secondary" onclick={() => selected && void open(selected)}><RefreshCw size={13} /> {t('Coba lagi')}</Button>
+      </div>
+    {:else if detail}
       <Panel class="h-full" title={detail.name} description={sourceLabel(detail.source)}>
         {#snippet leading()}<IconButton label={t('Kembali ke daftar')} class="lg:hidden" onclick={() => { selected = null; detail = null; }}><ArrowLeft size={15} /></IconButton>{/snippet}
         {#snippet actions()}
@@ -281,6 +321,11 @@
         </div>
         </div>
       </Panel>
+    {:else}
+      <div class="flex h-full min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-raised p-6 text-center">
+        <p class="text-sm text-danger" role="alert">{t('Detail skill belum tersedia.')}</p>
+        <Button size="sm" variant="secondary" onclick={() => selected && void open(selected)}><RefreshCw size={13} /> {t('Coba lagi')}</Button>
+      </div>
     {/if}
   </div>
 </div>

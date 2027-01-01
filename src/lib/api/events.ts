@@ -171,6 +171,7 @@ interface Watch {
   topic: string;
   options: WatchOptions<unknown>;
   timer?: number;
+  receivedPush: boolean;
 }
 
 const watches = new Set<Watch>();
@@ -186,6 +187,23 @@ export function canonicalTopic(topic: string): string {
   url.searchParams.sort();
   const query = url.searchParams.toString();
   return url.pathname + (query ? '?' + query : '');
+}
+/**
+ * Older Go runtimes briefly emitted watch.data without its topic. It is safe
+ * to infer the target only when exactly one topic is currently subscribed;
+ * with multiple topics the caller must fall back to polling instead of
+ * delivering one payload to the wrong page.
+ */
+export function shouldPollUntilFirstPush(receivedPush: boolean): boolean {
+  return !receivedPush;
+}
+
+export function resolveWatchTopic(payloadTopic: unknown, watchedTopics: string[]): string | null {
+  if (typeof payloadTopic === 'string' && payloadTopic.trim()) {
+    const topic = canonicalTopic(payloadTopic);
+    return watchedTopics.includes(topic) ? topic : null;
+  }
+  return watchedTopics.length === 1 ? watchedTopics[0] : null;
 }
 
 function startPolling(watch: Watch) {
@@ -208,7 +226,10 @@ function stopPolling(watch: Watch) {
   watch.timer = undefined;
 }
 
-function usePolling() {
+function usePolling(reason?: string) {
+  if (reason && pushSupported !== false) {
+    console.warn(`[events] ${reason}; using GET fallback for watched topics`);
+  }
   pushSupported = false;
   watches.forEach(startPolling);
 }
@@ -231,13 +252,21 @@ function queueSync() {
       if (id !== currentStreamId) return;
       if (response.ok) {
         pushSupported = true;
-        watches.forEach(stopPolling);
+        // Keep the GET fallback active until each topic has actually delivered
+        // one watch.data frame. A successful registration alone is not proof
+        // that the initial snapshot reached this browser stream.
+        watches.forEach((watch) => {
+          if (shouldPollUntilFirstPush(watch.receivedPush)) startPolling(watch);
+          else stopPolling(watch);
+        });
       } else {
-        // 404 from an older runtime, 403 from a proxy that does not know the route.
-        usePolling();
+        // Surface the exact unsupported-route response; GET fallback remains active.
+        usePolling(`POST /api/events/watch returned HTTP ${response.status}`);
       }
-    } catch {
-      if (id === currentStreamId) usePolling();
+    } catch (error) {
+      if (id === currentStreamId) {
+        usePolling(`POST /api/events/watch failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
     } finally {
       if (!watches.size) detach();
     }
@@ -258,8 +287,18 @@ function attachWatchStream() {
   const offData = onServerEvent('watch.data', (event) => {
     let payload: { topic: string; data?: unknown; error?: { status: number; data?: { error?: string } } };
     try { payload = JSON.parse(event.data); } catch { return; }
+    const watchedTopics = [...new Set([...watches].map((watch) => watch.topic))];
+    const topic = resolveWatchTopic(payload.topic, watchedTopics);
+    if (!topic) {
+      // A topic-less frame with multiple active subscriptions is ambiguous.
+      // Keep every page working through its existing GET fallback.
+      if (payload.topic === undefined || payload.topic === null || payload.topic === '') usePolling();
+      return;
+    }
     for (const watch of watches) {
-      if (watch.topic !== payload.topic) continue;
+      if (watch.topic !== topic) continue;
+      watch.receivedPush = true;
+      stopPolling(watch);
       if (payload.error) watch.options.onError?.({ status: payload.error.status, message: payload.error.data?.error ?? `Request failed (${payload.error.status})` });
       else watch.options.onData(payload.data);
     }
@@ -281,11 +320,16 @@ function detach() {
 }
 
 export function watchTopic<T>(topic: string, options: WatchOptions<T>): () => void {
-  const watch: Watch = { topic: canonicalTopic(topic), options: options as WatchOptions<unknown> };
+  const watch: Watch = { topic: canonicalTopic(topic), options: options as WatchOptions<unknown>, receivedPush: false };
   watches.add(watch);
+  // The shared EventSource can remain CONNECTING indefinitely when the browser
+  // has exhausted its per-origin HTTP/1.1 connection slots (other Console tabs
+  // may hold long-lived streams). Do not make the initial page render depend on
+  // stream.ready or watch registration: fetch immediately, then retire polling
+  // only after this topic has delivered its first actual push.
+  startPolling(watch);
   attachWatchStream();
-  if (pushSupported === false) startPolling(watch);
-  else queueSync();
+  if (pushSupported !== false) queueSync();
   return () => {
     stopPolling(watch);
     watches.delete(watch);

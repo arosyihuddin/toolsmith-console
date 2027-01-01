@@ -77,14 +77,33 @@
       checkingCloudflared = true;
       loading = true;
       error = '';
+      const [statusResult, tunnelsResult] = await Promise.allSettled([
+        tunnelsApi.status(),
+        tunnelsApi.list(),
+      ]);
+      if (current !== generation) return;
+
+      if (statusResult.status === 'fulfilled') {
+        cloudflared = statusResult.value;
+      } else {
+        cloudflared = null;
+        error = errorMessage(statusResult.reason, 'Unable to check cloudflared status');
+      }
+
+      if (tunnelsResult.status === 'fulfilled') {
+        tunnels = tunnelsResult.value;
+      } else {
+        error = error
+          ? `${error} ${errorMessage(tunnelsResult.reason, 'Unable to load tunnels')}`
+          : errorMessage(tunnelsResult.reason, 'Unable to load tunnels');
+      }
+      // The initial REST snapshot owns the first render; SSE is only for subsequent updates.
+      loading = false;
+      checkingCloudflared = false;
+
+      if (statusResult.status === 'rejected' || cloudflared?.available === false) return;
+
       try {
-        const status = await tunnelsApi.status();
-        if (current !== generation) return;
-        cloudflared = status;
-        if (status.available === false) {
-          loading = false;
-          return;
-        }
         const source = new EventSource(tunnelsApi.eventsUrl());
         events = source;
         source.addEventListener('tunnels', (event) => {
@@ -101,13 +120,9 @@
         source.onerror = () => {
           // EventSource reconnects automatically; keep the last known tunnel state visible.
         };
-      } catch {
+      } catch (err) {
         if (current !== generation) return;
-        cloudflared = null;
-        loading = false;
-        error = 'Toolsmith API unavailable. Check the selected instance credential and TOOLSMITH_API_TOKEN on the Toolsmith host.';
-      } finally {
-        if (current === generation) checkingCloudflared = false;
+        error = error || errorMessage(err, 'Unable to connect to tunnel event updates');
       }
     };
 

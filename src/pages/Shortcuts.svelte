@@ -4,6 +4,7 @@
   import { Keyboard, Pencil, Plus, Trash2 } from "@lucide/svelte";
   import { Button, ConfirmDialog, EmptyState, IconButton, Input, ListSkeleton, Modal, Panel, SearchInput } from "$lib/components/ui";
   import { errorMessage, shortcutsApi } from "$lib/api";
+  import { watchTopic } from "$lib/api/events";
   import { toast } from "$lib/stores/toast.svelte";
   import KeyChips from "$lib/components/domain/KeyChips.svelte";
   import ShortcutRecorder from "$lib/components/domain/ShortcutRecorder.svelte";
@@ -38,16 +39,16 @@
   }
 
   onMount(() => {
-    void load();
-    const onInstanceChange = () => { loading = true; items = []; formOpen = false; deleteTarget = null; void load(); };
+    const stop = watchTopic<{ shortcuts: KeyboardShortcut[] }>("/api/shortcuts", {
+      onData: (data) => { items = data.shortcuts; error = ""; loading = false; },
+      onError: (reason) => { error = reason.message || "Gagal memuat shortcut"; loading = false; },
+      fallback: async () => ({ shortcuts: await shortcutsApi.list() }),
+      every: 5_000,
+    });
+    const onInstanceChange = () => { loading = true; items = []; formOpen = false; deleteTarget = null; };
     window.addEventListener("toolsmith-console:instance-change", onInstanceChange);
-    // Agents can add shortcuts over MCP, so refresh the list while the page is visible.
-    const refresh = () => { if (!document.hidden) void load(); };
-    const poll = window.setInterval(refresh, 5_000);
-    document.addEventListener("visibilitychange", refresh);
     return () => {
-      window.clearInterval(poll);
-      document.removeEventListener("visibilitychange", refresh);
+      stop();
       window.removeEventListener("toolsmith-console:instance-change", onInstanceChange);
     };
   });

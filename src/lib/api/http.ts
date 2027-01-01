@@ -11,8 +11,19 @@ class ApiError extends Error {
 
 /** Typed JSON request helper. Throws ApiError using the server-provided message. */
 export async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(runtimeUrl(url), { cache: 'no-store', ...init });
-  const data = (await response.json().catch(() => ({}))) as { error?: string | { code?: string; message?: string } } & Record<string, unknown>;
+  const requestUrl = runtimeUrl(url);
+  const response = await fetch(requestUrl, { cache: 'no-store', ...init });
+  if (response.status === 204) return {} as T;
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("json")) {
+    throw new ApiError(`Expected JSON from ${requestUrl} (received ${contentType || "unknown content type"})`, response.status);
+  }
+  let data: { error?: string | { code?: string; message?: string } } & Record<string, unknown>;
+  try {
+    data = await response.json() as typeof data;
+  } catch {
+    throw new ApiError(`Invalid JSON response from ${requestUrl}`, response.status);
+  }
   if (!response.ok) {
     const message = typeof data.error === "string"
       ? data.error

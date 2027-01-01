@@ -25,36 +25,61 @@
   type VideoState = "idle" | "connecting" | "streaming" | "stalled";
   let video = $state<VideoState>("idle");
   const STALL_MS = 12_000;
-  let watcher: ReturnType<typeof setInterval> | undefined;
+  let frameObserver: MutationObserver | undefined;
+  let stallTimer: ReturnType<typeof setTimeout> | undefined;
 
   function stopWatching() {
-    if (watcher) clearInterval(watcher);
-    watcher = undefined;
+    frameObserver?.disconnect();
+    frameObserver = undefined;
+    if (stallTimer) clearTimeout(stallTimer);
+    stallTimer = undefined;
   }
 
   function watchFrame() {
     stopWatching();
-    const started = Date.now();
     video = "connecting";
     addCursorButton();
-    watcher = setInterval(() => {
-      let card: HTMLElement | null = null;
+
+    const inspect = () => {
+      let doc: Document | null | undefined;
       try {
-        card = frame?.contentDocument?.getElementById("connection") ?? null;
+        doc = frame?.contentDocument;
       } catch {
         stopWatching();
         return;
       }
+      if (!doc) return;
+      const card = doc.getElementById("connection");
       const waiting = Boolean(card && !card.hidden && card.offsetParent !== null);
-      if (!waiting && frame?.contentDocument?.getElementById("stage")) {
+      if (!waiting && doc.getElementById("stage")) {
         video = "streaming";
-      } else if (waiting && Date.now() - started > STALL_MS) {
-        video = "stalled";
-      } else if (waiting && video === "streaming") {
-        // Lost after streaming (network change): wait for TailRemote to retry.
-        video = "connecting";
+        if (stallTimer) clearTimeout(stallTimer);
+        stallTimer = undefined;
+        return;
       }
-    }, 1000);
+      if (waiting) {
+        // Lost after streaming (network change): wait for TailRemote to retry.
+        if (video === "streaming") video = "connecting";
+        if (!stallTimer) {
+          stallTimer = setTimeout(() => {
+            stallTimer = undefined;
+            const currentCard = frame?.contentDocument?.getElementById("connection");
+            if (currentCard && !currentCard.hidden && currentCard.offsetParent !== null) video = "stalled";
+          }, STALL_MS);
+        }
+      }
+    };
+
+    const doc = frame?.contentDocument;
+    if (!doc?.documentElement) return;
+    frameObserver = new MutationObserver(inspect);
+    frameObserver.observe(doc.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden"],
+    });
+    inspect();
   }
 
   // "Computer cursor": keep the server's real cursor visible during the session

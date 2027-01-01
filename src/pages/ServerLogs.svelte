@@ -2,10 +2,12 @@
   import { t } from '$lib/i18n/index.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { ChartColumn, Check, Download, Eraser, Pause, Play, Plus, RefreshCw, Regex, X, Layers2 } from '@lucide/svelte';
-  import { errorMessage, serverApi, type CustomLogFile, type LogLevel, type LogLine, type ServerService } from '$lib/api';
+  import { errorMessage, serverApi, type CustomLogFile, type LogLevel, type LogLine, type ServerOverview, type ServerService } from '$lib/api';
+  import { watchTopic } from '$lib/api/events';
   import { Button, EmptyState, IconButton, Modal, OptionDropdown, SearchInput, Skeleton, StatusDot, Switch } from '$lib/components/ui';
   import { readString, writeString } from '$lib/utils/storage';
   import AccessSummaryPanel from '$features/server/AccessSummaryPanel.svelte';
+  import { uniqueKeys } from '$features/server/keys';
   import { levelClass, logSelection, serviceOrder, sourceMeta, statusMeta } from '$features/server/shared.svelte';
   import type { ServiceSource } from '$lib/api';
 
@@ -76,7 +78,7 @@
     const q = pickerQuery.trim().toLowerCase();
     // Apps first (Docker, PM2, Nginx), the long systemd list last.
     const order: ServiceSource[] = ['docker', 'pm2', 'nginx', 'systemd'];
-    const matching = services.filter((s) => s.hasLogs && (!q || s.name.toLowerCase().includes(q) || s.source.includes(q) || s.group?.toLowerCase().includes(q)));
+    const matching = [...new Map(services.map((s) => [s.id, s])).values()].filter((s) => s.hasLogs && (!q || s.name.toLowerCase().includes(q) || s.source.includes(q) || s.group?.toLowerCase().includes(q)));
     return order.map((src) => ({ source: src, items: matching.filter((s) => s.source === src).sort(serviceOrder) })).filter((g) => g.items.length);
   });
 
@@ -270,16 +272,25 @@
     catch (error) { fileError = errorMessage(error, 'File log tidak bisa dihapus'); }
   }
 
-  async function loadServices() {
-    try { services = (await serverApi.overview()).services; } catch { /* the picker stays empty; logs still load for saved ids */ }
-    try { files = await serverApi.logFiles(); } catch {}
+  async function loadLogFiles() {
+    try { files = await serverApi.logFiles(); } catch { /* service logs remain usable without custom files */ }
   }
 
   onMount(() => {
-    void loadServices();
-    const onInstanceChange = () => { closeStream(); selected = []; lines = []; void loadServices(); };
+    // Use the shared overview watch for the service picker, just like Services
+    // and Resources. This also avoids a second long-running overview fetch.
+    const stopWatching = watchTopic<ServerOverview>('/api/server/overview', {
+      onData: (data) => { if (Array.isArray(data?.services)) services = data.services; },
+      fallback: async () => {
+        const overview = await serverApi.overview();
+        return overview;
+      },
+      every: 5_000,
+    });
+    void loadLogFiles();
+    const onInstanceChange = () => { closeStream(); selected = []; lines = []; services = []; void loadLogFiles(); };
     window.addEventListener('toolsmith-console:instance-change', onInstanceChange);
-    return () => { closeStream(); window.removeEventListener('toolsmith-console:instance-change', onInstanceChange); };
+    return () => { stopWatching(); closeStream(); window.removeEventListener('toolsmith-console:instance-change', onInstanceChange); };
   });
 
   const time = (iso?: string) => {
@@ -322,7 +333,7 @@
       {/each}
 
       <p class="px-2.5 pb-1 pt-3 text-xs font-semibold text-fg-subtle">{t('File log')}</p>
-      {#each files as file (file.path)}
+      {#each uniqueKeys(files, (item) => item.path) as { key, item: file } (key)}
         {@render pickerRow(fileId(file.path), file.label ?? file.path.split('/').pop() ?? file.path, file.path, null, () => removeFile(file.path))}
       {/each}
       {#if addingFile}

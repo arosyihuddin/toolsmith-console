@@ -1,11 +1,12 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
   import { onMount } from 'svelte';
-  import { watchTopic } from '$lib/api/events';
   import { Boxes, History, RefreshCw, Trash2 } from '@lucide/svelte';
   import { errorMessage, serverApi, type ServerOverview, type ServerService, type ServiceSource } from '$lib/api';
+  import { watchTopic } from '$lib/api/events';
   import { EmptyState, IconButton, OptionDropdown, Panel, SearchInput, SegmentedControl, Skeleton, StatusDot, Switch } from '$lib/components/ui';
   import ServiceDetail from '$features/server/ServiceDetail.svelte';
+  import { uniqueKeys } from '$features/server/keys';
   import ActionHistory from '$features/server/ActionHistory.svelte';
   import DockerCleanup from '$features/server/DockerCleanup.svelte';
   import { formatBytes, formatPorts, formatUptime, isProblem, serviceOrder, sourceMeta, statusMeta } from '$features/server/shared.svelte';
@@ -81,16 +82,27 @@
   async function load(force = false) {
     if (inFlight && !force) return;
     inFlight = true;
-    try { overview = await serverApi.overview(allUnits); error = ''; now = Date.now(); }
+    try {
+      overview = await serverApi.overview(allUnits);
+      error = '';
+      now = Date.now();
+    }
     catch (err) { error = errorMessage(err, 'Daftar service tidak bisa dimuat'); }
     finally { loading = false; inFlight = false; }
   }
 
-  // Pushed by the runtime while this page is open; collected only while someone watches.
+  // Pushed by the runtime while this page is open; re-subscribes when the unit filter changes.
   $effect(() => {
     const all = allUnits;
     return watchTopic<ServerOverview>('/api/server/overview' + (all ? '?all=1' : ''), {
-      onData: (data) => { overview = data; error = ''; now = Date.now(); loading = false; },
+      onData: (data) => {
+        // Ignore malformed payloads; they must not erase a valid result.
+        if (!data || !Array.isArray(data.services) || !data.sources) return;
+        overview = data;
+        error = '';
+        now = Date.now();
+        loading = false;
+      },
       onError: (err) => { error = err.message || 'Daftar service tidak bisa dimuat'; loading = false; },
       fallback: () => serverApi.overview(all),
       every: 5_000,
@@ -98,7 +110,7 @@
   });
 
   onMount(() => {
-    const onInstanceChange = () => { overview = null; loading = true; void load(); };
+    const onInstanceChange = () => { overview = null; loading = true; error = ''; void load(true); };
     window.addEventListener('toolsmith-console:instance-change', onInstanceChange);
     return () => window.removeEventListener('toolsmith-console:instance-change', onInstanceChange);
   });
@@ -147,7 +159,7 @@
               <span class="ml-auto text-xs tabular-nums text-fg-faint">{group.items.length}</span>
             </div>
             <div class="divide-y divide-line">
-              {#each group.items as service (service.id)}
+              {#each uniqueKeys(group.items, (item) => item.id) as { key, item: service } (key)}
                 <button type="button" class="grid w-full grid-cols-[minmax(0,1fr)_112px_88px_64px_72px_56px_minmax(0,160px)] items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-hover/60 focus-visible:bg-surface-hover/60 focus-visible:outline-none" onclick={() => (selected = service)}>
                   <span class="flex min-w-0 items-baseline gap-2">
                     <span class="truncate text-sm text-fg">{service.name}</span>
