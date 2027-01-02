@@ -81,6 +81,27 @@ footer{display:flex;justify-content:center;flex-wrap:wrap;gap:28px;padding:56px 
 @media(max-width:920px){nav,.mast .btn{display:none}.mast>div{gap:8px}}
 @media(prefers-reduced-motion:reduce){.mast,.mast::before,.theme svg{transition:none}}
 #komponen .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+
+:root{--r:24px;--r2:14px;--gap:16px}
+html,*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+.hero{background:none;padding-block:136px 0}
+.wrap{padding-top:112px}
+h2{text-align:left;font-size:clamp(2rem,3.6vw,2.75rem)}h2 em{font:inherit}
+.lead{text-align:left;margin:12px 0 32px;font-size:1.05rem;max-width:60ch}
+.box,.card,.flow>div,.term{border:0;border-radius:var(--r);box-shadow:var(--clay)}
+.box,.card{padding:24px}
+.btn,.cmd,.flow span{border-radius:var(--r2)}
+h3{font-size:1.25rem;letter-spacing:-.02em}
+.box p{margin:8px 0 16px;font-size:.95rem}
+#komponen .box{display:flex;flex-direction:column;align-items:flex-start}#komponen .box p{flex:1}
+#fitur .grid{display:block;columns:3 300px;column-gap:var(--gap)}#fitur .box{break-inside:avoid;margin-bottom:var(--gap)}
+#kendali .grid{grid-template-columns:repeat(6,1fr)}#kendali .box{grid-column:span 2}#kendali .box:nth-child(n+4){grid-column:span 3}
+.tile{border:0;padding:0}.card p{padding:8px 0 16px}
+.cmd{padding:8px 8px 8px 16px}.cmd code{white-space:normal;overflow-wrap:anywhere;line-height:1.6}.cmd .btn{min-height:40px;padding:0 16px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding-top:88px}
+@media(max-width:920px){#kendali .box,#kendali .box:nth-child(n+4){grid-column:1/-1}}
+@media(max-width:600px){.wrap{padding-top:80px}.box,.card{padding:20px}.hero{padding-top:104px}}
 </style>
 </head>
 <body>
@@ -109,8 +130,8 @@ footer{display:flex;justify-content:center;flex-wrap:wrap;gap:28px;padding:56px 
 <section class="wrap" id="pasang"><h2 data-en="Install on &lt;em&gt;your device.&lt;/em&gt;">Pasang di <em>perangkatmu.</em></h2>
 <p class="lead" data-en="Pick a platform, then copy the command.">Pilih platform, lalu salin perintahnya.</p>
 <div class="cards">
-<article class="card linux"><div class="tile"><h3>Linux</h3></div><p data-en="Run in a terminal.">Jalankan di terminal.</p><div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install.sh | bash</code><button type="button" class="btn" data-en="Copy">Salin</button></div></article>
-<article class="card termux"><div class="tile"><h3>Termux</h3></div><p data-en="Run in Termux on Android.">Jalankan di Termux pada Android.</p><div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install-termux.sh | bash</code><button type="button" class="btn" data-en="Copy">Salin</button></div></article>
+<article class="card linux"><div class="tile"><h3>Linux</h3></div><p data-en="Run in a terminal.">Jalankan di terminal.</p><div class="cmd"><code>curl -fsSL https://toolsmith.indo.dev/install.sh | bash</code><button type="button" class="btn" data-en="Copy">Salin</button></div></article>
+<article class="card termux"><div class="tile"><h3>Termux</h3></div><p data-en="Run in Termux on Android.">Jalankan di Termux pada Android.</p><div class="cmd"><code>curl -fsSL https://toolsmith.indo.dev/install-termux.sh | bash</code><button type="button" class="btn" data-en="Copy">Salin</button></div></article>
 <article class="card windows"><div class="tile"><h3>Windows</h3></div><p data-en="&lt;a href=&quot;https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.10/toolsmith_0.13.10_windows_amd64.tar.gz&quot;&gt;Download the archive&lt;/a&gt;, extract, then run."><a href="https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.10/toolsmith_0.13.10_windows_amd64.tar.gz">Unduh arsip</a>, ekstrak, lalu jalankan.</p><div class="cmd"><code>.\toolsmith.exe install</code><button type="button" class="btn" data-en="Copy">Salin</button></div></article>
 <article class="card macos"><div class="tile"><h3>macOS</h3></div><p data-en="Download &lt;a href=&quot;https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.10/toolsmith_0.13.10_darwin_arm64.tar.gz&quot;&gt;Apple Silicon&lt;/a&gt; or &lt;a href=&quot;https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.10/toolsmith_0.13.10_darwin_amd64.tar.gz&quot;&gt;Intel&lt;/a&gt;, extract, then run.">Unduh <a href="https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.10/toolsmith_0.13.10_darwin_arm64.tar.gz">Apple Silicon</a> atau <a href="https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.10/toolsmith_0.13.10_darwin_amd64.tar.gz">Intel</a>, ekstrak, lalu jalankan.</p><div class="cmd"><code>./toolsmith install</code><button type="button" class="btn" data-en="Copy">Salin</button></div></article>
 </div>
