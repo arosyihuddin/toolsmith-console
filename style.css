@@ -1,0 +1,28 @@
+:root{color-scheme:light dark;--canvas:#eeeff1;--paper:#fff;--ink:#1c1c1c;--muted:#5c5f66;--accent:#2861f4;--link:#2457cf;--line:#1c1c1c1a;--sky:#bfd9f5;--sky2:#eef6ff;--far:#a9cdb4;--mid:#7fb487;--near:#5a9866;--orb:#ffd66b;--cloud:#fff;--raised:0 0 0 .75px #0000000b,0 2px 6px -1px #00000014,0 14px 30px -18px #12203c40}
+@media (prefers-color-scheme:dark){:root{--canvas:#161618;--paper:#1c1c1c;--ink:#f3f3f4;--muted:#a6a8b0;--link:#8fb0ff;--line:#ffffff1c;--sky:#0f1a38;--sky2:#28406b;--far:#274a52;--mid:#1d3a3c;--near:#132a28;--orb:#e8edff;--cloud:#ffffff14;--raised:0 0 0 .75px #ffffff12,0 14px 30px -18px #000}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 16px/1.6 Geist,system-ui,sans-serif;padding:16px}
+main{max-width:980px;margin:auto}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.1}
+.scene{position:relative;overflow:hidden;border-radius:32px;background:linear-gradient(var(--sky),var(--sky2));min-height:520px;box-shadow:var(--raised)}
+.scene svg{position:absolute;inset:auto 0 0;width:100%;height:100%}
+.orb{fill:var(--orb)}.cloud{fill:var(--cloud)}.far{fill:var(--far)}.mid{fill:var(--mid)}.near{fill:var(--near)}.anvil{fill:#1c1c1c}
+.stars{fill:#fff;display:none}
+@media (prefers-color-scheme:dark){.stars{display:block}.anvil{fill:#8fb0ff}}
+.title{position:relative;text-align:center;padding:56px 20px}
+h1{font-size:clamp(3.4rem,11vw,6.5rem);letter-spacing:-.03em}
+.title p{font-size:1.15rem;margin:8px auto 18px;max-width:30ch}
+.badge{display:inline-block;background:var(--paper);color:var(--ink);padding:6px 16px;border-radius:99px;box-shadow:var(--raised);text-decoration:none;font-size:.9rem}
+h2{font-size:2rem;text-align:center;margin:56px 0 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{background:var(--paper);border-radius:26px;padding:8px;box-shadow:var(--raised);display:flex;flex-direction:column;min-width:0}
+.card h3{background:var(--enamel);color:#1c1c1c;border-radius:20px;padding:22px 18px 14px;font-size:1.7rem;box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #0000001a}
+.linux{--enamel:#ffd15c}.termux{--enamel:#8fd9a8}.windows{--enamel:#9dbbff}.macos{--enamel:#ffab91}
+.card p{color:var(--muted);padding:12px 12px 10px;flex:1}
+.cmd{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--canvas);border-radius:18px;padding:8px 8px 8px 14px;min-width:0}
+code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:.82rem/2 'Geist Mono',ui-monospace,monospace;scrollbar-width:thin}
+button{font:500 .85rem Geist,system-ui,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:9px 14px;cursor:pointer}
+.status{min-height:1.6em;text-align:center;color:var(--muted);margin-top:12px}
+footer{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;padding:32px 0 20px}

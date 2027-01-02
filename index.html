@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolsmith: satu server MCP untuk semua agent AI</title>
+<meta name="description" content="Toolsmith adalah satu server MCP untuk semua agent AI, dengan 72 tools. Pasang di Linux, Termux, Windows, atau macOS.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232861f4'/><path d='M6 11h20c0 4-3 6-7 6v4l4 4H9l4-4v-4c-4 0-7-2-7-6z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header class="scene">
+<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle class="orb" cx="930" cy="130" r="52"/>
+<g class="stars"><circle cx="140" cy="80" r="2"/><circle cx="300" cy="150" r="1.5"/><circle cx="520" cy="60" r="2"/><circle cx="760" cy="110" r="1.5"/><circle cx="1090" cy="70" r="2"/></g>
+<path class="cloud" d="M120 200c10-34 58-38 72-10 26-14 58 2 56 28H104c-4-12 3-18 16-18z"/>
+<path class="hill far" d="M0 360C190 280 340 300 520 350s380-80 680-20v190H0z"/>
+<path class="hill mid" d="M0 420c220-70 420-20 610 5s400-55 590-20v115H0z"/>
+<path class="hill near" d="M0 478c260-50 520 10 760-5s320-35 440-18v65H0z"/>
+<g class="anvil" transform="translate(955 400)"><path d="M-62 0H46c30 0 36 8 20 14-14 4-34 8-44 18v14l24 22h-92l24-22V32C-42 30-58 18-62 0z"/></g>
+</svg>
+<div class="title">
+<h1>Toolsmith</h1>
+<p>Satu server MCP untuk semua agent AI, berisi 72 tools.</p>
+<a class="badge" href="https://github.com/arosyihuddin/toolsmith-mcp/releases/tag/v0.13.8">stable v0.13.8</a>
+</div>
+</header>
+
+<section aria-labelledby="pasang">
+<h2 id="pasang">Pasang di perangkatmu</h2>
+<div class="cards">
+<article class="card linux"><h3>Linux</h3><p>Jalankan di terminal.</p>
+<div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install.sh | bash</code><button type="button">Salin</button></div></article>
+<article class="card termux"><h3>Termux</h3><p>Jalankan di Termux pada Android.</p>
+<div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/arosyihuddin/toolsmith-mcp/main/install-termux.sh | bash</code><button type="button">Salin</button></div></article>
+<article class="card windows"><h3>Windows</h3><p><a href="https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.8/toolsmith_0.13.8_windows_amd64.tar.gz">Unduh arsip</a>, ekstrak, lalu jalankan.</p>
+<div class="cmd"><code>.\toolsmith.exe install</code><button type="button">Salin</button></div></article>
+<article class="card macos"><h3>macOS</h3><p>Unduh untuk <a href="https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.8/toolsmith_0.13.8_darwin_arm64.tar.gz">Apple Silicon</a> atau <a href="https://github.com/arosyihuddin/toolsmith-mcp/releases/download/v0.13.8/toolsmith_0.13.8_darwin_amd64.tar.gz">Intel</a>, ekstrak, lalu jalankan.</p>
+<div class="cmd"><code>./toolsmith install</code><button type="button">Salin</button></div></article>
+</div>
+<p class="status" role="status"></p>
+</section>
+
+<footer>
+<a href="https://github.com/arosyihuddin/toolsmith-mcp/releases/tag/v0.13.8">Release v0.13.8</a>
+<a href="https://github.com/arosyihuddin/toolsmith-mcp">Repo GitHub</a>
+</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
