@@ -12,7 +12,7 @@
 
   const tones: Record<BadgeTone, string> = {
     neutral: 'bg-surface-active text-fg-subtle',
-    accent: 'bg-accent/15 text-accent-hover',
+    accent: 'bg-accent/15 text-accent-link',
     success: 'bg-success/10 text-success',
     warning: 'bg-warning/10 text-warning',
     danger: 'bg-danger/10 text-danger',

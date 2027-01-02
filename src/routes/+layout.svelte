@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import '@fontsource-variable/inter';
   import '../lib/styles/app.css';
   import App from '../App.svelte';
 

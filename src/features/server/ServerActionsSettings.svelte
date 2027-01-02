@@ -119,7 +119,7 @@
         <div class="min-w-0 flex-1">
           <p class="text-sm font-medium">{t('Tidak bisa diubah')}</p>
           <p class="mt-0.5 text-xs leading-5 text-fg-subtle">{t('Service inti sistem dan Toolsmith sendiri tidak punya tombol aksi di console, supaya server tidak kehilangan akses.')}</p>
-          <button type="button" class="mt-2 text-xs font-medium text-accent hover:underline" aria-expanded={showBlocked} onclick={() => (showBlocked = !showBlocked)}>
+          <button type="button" class="mt-2 text-xs font-medium text-accent-link hover:underline" aria-expanded={showBlocked} onclick={() => (showBlocked = !showBlocked)}>
             {showBlocked ? t('Sembunyikan daftar') : t('Lihat {v0} service', { v0: settings.builtIn.blocked.length })}
           </button>
           {#if showBlocked}

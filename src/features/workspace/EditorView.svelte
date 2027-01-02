@@ -537,7 +537,7 @@
     <div class="flex min-w-0 flex-1 items-center gap-1.5">
       <div class="relative min-w-0 shrink-0">
         <button type="button" aria-haspopup="menu" aria-expanded={projectMenuOpen} class="flex h-8 max-w-[min(42vw,240px)] items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-fg transition-colors hover:bg-surface-hover" onclick={() => (projectMenuOpen = !projectMenuOpen)}>
-          <Code2 size={16} class="shrink-0 text-accent" />
+          <Code2 size={16} class="shrink-0 text-accent-link" />
           <span class="truncate">{editor.projectLabel || t('Open a project')}</span>
           <ChevronDown size={14} class={['shrink-0 text-fg-subtle transition-transform', projectMenuOpen && 'rotate-180']} />
         </button>
@@ -551,7 +551,7 @@
                   <button type="button" role="menuitem" class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-surface-hover" onclick={() => void requestSwitchProject(project.path, project.name)}>
                     <FolderOpen size={15} class="shrink-0 text-fg-subtle" />
                     <span class="min-w-0 flex-1"><span class="block truncate text-sm text-fg">{project.name}</span><span class="block truncate text-[10px] text-fg-faint" title={displayPath(project.path)}>{displayPath(project.path)}</span></span>
-                    {#if editor.root === project.path}<Check size={14} class="shrink-0 text-accent" />{/if}
+                    {#if editor.root === project.path}<Check size={14} class="shrink-0 text-accent-link" />{/if}
                   </button>
                 {/each}
               </div>
@@ -666,7 +666,7 @@
               <button class={['flex min-w-0 flex-1 items-center gap-2 px-3 py-1.5 text-sm', !activeDiffPath && editor.activePath === tab.path ? 'text-fg' : 'text-fg-muted hover:text-fg']} title={tab.path} onclick={() => activateFileTab(tab.path)} onauxclick={(event) => { if (event.button === 1) { event.preventDefault(); closeRequest(tab.path); } }} ondblclick={() => editor.makePermanent(tab.path)}>
                 <File size={14} class="shrink-0 text-fg-subtle" />
                 <span class="truncate" class:italic={tab.preview}>{tab.name}</span>
-                {#if tab.content !== tab.saved}<Circle size={7} fill="currentColor" class="shrink-0 text-accent" />{/if}
+                {#if tab.content !== tab.saved}<Circle size={7} fill="currentColor" class="shrink-0 text-accent-link" />{/if}
               </button>
               <button class="mr-1 flex size-6 shrink-0 items-center justify-center rounded text-fg-faint opacity-0 hover:bg-surface-hover hover:text-fg group-hover:opacity-100 focus:opacity-100" aria-label={t('Close ') + tab.name} title={t('Close tab')} onclick={() => closeRequest(tab.path)}><X size={13} /></button>
             </div>

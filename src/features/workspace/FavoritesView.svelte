@@ -34,7 +34,7 @@
         class="group flex items-center gap-3.5 rounded-2xl border border-line bg-surface-raised p-4 text-left transition-colors hover:border-line-strong hover:bg-surface-hover"
         onclick={() => openPath('.', 'Home', 'directory')}
       >
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent"><Home size={18} /></span>
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent-link"><Home size={18} /></span>
         <span class="min-w-0 flex-1">
           <span class="block text-md font-medium text-fg">{t('Home')}</span>
           <span class="block truncate font-mono text-xs text-fg-faint">{displayPath('.')}</span>

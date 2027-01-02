@@ -140,7 +140,7 @@
       : mode === 'recovery-password' ? 'Token terverifikasi. Sesi ini berlaku 5 menit.'
       : 'Kelola server MCP dan agent Anda dari satu tempat.',
   );
-  const fieldClass = 'h-11 w-full rounded-xl border border-line-field bg-field px-3.5 text-md text-fg outline-none transition placeholder:text-fg-faint hover:border-line-strong focus:border-accent/60 focus:ring-2 focus:ring-accent/15';
+  const fieldClass = 'h-11 w-full rounded-xl border border-line-field bg-field px-3.5 text-md text-fg outline-none transition placeholder:text-fg-faint hover:border-line-strong focus:border-accent/60 focus:ring-2 focus:ring-accent-link/15';
 </script>
 
 {#snippet secret(id: string, label: string, value: string, set: (v: string) => void, autocomplete: FullAutoFill, placeholder: string, minlength: number | undefined, aside?: Snippet)}

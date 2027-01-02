@@ -1,3 +1,5 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 @import './tokens.css';
 @tailwind base;
 @tailwind components;
@@ -14,8 +16,7 @@
 
 @layer base {
   html {
-    font-family: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-feature-settings: 'cv01', 'ss03';
+    font-family: 'Geist Variable', Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-synthesis: style;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -66,7 +67,7 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-accent/50 ring-offset-0;
+    @apply outline-none ring-2 ring-accent-link/50 ring-offset-0;
   }
 }
 

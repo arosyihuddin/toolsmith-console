@@ -10,8 +10,8 @@ export default {
   content: ['./index.html', './src/**/*.{html,js,svelte,ts}'],
   theme: {
     fontFamily: {
-      sans: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
-      mono: ['ui-monospace', '"SF Mono"', '"JetBrains Mono"', 'Menlo', 'Consolas', 'monospace'],
+      sans: ['"Geist Variable"', 'Geist', 'ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+      mono: ['"Geist Mono Variable"', 'Geist Mono', 'ui-monospace', '"SF Mono"', 'Menlo', 'Consolas', 'monospace'],
     },
     fontSize: {
       xs: ['11.5px', '16px'],
@@ -50,6 +50,7 @@ export default {
         accent: {
           DEFAULT: token('accent'),
           hover: token('accent-hover'),
+          link: token('accent-link'),
           fg: token('accent-fg'),
         },
         success: token('success'),
@@ -58,11 +59,12 @@ export default {
         info: token('info'),
       },
       borderRadius: {
-        sm: '4px',
-        DEFAULT: '6px',
-        md: '6px',
-        lg: '8px',
-        xl: '12px',
+        sm: '6px',
+        DEFAULT: '8px',
+        md: '8px',
+        lg: '10px',
+        xl: '14px',
+        '2xl': '18px',
       },
       boxShadow: {
         card: 'var(--shadow-card)',

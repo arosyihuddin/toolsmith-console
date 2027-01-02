@@ -53,7 +53,7 @@ export function isProblem(service: ServerService): boolean {
 }
 
 /** A stable colour per service in combined log views. */
-const TAG_COLOURS = ['text-info', 'text-accent', 'text-success', 'text-warning', 'text-fg', 'text-danger'];
+const TAG_COLOURS = ['text-info', 'text-accent-link', 'text-success', 'text-warning', 'text-fg', 'text-danger'];
 export function tagColour(index: number): string {
   return TAG_COLOURS[index % TAG_COLOURS.length]!;
 }

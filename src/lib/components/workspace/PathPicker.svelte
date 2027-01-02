@@ -187,7 +187,7 @@
                 {disabled}
                 class={[
                   'flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-base transition-colors',
-                  selected === path ? 'bg-surface-active text-fg ring-1 ring-accent/50' : 'text-fg-muted hover:bg-surface-hover hover:text-fg',
+                  selected === path ? 'bg-surface-active text-fg ring-1 ring-accent-link/50' : 'text-fg-muted hover:bg-surface-hover hover:text-fg',
                   disabled && 'cursor-default opacity-40 hover:bg-transparent hover:text-fg-muted',
                 ]}
                 onclick={() => pick(item)}

@@ -19,7 +19,7 @@
   bind:this={input}
   bind:value
   class={[
-    'h-8 w-full rounded-lg border border-line-field bg-field px-2.5 text-base text-fg outline-none transition-colors placeholder:text-fg-faint hover:border-line-strong focus-visible:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent/20',
+    'h-8 w-full rounded-lg border border-line-field bg-field px-2.5 text-base text-fg outline-none transition-colors placeholder:text-fg-faint hover:border-line-strong focus-visible:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent-link/20',
     className,
   ]}
   {...rest}

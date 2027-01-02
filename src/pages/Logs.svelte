@@ -186,7 +186,7 @@
   </div>
 
   {#if newCalls}
-    <button type="button" class="flex w-full items-center justify-center gap-2 border-b border-line bg-accent/10 px-4 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent/15" onclick={() => { const same = page === 1 && status === 'all' && !query; search = ''; query = ''; status = 'all'; goTo(1); if (same) void load(); }}>
+    <button type="button" class="flex w-full items-center justify-center gap-2 border-b border-line bg-accent/10 px-4 py-2 text-sm font-medium text-accent-link transition-colors hover:bg-accent/15" onclick={() => { const same = page === 1 && status === 'all' && !query; search = ''; query = ''; status = 'all'; goTo(1); if (same) void load(); }}>
       {t('{v0} new {v1}, show latest', { v0: newCalls, v1: newCalls === 1 ? 'call' : 'calls' })}
     </button>
   {/if}

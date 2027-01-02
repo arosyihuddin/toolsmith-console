@@ -194,7 +194,7 @@
             {#if results.length}
               {#each results as item, index (item.kind + ':' + item.id)}
                 {@const Icon = item.icon}
-                <button type="button" data-result-index={index} onclick={() => chooseResult(index)} class={['command-result flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent', selectedIndex === index ? 'is-selected' : '']}>
+                <button type="button" data-result-index={index} onclick={() => chooseResult(index)} class={['command-result flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-link', selectedIndex === index ? 'is-selected' : '']}>
                   <span class="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-fg-subtle"><Icon size={16} /></span>
                   <span class="min-w-0 flex-1"><span class="block truncate text-sm text-fg">{t(item.label)}</span><span class="block truncate text-xs text-fg-subtle">{item.detail}</span></span>
                   {#if selectedIndex === index}<span class="text-[10px] text-fg-faint">↵</span>{/if}

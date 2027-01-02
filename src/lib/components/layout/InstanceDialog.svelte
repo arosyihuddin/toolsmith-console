@@ -64,7 +64,7 @@
     }
   }
 
-  const field = 'h-10 w-full rounded-xl border border-line-field bg-field px-3 text-md text-fg outline-none transition placeholder:text-fg-faint hover:border-line-strong focus:border-accent/60 focus:ring-2 focus:ring-accent/15';
+  const field = 'h-10 w-full rounded-xl border border-line-field bg-field px-3 text-md text-fg outline-none transition placeholder:text-fg-faint hover:border-line-strong focus:border-accent/60 focus:ring-2 focus:ring-accent-link/15';
 </script>
 
 <Modal {open} title={editing ? t('Ubah server') : t('Hubungkan server MCP')} description={editing ? instance?.baseUrl : t('Toolsmith MCP yang berjalan di komputer atau server Anda.')} width="max-w-lg" onclose={() => { if (!saving) onclose(); }} autofocus>

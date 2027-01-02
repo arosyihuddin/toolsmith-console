@@ -282,7 +282,7 @@
           <div class="col-span-2 rounded-lg border border-line bg-surface px-3 py-2">
             <dt class="flex items-center gap-1.5 text-xs text-fg-faint"><Globe size={12} /> {t('Alamat tailnet')}</dt>
             <dd class="mt-0.5 truncate text-sm">
-              {#if status.url && /^https:/.test(status.url)}<a class="text-accent hover:underline" href={status.url} target="_blank" rel="noopener noreferrer">{status.url.replace(/^https:\/\//, "")}</a>{:else}<span class="text-fg-subtle">{t('Tidak ada')}</span>{/if}
+              {#if status.url && /^https:/.test(status.url)}<a class="text-accent-link hover:underline" href={status.url} target="_blank" rel="noopener noreferrer">{status.url.replace(/^https:\/\//, "")}</a>{:else}<span class="text-fg-subtle">{t('Tidak ada')}</span>{/if}
             </dd>
           </div>
         </dl>
@@ -329,7 +329,7 @@
         {/key}
       {:else}
         <div class="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-          <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/15 text-accent"><MonitorPlay size={26} /></span>
+          <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/15 text-accent-link"><MonitorPlay size={26} /></span>
           <div class="space-y-1">
             <p class="text-md font-semibold text-fg">{t('Siap menampilkan layar server')}</p>
             <p class="max-w-md text-sm text-fg-subtle">{t('Menghubungkan memulai sesi streaming layar server di TailRemote.')}</p>

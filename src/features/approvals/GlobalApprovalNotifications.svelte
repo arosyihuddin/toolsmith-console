@@ -118,7 +118,7 @@
           <button type="button" aria-label={t('Dismiss notification')} class="rounded p-1 text-fg-subtle hover:bg-surface-hover hover:text-fg" onclick={() => dismiss(approval.id)}><X size={14} /></button>
         </header>
         <div class="space-y-3 p-3">
-          <button type="button" class="block w-full text-left" onclick={() => openDetails(approval)}><p class="line-clamp-2 text-sm text-fg-muted">{approval.reason || t('This operation requires confirmation before execution.')}</p><span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent"><Eye size={12} /> {t('View arguments and details')}</span></button>
+          <button type="button" class="block w-full text-left" onclick={() => openDetails(approval)}><p class="line-clamp-2 text-sm text-fg-muted">{approval.reason || t('This operation requires confirmation before execution.')}</p><span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent-link"><Eye size={12} /> {t('View arguments and details')}</span></button>
           <div class="flex items-center justify-between gap-3">
             <span class="text-xs text-fg-faint">{t('Closes after 8 seconds')}</span>
             <div class="flex justify-end gap-2">

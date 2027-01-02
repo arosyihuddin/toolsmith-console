@@ -21,7 +21,7 @@
   {disabled}
   onclick={() => onchange?.(!checked)}
   class={[
-    'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50',
+    'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-accent-link/40 disabled:opacity-50',
     mixed ? 'bg-accent/45' : checked ? 'bg-accent' : 'bg-line-strong',
   ]}
 >

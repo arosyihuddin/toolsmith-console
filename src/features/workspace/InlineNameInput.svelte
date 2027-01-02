@@ -40,7 +40,7 @@
   bind:value={text}
   aria-label={label}
   spellcheck="false"
-  class={['h-7 min-w-0 flex-1 rounded border border-accent/60 bg-surface px-2 text-base text-fg outline-none ring-1 ring-accent/40', className]}
+  class={['h-7 min-w-0 flex-1 rounded border border-accent/60 bg-surface px-2 text-base text-fg outline-none ring-1 ring-accent-link/40', className]}
   onclick={(event) => event.stopPropagation()}
   onkeydown={(event) => {
     event.stopPropagation();

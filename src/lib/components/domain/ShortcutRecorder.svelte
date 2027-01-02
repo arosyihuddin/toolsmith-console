@@ -79,8 +79,8 @@
   <button
     bind:this={field}
     type="button"
-    class={['flex min-h-11 w-full items-center gap-2 rounded-lg border bg-field px-2.5 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/20',
-      recording ? 'border-accent ring-2 ring-accent/20' : 'border-line-field hover:border-line-strong']}
+    class={['flex min-h-11 w-full items-center gap-2 rounded-lg border bg-field px-2.5 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent-link/20',
+      recording ? 'border-accent ring-2 ring-accent-link/20' : 'border-line-field hover:border-line-strong']}
     onclick={start}
     onblur={stop}
     aria-label={t('Rekam kombinasi tombol')}
@@ -100,7 +100,7 @@
       <button
         type="button"
         class={['rounded-md border px-2 py-0.5 font-mono text-xs transition-colors',
-          current.modifiers.includes(modifier) ? 'border-accent/60 bg-accent/10 text-accent' : 'border-line text-fg-subtle hover:bg-surface-hover']}
+          current.modifiers.includes(modifier) ? 'border-accent/60 bg-accent/10 text-accent-link' : 'border-line text-fg-subtle hover:bg-surface-hover']}
         aria-pressed={current.modifiers.includes(modifier)}
         onmousedown={(event) => event.preventDefault()}
         onclick={() => toggle(modifier)}

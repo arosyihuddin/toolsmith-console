@@ -139,9 +139,9 @@
     {/snippet}
 
     <div class="grid gap-3 border-b border-line px-4 py-3 text-xs text-fg-subtle sm:grid-cols-3">
-      <div class="flex items-start gap-2"><Lock size={14} class="mt-0.5 shrink-0 text-accent" /><span>{t('Password disimpan terenkripsi di server Toolsmith dan tidak bisa dibaca kembali, termasuk dari Console.')}</span></div>
-      <div class="flex items-start gap-2"><Globe size={14} class="mt-0.5 shrink-0 text-accent" /><span>{t('Hanya diisi di domain yang kamu izinkan, lewat HTTPS, dan hanya ke kolom password.')}</span></div>
-      <div class="flex items-start gap-2"><ShieldCheck size={14} class="mt-0.5 shrink-0 text-accent" /><span>{t('AI memakai tool')} <code class="font-mono">browser_fill_credential</code> {t('dengan nama akun; extension yang mengetik.')}</span></div>
+      <div class="flex items-start gap-2"><Lock size={14} class="mt-0.5 shrink-0 text-accent-link" /><span>{t('Password disimpan terenkripsi di server Toolsmith dan tidak bisa dibaca kembali, termasuk dari Console.')}</span></div>
+      <div class="flex items-start gap-2"><Globe size={14} class="mt-0.5 shrink-0 text-accent-link" /><span>{t('Hanya diisi di domain yang kamu izinkan, lewat HTTPS, dan hanya ke kolom password.')}</span></div>
+      <div class="flex items-start gap-2"><ShieldCheck size={14} class="mt-0.5 shrink-0 text-accent-link" /><span>{t('AI memakai tool')} <code class="font-mono">browser_fill_credential</code> {t('dengan nama akun; extension yang mengetik.')}</span></div>
     </div>
 
     {#if !encryptionConfigured}

@@ -99,7 +99,7 @@
           </div>
           <div class="flex shrink-0 items-center gap-2">
             {#if instanceRegistry.activeId === instance.id}
-              <span class="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface-hover px-2 text-xs font-medium text-accent"><Check size={12}/> {t('Active')}</span>
+              <span class="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface-hover px-2 text-xs font-medium text-accent-link"><Check size={12}/> {t('Active')}</span>
             {/if}
             <Menu align="right" placement="bottom" width="w-44">
               {#snippet trigger({ toggle, open })}

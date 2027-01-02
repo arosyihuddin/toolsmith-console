@@ -13,7 +13,7 @@
 </script>
 
 {#if item.type === 'directory'}
-  <Folder {size} strokeWidth={1.8} class={['shrink-0 text-accent-hover', dim]} />
+  <Folder {size} strokeWidth={1.8} class={['shrink-0 text-accent-link', dim]} />
 {:else if isPreviewable(item.name)}
   <ImageIcon {size} strokeWidth={1.8} class={['shrink-0 text-fg-subtle', dim]} />
 {:else}

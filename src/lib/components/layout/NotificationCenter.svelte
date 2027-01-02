@@ -80,7 +80,7 @@
                       <button type="button" class="max-w-full truncate text-left text-sm font-semibold text-fg hover:underline" onclick={() => openDetails(approval, close)}>{approval.tool}</button>
                       <span class="shrink-0 rounded-full border border-warning/30 px-1.5 py-0.5 text-[10px] text-warning">{approval.risk}</span>
                     </div>
-                    <button type="button" class="mt-1 block w-full text-left" onclick={() => openDetails(approval, close)}><p class="line-clamp-2 text-xs text-fg-muted">{approval.reason || t('This operation requires confirmation before execution.')}</p><span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent"><Eye size={12} /> {t('View arguments and details')}</span></button>
+                    <button type="button" class="mt-1 block w-full text-left" onclick={() => openDetails(approval, close)}><p class="line-clamp-2 text-xs text-fg-muted">{approval.reason || t('This operation requires confirmation before execution.')}</p><span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent-link"><Eye size={12} /> {t('View arguments and details')}</span></button>
                     <p class="mt-1 text-[11px] text-fg-faint">{t('Request {v0} · {v1}', { v0: approval.requestId, v1: formatTime(approval.createdAt) })}</p>
                   </div>
                 </div>

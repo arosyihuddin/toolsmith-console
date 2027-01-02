@@ -285,7 +285,7 @@
                 <button
                   type="button"
                   class={[
-                    "flex min-w-0 flex-1 items-center gap-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
+                    "flex min-w-0 flex-1 items-center gap-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-link",
                     expandedCategories.includes(category.id)
                       ? "text-fg"
                       : "text-fg-subtle",

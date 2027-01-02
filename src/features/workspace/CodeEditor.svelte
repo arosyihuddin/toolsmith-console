@@ -35,7 +35,7 @@
 
   const appTheme = EditorView.theme({
     '&': { height: '100%', color: 'rgb(var(--c-fg))', backgroundColor: 'rgb(var(--c-surface-raised))', fontSize: '13px' },
-    '.cm-scroller': { overflow: 'auto', fontFamily: "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace", lineHeight: '1.7' },
+    '.cm-scroller': { overflow: 'auto', fontFamily: "'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace", lineHeight: '1.7' },
     '.cm-content': { padding: '16px 0', caretColor: 'rgb(var(--c-accent))' },
     '.cm-line': { padding: '0 16px' },
     '.cm-gutters': { backgroundColor: 'rgb(var(--c-surface))', color: 'rgb(var(--c-fg-faint))', border: 'none', borderRight: '1px solid rgb(var(--c-line))' },

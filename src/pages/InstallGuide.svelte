@@ -87,7 +87,7 @@
     <div class="space-y-1 text-sm leading-6 text-fg-muted">
       <p class="font-medium text-fg">{t('Batasan platform')}</p>
       <p>{t('Otomasi input desktop dan integrasi securefs hanya tersedia di Linux. Termux menggunakan termux-services; Windows dan macOS memerlukan server dijalankan manual dan belum menyediakan service always-on.')}</p>
-      <a class="inline-flex items-center gap-1 text-accent hover:underline" href={REPO} target="_blank" rel="noopener noreferrer">{t('Repository sumber Toolsmith')} <ExternalLink size={12} /></a>
+      <a class="inline-flex items-center gap-1 text-accent-link hover:underline" href={REPO} target="_blank" rel="noopener noreferrer">{t('Repository sumber Toolsmith')} <ExternalLink size={12} /></a>
     </div>
   </div>
 </div>

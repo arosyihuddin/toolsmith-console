@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
-  <a href="https://console.arosyihuddin.com"><img src="https://img.shields.io/badge/try-console.arosyihuddin.com-6366f1" alt="Hosted console"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2861f4" alt="License: Apache-2.0"></a>
+  <a href="https://console.arosyihuddin.com"><img src="https://img.shields.io/badge/try-console.arosyihuddin.com-2861f4" alt="Hosted console"></a>
 </p>
 
 <p align="center">

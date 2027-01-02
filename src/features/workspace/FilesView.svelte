@@ -220,7 +220,7 @@
               {#each Object.entries(sortLabels) as [key, label] (key)}
                 <MenuItem class="justify-between" onclick={run(() => prefs.setSort(key as SortBy))}>
                   <span>{t(label)}</span>
-                  {#if prefs.sortBy === key}<Check size={13} class="text-accent-hover" />{/if}
+                  {#if prefs.sortBy === key}<Check size={13} class="text-accent-link" />{/if}
                 </MenuItem>
               {/each}
               <MenuSeparator />
@@ -236,7 +236,7 @@
         </MenuItem>
         <MenuItem class="justify-between" onclick={run(() => prefs.setShowHidden(!prefs.showHidden))}>
           <span>{t('Show hidden files')}</span>
-          {#if prefs.showHidden}<Check size={13} class="text-accent-hover" />{/if}
+          {#if prefs.showHidden}<Check size={13} class="text-accent-link" />{/if}
         </MenuItem>
         <MenuSeparator />
         <MenuItem onclick={run(() => openProject(browser.path))}><SquareTerminal size={13} /> {t('Open in Editor as project')}</MenuItem>

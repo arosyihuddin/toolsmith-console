@@ -144,7 +144,7 @@
     { value: 'id' as Lang, label: 'Bahasa Indonesia', short: 'ID' },
     { value: 'en' as Lang, label: 'English', short: 'EN' },
   ];
-  const agentColor = (agent: string) => (agent === 'codex' ? 'text-info' : 'text-accent');
+  const agentColor = (agent: string) => (agent === 'codex' ? 'text-info' : 'text-accent-link');
 </script>
 
 <svelte:head><title>Toolsmith: {t.title}</title></svelte:head>
@@ -208,7 +208,7 @@
             {#if shown >= 5}
               <li class="ts-line mt-2 rounded-xl border border-warning/30 bg-warning/[0.06] px-3 py-3">
                 <div class="flex flex-wrap items-baseline gap-x-2">
-                  <span class="text-accent">claude-code</span><span class="text-fg">bash</span><span class="text-fg-muted">bun test</span>
+                  <span class="text-accent-link">claude-code</span><span class="text-fg">bash</span><span class="text-fg-muted">bun test</span>
                 </div>
                 {#if decision === 'pending'}
                   <div class="mt-3 flex flex-wrap items-center gap-2 font-sans">
@@ -297,7 +297,7 @@
             <p class="mt-2 text-xs text-fg-faint">{lang === 'id' ? 'Jalankan server manual' : 'Start server manually'}</p>
           </article>
         </div>
-        <p class="mt-4 text-xs text-fg-faint">{lang === 'id' ? 'Desktop input dan securefs hanya Linux. Windows/macOS belum always-on service. Termux stable; nightly dan panduan lengkap ada di' : 'Desktop input and securefs are Linux-only. Windows/macOS have no always-on service. Termux stable; nightly and full instructions are in'} <a href="/install" class="font-medium text-accent underline-offset-2 hover:underline">/install</a>.</p>
+        <p class="mt-4 text-xs text-fg-faint">{lang === 'id' ? 'Desktop input dan securefs hanya Linux. Windows/macOS belum always-on service. Termux stable; nightly dan panduan lengkap ada di' : 'Desktop input and securefs are Linux-only. Windows/macOS have no always-on service. Termux stable; nightly and full instructions are in'} <a href="/install" class="font-medium text-accent-link underline-offset-2 hover:underline">/install</a>.</p>
       </div>
     </section>
 

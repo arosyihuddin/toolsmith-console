@@ -71,7 +71,7 @@
     border-radius: 0.25rem;
     background: var(--color-surface-secondary, #8882);
     padding: 0.1rem 0.25rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.9em;
   }
   .markdown :global(pre code) { padding: 0; background: transparent; font-size: inherit; }

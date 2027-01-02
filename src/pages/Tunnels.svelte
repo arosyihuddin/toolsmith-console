@@ -199,7 +199,7 @@
                 <div class="rounded-lg border border-line bg-surface p-3">
                   <p class="text-xs font-medium text-fg-muted">{t('Public URL')}</p>
                   <div class="mt-2 flex items-center gap-2">
-                    <a href={tunnel.publicUrl} target="_blank" rel="noreferrer" class="min-w-0 flex-1 break-all text-sm font-medium text-accent underline-offset-4 hover:underline">{tunnel.publicUrl}</a>
+                    <a href={tunnel.publicUrl} target="_blank" rel="noreferrer" class="min-w-0 flex-1 break-all text-sm font-medium text-accent-link underline-offset-4 hover:underline">{tunnel.publicUrl}</a>
                     <button type="button" aria-label={t('Copy tunnel URL')} title={t('Copy URL')} class="flex size-8 shrink-0 items-center justify-center rounded-md border border-line text-fg-muted hover:bg-surface-hover" onclick={() => void copyUrl(tunnel)}>{#if copiedId === tunnel.id}<Check size={15} />{:else}<Copy size={15} />{/if}</button>
                     <a href={tunnel.publicUrl} target="_blank" rel="noreferrer" aria-label={t('Open tunnel URL')} title={t('Open URL')} class="flex size-8 shrink-0 items-center justify-center rounded-md border border-line text-fg-muted hover:bg-surface-hover"><ArrowUpRight size={15} /></a>
                   </div>

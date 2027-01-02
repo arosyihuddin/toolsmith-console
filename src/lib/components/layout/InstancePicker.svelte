@@ -168,7 +168,7 @@
               <span class="min-w-0 flex-1">
                 <span class="flex items-center gap-2">
                   <span class="truncate text-md font-medium">{instance.name}</span>
-                  {#if active}<span class="rounded-md bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent">{t('Dipakai')}</span>{/if}
+                  {#if active}<span class="rounded-md bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent-link">{t('Dipakai')}</span>{/if}
                 </span>
                 <span class="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-fg-subtle">
                   <span class="truncate font-mono">{instance.baseUrl}</span>

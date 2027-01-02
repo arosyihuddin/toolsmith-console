@@ -12,8 +12,8 @@
   let { search = $bindable('') }: Props = $props();
 
   const viewOptions: { value: FileView; icon: LucideIcon; iconClass: string; ariaLabel: string }[] = [
-    { value: 'list', icon: List, iconClass: 'text-accent-hover', ariaLabel: 'List view' },
-    { value: 'grid', icon: LayoutGrid, iconClass: 'text-accent-hover', ariaLabel: 'Grid view' },
+    { value: 'list', icon: List, iconClass: 'text-accent-link', ariaLabel: 'List view' },
+    { value: 'grid', icon: LayoutGrid, iconClass: 'text-accent-link', ariaLabel: 'Grid view' },
   ];
 
   const absolute = $derived(browser.path.startsWith('/'));
@@ -61,7 +61,7 @@
           }}
         >
           <span>{t('Show hidden files')}</span>
-          {#if prefs.showHidden}<Check size={13} class="text-accent-hover" />{/if}
+          {#if prefs.showHidden}<Check size={13} class="text-accent-link" />{/if}
         </MenuItem>
         <MenuSeparator />
         <MenuItem

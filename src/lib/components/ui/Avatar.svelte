@@ -10,7 +10,7 @@
   let { name, color = 'accent', size = 'md', class: className }: Props = $props();
 
   const avatarColors: Record<string, string> = {
-    accent: 'bg-accent/15 text-accent-hover',
+    accent: 'bg-accent/15 text-accent-link',
     info: 'bg-info/15 text-info',
     success: 'bg-success/15 text-success',
     warning: 'bg-warning/15 text-warning',
