@@ -31,6 +31,13 @@
     <p class="text-sm text-fg-muted">{t('Pilih petunjuk sesuai sistem operasi dan arsitektur CPU Anda.')}</p>
   </header>
 
+  <Panel title={t('Setup awal')} description={t('Token ditampilkan di terminal saat instalasi pertama.')}>
+    <div class="space-y-1 p-4 text-sm text-fg-muted">
+      <p>{t('Simpan token dari output installer. Untuk melihatnya lagi, jalankan')} <code class="font-mono text-fg">toolsmith token</code>.</p>
+      <p>{t('Ganti token dengan')} <code class="font-mono text-fg">toolsmith token --rotate</code>{t('; konektor lama harus disiapkan ulang.')}</p>
+    </div>
+  </Panel>
+
   <Panel title="Linux · systemd" description={t('Disarankan: memasang service systemd untuk user saat ini.')}>
     <div class="space-y-3 p-4 sm:p-5">
       <p class="text-sm leading-6 text-fg-muted">{t('Jalankan perintah ini di terminal. Installer mengonfigurasi dan menjalankan Toolsmith untuk user Anda tanpa akses root.')}</p>
